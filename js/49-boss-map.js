@@ -219,7 +219,7 @@ function startBossQuiz(){
     host.innerHTML="<div style=\"margin-top:12px;background:#fff;border-radius:14px;padding:14px\">"+
       "<div style=\"color:#7a2e2e;font-weight:700\">第 "+(idx+1)+" / "+qs.length+" 題・已打 "+dmg+" 血"+
         (streak>=2?"・連擊 ×"+streak+(streak===2?"（再對一題就爆擊）":"（爆擊中）"):"")+"</div>"+
-      "<div style=\"font-size:19px;font-weight:700;margin:8px 0;line-height:1.6\">"+esc(q.q)+"</div>"+
+      "<div class=\"boss-q\" style=\"font-size:19px;font-weight:700;margin:8px 0\">"+esc(q.q)+"</div>"+
       q.opts.map(function(o,i){
         return "<button type=\"button\" class=\"btn ghost\" data-bossans=\""+i+
           "\" style=\"display:block;width:100%;text-align:left;margin:6px 0;padding:12px\">"+
