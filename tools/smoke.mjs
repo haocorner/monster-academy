@@ -26,6 +26,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   await p.addLocatorHandler(p.locator('#levelupOk'), () => p.click('#levelupOk'));
   await p.addLocatorHandler(p.locator('#a2hsPanel:not(.hidden)'), () => p.evaluate(() => document.getElementById('a2hsOk').click())); // 新使用者會跳一次加入主畫面說明
   await p.addLocatorHandler(p.locator('#letterNote.show'), () => p.evaluate(() => { const b = document.getElementById('letterNoteLater'); if (b) b.click(); })); // 新同學會收到歡迎信通知，測試先按「等一下再看」
+  await p.addLocatorHandler(p.locator('#examPop:not([hidden])'), () => p.evaluate(() => document.getElementById('examLater').click())); // 期末考前兩週首頁會跳提醒
   await p.addLocatorHandler(p.locator('#cloudGuideSkip'), () => p.evaluate(() => document.getElementById('cloudGuideSkip').click())); // 首次建檔會跳雲端備份引導，測試先略過
   try {
     await p.goto(url); await p.waitForFunction(() => window.__entryReady);

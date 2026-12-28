@@ -93,6 +93,9 @@ function specialSteps(q,ans,nums){
   var fr=q.match(/(\d+(?:\.\d+)?)\s*的\s*(\d+)\/(\d+)/);
   if(fr&&splitSteps()&&+fr[2]!==1){var N1=+fr[1],a1=+fr[2],b1=+fr[3];return chk(N1/b1*a1,"算式："+N1+" ÷ "+b1+" = "+f(N1/b1)+"，"+f(N1/b1)+" × "+a1+" = "+f(N1/b1*a1)+"（先平分成 "+b1+" 份，取 "+a1+" 份）");}
   if(fr){var N=+fr[1],a=+fr[2],b=+fr[3];return chk(N/b*a,"算式："+N+" ÷ "+b+(a!==1?" × "+a:"")+" = "+f(N/b*a)+"（先平分成 "+b+" 份，取 "+a+" 份）");}
+  /* 折線圖：題目裡有時刻，通用湊數會湊出沒有意義的算式 */
+  var lc=/折線圖/.test(q)&&q.match(/9 時 (\d+) 度、中午 12 時 (\d+) 度、下午 3 時 (\d+) 度/);
+  if(lc)return /上升/.test(q)?chk(lc[2]-lc[1],"算式："+lc[2]+" − "+lc[1]+" = "+(lc[2]-lc[1])+"（12 時的溫度減 9 時的溫度）"):chk(lc[2]-lc[3],"算式："+lc[2]+" − "+lc[3]+" = "+(lc[2]-lc[3])+"（12 時的溫度減 3 時的溫度）");
   /* 題目有分數時不用通用湊數（分子分母會被拆開） */
   if(/\d+\/\d+/.test(q))return "-";
   if(/[、,，]\s*(□|_{2,})/.test(q)&&n.length>=3&&n.every(function(v,i){return Math.abs(v-(i+1)*(i+1))<1e-9}))return chk((n.length+1)*(n.length+1),"規律：1×1、2×2、3×3…，下一個是 "+(n.length+1)+" × "+(n.length+1)+" = "+((n.length+1)*(n.length+1)));

@@ -58,6 +58,7 @@ function start(){
   },350);
 }
 window.startTodayMission=start;
+window.__missionStop=function(){active=false}; /* 80 號檔期末複習開始時呼叫 */
 /* 首頁「開始練習」按鈕用：任務做到一半時回報進度（70 號檔） */
 window.todayMissionState=function(){
   var p=document.getElementById("quizPlay");

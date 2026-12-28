@@ -581,11 +581,14 @@ function backToSetup(home){
 if(!LS.examOverride)LS.examOverride=null;
 var sprintSubject="數學";
 function dateOnly(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+/* 上學期期末考多數學校排在 1 月第二週（115 學年度 2027/1/11–1/15），從那週週一開始倒數，整週都算考試中 */
+function finalWeek(y){var d=new Date(y,0,8);d.setDate(8+(8-d.getDay())%7);return d}
 function autoExams(){
   var out=[],y=new Date().getFullYear();
   for(var base=y-1;base<=y+1;base++){
     out.push({date:new Date(base,10,6),type:"期中考",term:"上學期"});
-    out.push({date:new Date(base+1,0,15),type:"期末考",term:"上學期"});
+    var fw=finalWeek(base+1);
+    out.push({date:fw,end:new Date(base+1,0,fw.getDate()+4),type:"期末考",term:"上學期"});
     out.push({date:new Date(base+1,3,15),type:"期中考",term:"下學期"});
     out.push({date:new Date(base+1,5,25),type:"期末考",term:"下學期"});
   }
@@ -603,15 +606,29 @@ function nextExam(){
     }
   }
   var list=autoExams();
-  for(var i=0;i<list.length;i++)if(list[i].date>=today)return list[i];
+  for(var i=0;i<list.length;i++)if((list[i].end||list[i].date)>=today)return list[i];
   return list[list.length-1];
 }
 function daysUntil(date){
-  return Math.round((dateOnly(date)-dateOnly(new Date()))/86400000);
+  return Math.max(0,Math.round((dateOnly(date)-dateOnly(new Date()))/86400000));
 }
 function examDateText(d){
   var names=["日","一","二","三","四","五","六"];
   return (d.getMonth()+1)+" 月 "+d.getDate()+" 日（星期"+names[d.getDay()]+"）";
+}
+function examWhen(e){
+  var d=e.date;
+  return e.manual?(d.getMonth()+1)+"/"+d.getDate()+" 考試（家長設定的日期）"
+    :e.end?"多數學校在 "+(d.getMonth()+1)+"/"+d.getDate()+" 到 "+(e.end.getMonth()+1)+"/"+e.end.getDate()+"，以學校公告為準"
+    :"大約 "+(d.getMonth()+1)+"/"+d.getDate()+"，以學校公告為準";
+}
+/* 範圍卡：80 號檔依課本進度列出這學期教過的單元；沒有資料時才用下面的比例估計 */
+function scopeItems(g,s,exam){
+  var R=window.__examReview,list=R&&R.scopeList(g,s,exam);
+  if(!list)return scopeUnits(g,s,exam).map(function(u){return "<li>"+esc(u)+"</li>"}).join("");
+  if(!list.length)return "<li>沒有課本單元資料，從各種題型出題；練過以後會先出錯最多的題型</li>";
+  return list.map(function(u){
+    return "<li>"+esc(u.names?u.names.join("、"):u.name)+(u.w?"<small>錯過 "+u.w+" 題</small>":u.r?'<small class="ok">練過</small>':"")+"</li>"}).join("");
 }
 function scopeUnits(g,subject,exam){
   var units=(GRADES[g].units[subject==="英文"?(g<=2?"英文啟蒙（校訂課程）":"英語")
@@ -639,7 +656,7 @@ function renderSprint(){
     banner.classList.toggle("hidden",days>21);
     $("sprintBannerTitle").textContent=exam.term+exam.type+"衝刺";
     $("sprintBannerText").textContent=g+" 年級・考試約在 "+examDateText(exam.date)+
-      (exam.manual?"（家長設定的日期）":"（依常見時程估計，以學校公告為準）")+
+      (exam.manual?"（家長設定的日期）":exam.end?"起的那一週（以學校公告為準）":"（依常見時程估計，以學校公告為準）")+
       "。範圍總複習、模擬考卷、錯題加強都在考前衝刺專區。";
     $("sprintBannerDays").textContent=days;
   }
@@ -655,13 +672,20 @@ function renderSprint(){
     var label=subjLabel(s,g);
     return '<div class="scope-card"><h4><span class="unit-ic" aria-hidden="true">'+
       '<svg viewBox="0 0 64 64" focusable="false"><use href="#ic-'+subjIconName(s)+'"/></svg></span>'+
-      esc(label)+"</h4><ul>"+scopeUnits(g,s,exam).map(function(u){
-        return "<li>"+esc(u)+"</li>"}).join("")+"</ul>"+
+      esc(label)+"</h4><ul>"+scopeItems(g,s,exam)+"</ul>"+
       '<button class="btn ghost" type="button" data-scope-practice="'+esc(s)+'">'+
       iconSVG("play")+"練"+esc(label)+"</button></div>";
   }).join("");
+  var hasReview=!!(window.__examReview&&window.__examReview.scopeList(g,"數學",exam)),rv=$("sprintReview");
+  if(rv){rv.classList.toggle("hidden",!hasReview);rv.onclick=function(){window.__examReview.start()}}
+  var noteEl=$("sprintScopeNote");
+  if(noteEl&&hasReview){
+    var vs=subs.map(function(s){var v=window.__examReview.versionOf(s);return v?subjLabel(s,g)+" "+v:""}).filter(Boolean);
+    noteEl.textContent="列出這學期到目前為止教過的單元"+(vs.length?"（"+vs.join("、")+"）":"（還沒選課本版本，先列三家課本多半教過的內容；選好版本會更準）")+"，實際考試範圍以老師公布為準。";
+  }
   $("sprintScope").querySelectorAll("[data-scope-practice]").forEach(function(b){
     b.onclick=function(){
+      if(hasReview&&window.__examReview.start(b.dataset.scopePractice))return;
       quizSubject=b.dataset.scopePractice;setQuizGrade(currentGrade);
       document.getElementById("quiz").scrollIntoView({behavior:"smooth"});
       setTimeout(startQuiz,450);
@@ -715,8 +739,9 @@ function startExamMock(){
       return i%10<7?mathChoiceQ(g,diffProgression(i,spec.count)):mathFillQ(g,3,false);
     });
   }else{
-    var seenQ={};
-    questions=shuffle(poolFor(g,subject).filter(function(q){
+    /* 生活、自然、社會只考這學期教過的（80 號檔），題數不夠才用整個年級 */
+    var seenQ={},inScope=window.__examReview?window.__examReview.pool(g,subject,exam):[];
+    questions=shuffle((inScope.length>=spec.count*2?inScope:poolFor(g,subject)).filter(function(q){
       if(seenQ[q.q])return false;seenQ[q.q]=1;return true})).slice(0,spec.count).map(function(q){
       var f=finalizeBankQ(q,g);
       var unit=subject==="國語"?( /短文|這段|推論|主要/.test(q.q)?"閱讀理解":"語文知識")

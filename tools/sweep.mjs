@@ -57,7 +57,7 @@ async function setup(browser, w) {
 async function freshPage(browser, w, snap, tag) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, locale: 'zh-TW', timezoneId: 'Asia/Taipei', reducedMotion: 'reduce' });
   await ctx.route(u => !u.href.startsWith(url), r => r.abort());
-  await ctx.addInitScript(s => { if (!sessionStorage.getItem('__seeded')) { const o = JSON.parse(s); for (const k in o) localStorage.setItem(k, o[k]); sessionStorage.setItem('__seeded', '1'); } }, snap);
+  await ctx.addInitScript(s => { if (!sessionStorage.getItem('__seeded')) { const o = JSON.parse(s); for (const k in o) localStorage.setItem(k, o[k]); const d = new Date(); localStorage.setItem('ma-exam-note', JSON.stringify({ seen: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() })); /* 期末考提醒當成今天看過，才不會蓋住要掃的按鍵 */ sessionStorage.setItem('__seeded', '1'); } }, snap);
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', e => out.errors.push(`[${w}] ${tag.v}: ${e.message}`));
   p.on('console', m => { if (m.type() === 'error' && !/net::ERR_FAILED|Failed to load resource/.test(m.text())) out.errors.push(`[${w}] ${tag.v} console: ${m.text().slice(0, 200)}`); });

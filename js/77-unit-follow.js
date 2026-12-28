@@ -59,6 +59,7 @@ function topicInfo(stem){
   return{name:names[x.t-1]||"",subj:x.s,cur:cur,unit:cur?c.label:""};
 }
 window.__qTopicInfo=topicInfo;
+window.__qTopicOf=function(stem){return info[stem]||null};window.__unitTopics=T; /* 80 號檔期末複習用 */
 /* 46 號檔 preferFresh 依新鮮度排好（每項 {q,s}，s 越小越優先）後呼叫：
    目前單元的題目與其他題交錯，前面一輪約一半是目前單元；三天內看過的（s≥30）不提前，避免單元題少時一直重複 */
 window.__unitInterleave=function(list){
