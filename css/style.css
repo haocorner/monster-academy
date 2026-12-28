@@ -3483,5 +3483,5 @@ html.a2hs-on #wrongPlay{scroll-margin-top:154px}
 .mf-s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
 .mf-run{min-width:0}
 .boss-q{line-height:1.6}
-.qtext:has(.mfrac),.type-q:has(.mfrac),.trial-q:has(.mfrac),.sim-q:has(.mfrac),.boss-q:has(.mfrac),.pv-claim:has(.mfrac),.wi-q:has(.mfrac){line-height:1.9}
+.qtext:has(.mfrac),.type-q:has(.mfrac),.trial-q:has(.mfrac),.sim-q:has(.mfrac),.boss-q:has(.mfrac),.pv-claim:has(.mfrac),.wi-q:has(.mfrac){line-height:2.15}
 .feedback:has(.mfrac),.trial-fb:has(.mfrac),.sim-fb:has(.mfrac),.hint-box:has(.mfrac),.ans-body:has(.mfrac),.wrong-item p:has(.mfrac),#wsPreview .ws-ae-box p:has(.mfrac),.ws-choice:has(.mfrac){line-height:2.05}
