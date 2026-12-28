@@ -36,6 +36,9 @@ function similarQ(q,g){
   if(!top.length)top=scored.slice(0,Math.min(20,scored.length));
   return finalizeBankQ(top[Math.floor(Math.random()*top.length)].x,g);
 }
+/* 類似題跟著答錯的那一題找，不管學校教到哪（77 號檔） */
+var _similar=similarQ;
+similarQ=function(q,g){window.__progressOff=true;try{return _similar(q,g)}finally{window.__progressOff=false}};
 window.similarQ=similarQ;
 
 function offer(fb,q,g,label){

@@ -119,8 +119,8 @@ function okMath(u,text,ans){
 var NAME_RULE=[
   [/加法|^加一加/,/減/,null,/[−－]|剩|飛走|吃掉|借走|少/],
   [/減法|^減一減與/,/加減/,/[−－]|剩|飛走|吃掉|少|差/,null],
-  [/乘法/,/除/,null,/÷|平分|幾輛|郊遊/],
-  [/^(整數的)?除法$/,null,/÷|平分|幾輛|郊遊|可以(剪|裝)|每袋/,null],
+  [/乘法/,/除/,null,/÷|除以|平分|平均分|幾輛|郊遊/],
+  [/^(整數的)?除法$/,null,/÷|除以|平分|平均分|幾輛|郊遊|可以(剪|裝)|每袋/,null],
   [/周長/,/面積/,null,/面積/],[/面積/,/周長/,null,/周長/],
   [/因數/,/倍數/,null,/倍數/],[/倍數/,/因數/,null,/因數/],
   [/異分母分數的加減/,null,/ [+−] /,null],[/約分/,/加減/,null,/ [+−] /],
@@ -185,10 +185,11 @@ function fromUnitGen(u,taken){
 }
 function oneMath(u,taken){
   var i,q;
-  for(i=0;i<60;i++){
+  window.__progressOff=true; /* 這裡自己照單元挑，不用再套平常的比例（77 號檔） */
+  try{for(i=0;i<60;i++){
     q=mathQuestion(u.g,adaptLv(u.g,"數學"));
-    if(q&&!q.review&&!taken(q.q)&&fits(u,q.q)&&okMath(u,q.q,q.opts[q.ans]))return q;
-  }
+    if(q&&!taken(q.q)&&fits(u,q.q)&&okMath(u,q.q,q.opts[q.ans]))return q;
+  }}finally{window.__progressOff=false}
   q=fromUnitGen(u,taken);if(q)return q;
   var p=((BANK[u.g]||{})["數學"]||[]).filter(function(b){return !taken(b[0])&&fits(u,b[0])&&okMath(u,b[0],b[1][b[2]])});
   return p.length?finalizeBankQ(asQ(rnd(p),"數學"),u.g):null;
@@ -427,6 +428,12 @@ function check(){
 }
 setTimeout(check,1500);setInterval(check,4000);
 
+/* 三年級「72÷8」這種九九乘法範圍內的除法屬於第一個除法單元（N-3-4），兩位數以上的商才是 N-3-5 */
+function unitCode(g,t){
+  var c=strictCode(g,t)||mathWordCode(g,t),m=c==="N-3-5"&&/(\d+)\s*÷\s*(\d+)/.exec(t);
+  return m&&+m[2]<10&&+m[1]/+m[2]<10?"N-3-4":c;
+}
+window.__mathUnit={codesOf:codesOf,code:unitCode,ok:okMath,cap:capOf,make:function(u){return fromUnitGen(u,function(){return false})}}; /* 77 號檔判斷數學題教過了沒 */
 window.__examReview={start:start,build:build,scope:scope,scopeList:scopeList,ranked:ranked,why:why,versionOf:versionOf,check:check,
   pool:function(g,subj,exam){return KEYS[subj]&&usable(exam)?pool(g,subj,scope(g,subj)):[]}};
 if(window.renderSprint)try{renderSprint()}catch(e){}

@@ -186,11 +186,12 @@ function bossQuestions(){
   if(qs.length<10&&typeof BANK!=="undefined"){
     var g=(typeof profile!=="undefined"&&profile.grade)||3;
     var pool=((BANK[g]&&BANK[g][b.subj])||[]).map(function(q){
-      return{q:q[0],opts:q[1],ans:q[2],ex:q[3]||""}});
+      return{q:q[0],opts:q[1],ans:q[2],ex:q[3]||"",subj:b.subj}});
     if(!pool.length&&typeof subjectsOf==="function")
       mixSubjects(g).forEach(function(s){(BANK[g]&&BANK[g][s]||[]).forEach(function(q){
-        pool.push({q:q[0],opts:q[1],ans:q[2],ex:q[3]||""})})});
-    pool.sort(function(){return Math.random()-.5});
+        pool.push({q:q[0],opts:q[1],ans:q[2],ex:q[3]||"",subj:s})})});
+    pool=typeof shuffle==="function"?shuffle(pool):pool;
+    if(window.__progressMix)pool=window.__progressMix(pool,g); /* 學校進度為主（77 號檔） */
     for(var i=0;i<pool.length&&qs.length<10;i++)push(pool[i]);
   }
   return qs.slice(0,10);

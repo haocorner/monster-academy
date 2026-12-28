@@ -84,11 +84,13 @@ if(typeof preferFresh==="function"){
         +seenPenalty(q)+conceptPenalty(q)+Math.random()*4;
       return {q:q,s:s};
     }).sort(function(a,b){return a.s-b.s});
-    /* 77 號檔：目前單元的題目和其他題交錯（一輪約一半跟著學校進度） */
-    if(typeof window.__unitInterleave==="function")try{scored=window.__unitInterleave(scored)}catch(e){}
-    var used={},head=[],tail=[];
-    scored.forEach(function(x){if(anyUsed(used,x.q))tail.push(x.q);else{useKeys(used,x.q);head.push(x.q)}});
-    return head.concat(tail);
+    /* 77 號檔：學校進度為主、其他補充。同概念只留一題時先留進度內的，再依比例排 */
+    var used={},rank=window.__progressRank,mix=window.__progressMix;
+    var order=rank?scored.map(function(x,i){return {x:x,i:i,r:x.s>=30?3:rank(x.q,g,subj)}}).sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(y){return y.x}):scored;
+    order.forEach(function(x){if(anyUsed(used,x.q))x.dup=1;else useKeys(used,x.q)});
+    var head=scored.filter(function(x){return !x.dup}),tail=scored.filter(function(x){return x.dup});
+    if(mix){head=mix(head,g,subj);tail=mix(tail,g,subj)}
+    return head.concat(tail).map(function(x){return x.q});
   };
 }
 
@@ -153,8 +155,9 @@ if(typeof mathQuestionUnique==="function"&&typeof mathQuestion==="function"){
     for(var i=0;i<60;i++){
       var q=mathQuestion(g,diff,rng);
       if(!q||seen[q.q]||used[mathKindOf(q.q)])continue;
-      var a=ageC(q);
-      if(a>30*60000){seen[q.q]=1;return q}
+      var a=ageC(q),old=ageQ(q)<3*DAY; /* 連數字都一樣的題目三天內不再出 */
+      if(a>30*60000&&!old){seen[q.q]=1;return q}
+      if(old)a=0;
       if(a>fbAge){fbAge=a;fb=q}
     }
     if(fb){seen[fb.q]=1;return fb}

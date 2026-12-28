@@ -6,6 +6,7 @@ function trialPickQuestions(g){
   subs.forEach(function(subj){
     if(out.length>=3)return;
     var bank=shuffle((BANK[g]&&BANK[g][subj])||[]);
+    if(window.__progressMix)bank=window.__progressMix(bank,g,subj); /* 先出學校教到的（77 號檔） */
     for(var i=0;i<bank.length;i++){
       if(seen[bank[i][0]])continue;seen[bank[i][0]]=1;
       out.push(finalizeBankQ({q:bank[i][0],opts:bank[i][1],ans:bank[i][2],ex:bank[i][3],subj:subj},g));

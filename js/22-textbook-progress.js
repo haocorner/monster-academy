@@ -33,6 +33,72 @@ function mathCodeOf(g,text){
   return "";
 }
 
+/* 題庫的文字題多半不是出題器的句型，MATH_CODE_RULES 認不出來；這裡依題目的關鍵字猜課綱代碼（2026-12-28）。
+   只用來判斷「教過了沒」（77 號檔），不拿來標單元名稱。代碼的年級比題目年級低＝以前學過的（當補充），比較高＝還沒教。
+   每條 [關鍵字, 代碼或 {年級:代碼}]，由上往下第一個符合的為準；認不出來回傳空字串。 */
+var MATH_WORD_RULES=[
+  [/時速|分速|秒速|速率|每(小時|分鐘|秒)(可以|能)?(行駛|走|跑|騎|飛|前進|開)/,"N-6-7"],
+  [/比例尺|放大圖|縮圖|縮小圖|(放大|縮小).{0,4}倍/,"S-6-1"],
+  [/基準量|比較量/,"N-6-8"],[/雞兔|年齡(和|差)/,"N-6-9"],
+  [/機率|可能性|骰子|一定(會)?發生|不可能/,"D-6-2"],[/圓形圖|圓餅圖/,"D-6-1"],
+  [/比值|整數比|\d\s*[：:]\s*\d+(?!\d*分)|幾比幾|的比(是|為|例)|[\d一二三四五六七八九]比[\d一二三四五六七八九]/,"N-6-6"],
+  [/圓周(?!上)|圓面積|(圓形|圓|扇形|半徑|直徑).*(面積|周長|弧長)|(面積|周長).*(圓形|扇形|半徑|直徑)/,"S-6-3"],
+  [/扇形|圓心角/,"S-5-3"],[/柱.*(體積|表面積|側面)|底面積/,"S-6-4"],[/圓柱|角柱|角錐|圓錐|錐體|柱體/,"S-5-7"],
+  [/[xX]\s*[+＋\-−×÷=＝]|方程式/,"R-6-3"],
+  [/質數|合數|質因數/,"N-6-12"],[/最大公因|最小公倍/,{5:"N-5-3",6:"N-6-12",0:"N-5-3"}],[/公因數|公倍數|因數|倍數/,"N-5-3"],
+  [/百分|[%％]|折(後|扣)|打.{1,3}折|利率|利息/,"N-5-10"],[/折線圖/,"D-5-1"],[/線對稱|對稱軸|對稱/,"S-5-4"],
+  [/容積|內容量/,"N-5-15"],[/公畝|公頃|平方公里/,"N-5-12"],[/公噸/,"N-5-13"],
+  [/表面積|長方體|正方體|立方公尺/,{4:"N-4-12",0:"S-5-5"}],[/立方公分|體積|堆.*積木/,"N-4-12"],
+  [/(平行四邊形|三角形|三角旗|梯形).*面積|面積.*(平行四邊形|三角形|梯形)/,"S-5-2"],[/正?[五六七八]邊形.*(角|度)|內角和/,"S-5-1"],
+  [/約分|通分|最簡分數|異分母/,"N-5-4"],[/等值/,"N-4-6"],[/假分數|帶分數|\d又\d/,"N-4-5"],
+  [/概數|四捨五入|無條件/,"N-4-4"],[/全等/,"S-4-6"],[/垂直|平行|菱形|梯形|四邊形/,{1:"S-1-2",2:"S-2-1",0:"S-4-5"}],
+  [/量角器|角度|轉了幾度|\d+度.*角|角.*\d+度|平角|周角/,"N-4-10"],[/(銳角|鈍角|等腰|正|直角)三角形/,"S-4-7"],[/銳角|鈍角|直角/,"N-3-13"],
+  [/公里/,"N-4-9"],[/億|個萬|萬位/,"N-4-1"],
+  [/直徑|半徑|圓心/,"S-3-3"],
+  [/平方|面積|鋪(草皮|地磚)/,{1:"S-2-5",2:"S-2-5",3:"N-3-14",0:"N-4-11"}],[/周長|一圈.*(公尺|公分)|圍.*(籬笆|一圈)/,{4:"S-4-3",5:"S-4-3",6:"S-4-3",0:"S-3-2"}],
+  [/24\s*(時|小時)制|(經過|共|花了?|需要|用了).{0,4}(多久|幾(小時|分鐘|分|秒))|[時點]\d+分.*[時點]\d*分?/,{1:"N-2-13",2:"N-3-17",3:"N-3-17",0:"N-4-13"}],
+  [/幾點|時針|短針|鐘面|時鐘/,{1:"N-1-6",0:"N-2-13"}],[/星期|幾月|幾日|月曆|日曆|平年|閏年|大月|小月/,{1:"N-1-6",0:"N-2-14"}],
+  [/毫米/,"N-3-12"],[/毫升|公升/,"N-3-15",/\d\.\d|分之/],[/公斤|公克/,"N-3-16",/\d\.\d|分之/],
+  [/尋?找規律|規律|數列|下一個(數|是)|空格.*[填是]/,{1:"N-1-1",2:"R-2-1",3:"R-3-2",4:"R-4-4",6:"R-6-4",0:""}],
+  [/統計圖|長條圖|圖表|統計表|表格|紀錄表|價目表/,{3:"D-3-1",4:"D-4-1",0:""}],
+  [/[個十百千]位|[個幾]十和|個百|個千|由(小到大|大到小)/,{1:"N-1-1",2:"N-2-1",3:"N-3-1",4:"N-4-1",0:""}],
+  [/公尺|公分/,{1:"N-2-11",2:"N-2-11",0:""},/\d\.\d|分之/],[/硬幣|付.*元|找回?.*元|元.*(夠|買)/,{1:"N-1-4",0:""}],
+  [/比(較)?長|比(較)?短|最長|最短|長短|誰(最|比較)?高/,{1:"N-1-5",0:""}],
+  [/球.*滾|圓罐|方盒|形狀/,{1:"S-1-2",2:"S-2-1",0:""}],[/第\d+(個|位|名)?|排第|前面有幾|最(多|少|長|短)|比較(多|少|大|小)|中間的數/,{1:"N-1-1",0:""}]
+];
+function mathWordCode(g,text){
+  var t=String(text||"").replace(/\s+/g,""),i,r,c;g=+g;
+  for(i=0;i<MATH_WORD_RULES.length;i++){r=MATH_WORD_RULES[i];
+    if(!r[0].test(t)||(r[2]&&r[2].test(t)))continue;
+    c=typeof r[1]==="string"?r[1]:g in r[1]?r[1][g]:r[1][0];if(c)return c;
+  }
+  /* 分數 */
+  var bot=(t.match(/\d+[\/／]\d+|[\d一二三四五六七八九十]+分之/g)||[]).map(function(x){return /分之/.test(x)?x.replace("分之",""):x.split(/[\/／]/)[1]});
+  var mul=/[×✕]|乘|倍|的\d+[\/／]|的.{1,3}分之/.test(t),div=/÷|除以|平分|平均分|每人|每份/.test(t);
+  if(bot.length||/幾分之幾/.test(t)){
+    if(bot.length&&/÷|除以/.test(t))return "N-6-3";
+    if(bot.length&&mul)return "N-5-5";
+    if(bot.some(function(x){return x!==bot[0]})&&/[+＋−－-]|加|減|共|剩|用去|吃|比較|哪一?個|多|少/.test(t))return "N-5-4";
+    return g<=2?"N-2-10":g===3?"N-3-9":"N-4-5";
+  }
+  /* 小數：乘除五年級，二位小數四年級，一位小數三年級 */
+  if(/\d\.\d/.test(t)){
+    if(/÷|除以|平分|平均分/.test(t))return "N-5-9";
+    if(mul||/每(公斤|公尺|公升|包|瓶|個|人|分鐘|天|本|條|箱|袋)/.test(t))return /\d\.\d.*\d\.\d/.test(t)?"N-5-8":"N-4-7";
+    return /\d\.\d\d/.test(t)?"N-4-7":"N-3-10";
+  }
+  /* 整數四則：乘除之外還有加減＝兩步驟 */
+  var more=/[+＋−－]|加|減|剩|找回|找多少|又|再|送|用掉|賣掉|先/.test(t);
+  if(div||/每.{0,3}(裝|放|分)\d*.*幾/.test(t))return more&&g>=3?(g===3?"N-3-7":g===4?"N-4-3":""):g<=2?"N-2-9":g===3?"N-3-4":"N-4-2";
+  if(mul||/每.{1,4}\d+.*共|每.{1,6}(有|要|賣)?\d+/.test(t))return more?(g<=3?"N-3-7":g===4?"N-4-3":""):g<=2?"N-2-6":g===3?"N-3-3":"N-4-2";
+  if(/[+＋−－]|加|減|共|剩|找|差|多幾|少幾|多\d|少\d|還要|拿走|吃掉|又|送|合起來|賣/.test(t)){
+    if(g===1)return "N-1-2";
+    if(g===2)return (t.match(/\d+/g)||[]).length>2&&/又|再|後|先|送/.test(t)?"N-2-8":"N-2-2";
+    if(g===3)return "N-3-2";
+  }
+  return "";
+}
+
 /* ── 進度 ── */
 function tbPublisher(){
   var v=(typeof profile!=="undefined"&&profile.versions)?profile.versions["數學"]:"";
@@ -74,28 +140,34 @@ function tbMathAllowed(g,text){
   return !!pr.covered[code];
 }
 
-/* ── 出題：題庫抽題與出題器都只出教過的；約四成優先出目前單元 ── */
+/* ── 出題：題庫抽題與出題器都以學校進度為主（分法見 77 號檔），還沒教的先不出 ── */
 if(typeof poolFor==="function"){
   var _tbPoolFor=poolFor;
   poolFor=function(g,subject,rng){
-    var out=_tbPoolFor(g,subject,rng);
-    if(!tbProgress(g))return out;
-    return out.filter(function(q){return q.subj!=="數學"||tbMathAllowed(g,q.q)});
+    var out=_tbPoolFor(g,subject,rng),cls=window.__progressClass;
+    /* 還沒教的單元先不出（77 號檔；數學、生活、自然、社會都看，沒選版本時看三家課本） */
+    return out.filter(function(q){return cls?cls(q,g)!=="later":q.subj!=="數學"||tbMathAllowed(g,q.q)});
   };
 }
 if(typeof mathQuestion==="function"){
   var _tbMathQuestion=mathQuestion;
   mathQuestion=function(g,diff,rng){
-    var pr=tbProgress(g);
+    var cls=window.__progressClass,pr=cls&&!window.__progressOff?window.__progressOf("數學",g):null;
     if(!pr)return _tbMathQuestion(g,diff,rng);
-    var wantCur=(rng?rng():Math.random())<0.4,q=null,fallback=null;
-    for(var i=0;i<60;i++){
+    /* 5 成目前單元、3 成教過的、2 成補充；出題器沒有目前單元的題型時，改用依單元出卷的出題器（80 號檔） */
+    var x=rng?rng():Math.random(),want=x<0.5?"cur":x<0.8?"done":"extra",q=null,fallback=null,i;
+    if(rng||!(pr.none[want]>1))for(i=0;i<60;i++){
       q=_tbMathQuestion(g,diff,rng);
-      if(!tbMathAllowed(g,q.q))continue;
-      if(!fallback)fallback=q;
-      if(!wantCur||pr.current.indexOf(mathCodeOf(g,q.q))>=0)return q;
+      var c=cls(q,g);
+      if(c===want)return q;
+      if(c!=="later"&&(!fallback||c!=="extra"))fallback=q;
+    }
+    if(!rng){
+      pr.none[want]=(pr.none[want]||0)+1; /* 兩次都找不到：這個進度的出題器沒有這種題，之後不用再試 */
+      if(want==="cur"&&pr.units.length){q=window.__mathUnit.make(pr.units[Math.floor(Math.random()*pr.units.length)]);if(q){q.fromUnit=true;return q}}
     }
     if(fallback)return fallback;
+    for(i=0;i<60;i++){q=_tbMathQuestion(g,diff,rng);if(cls(q,g)!=="later")return q}
     /* 剛開學可出的題型太少：改出上一年級的複習題，不出還沒教的單元 */
     if(g>1){var r=_tbMathQuestion(g-1,diff,rng);if(r){r.review=true;return r}}
     return q;
@@ -123,7 +195,7 @@ function renderTbProgress(){
     opts+='<option value="'+val+'"'+(cur?" selected":"")+'>'+esc(tbUnitLabel(g,s,u))+'</option>';
   })});
   el.innerHTML='<b>數學依進度出題：</b>'+esc(pr.pub)+' '+esc(tbUnitLabel(g,pr.sem,pr.unit))+
-    (pr.auto?'（依日期推算）':'')+'，只出已經教過的單元，並多練目前這個單元。'+
+    (pr.auto?'（依日期推算）':'')+'，多練目前這個單元，再配教過的和少量補充題；還沒教的先不出。'+
     '<label class="tb-sel">目前上到<select id="tbProgressSel" aria-label="數學目前上到的單元">'+opts+'</select></label>'+
     '<span class="tb-note">單元順序整理自各校公開的 115 學年度課程計畫，實際進度以學校為準。</span>';
   box.appendChild(el);

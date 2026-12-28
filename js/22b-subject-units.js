@@ -53,7 +53,7 @@ function renderSuProgress(){
   });
   if(!html)return;
   var el=document.createElement("div");el.id="suProgress";el.className="tb-progress su-progress";
-  el.innerHTML=html+'<span class="tb-note">生活、自然、社會的單元順序整理自各校公開的 115 學年度課程計畫，實際進度以學校為準。</span>';
+  el.innerHTML=html+'<span class="tb-note">生活、自然、社會也會先出目前單元和教過的，再配少量補充題。單元順序整理自各校公開的 115 學年度課程計畫，實際進度以學校為準。</span>';
   box.appendChild(el);
   el.querySelectorAll("select[data-su]").forEach(function(sel){
     sel.onchange=function(){

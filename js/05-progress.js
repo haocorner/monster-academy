@@ -638,6 +638,7 @@ function makeChoiceQ(){
   var subj=(r.weak&&Math.random()<0.5&&mixSubjects(currentGrade).indexOf(r.weak.subj)>=0)
     ?r.weak.subj:"綜合";
   var pool=poolFor(currentGrade,subj);
+  if(window.__progressMix)pool=window.__progressMix(shuffle(pool),currentGrade).slice(0,5); /* 學校進度為主（77 號檔） */
   var q=finalizeQ(pick(pool),currentGrade);
   q.kind="choice";
   q.prompt="交錯練習・"+subjLabel(q.subj,currentGrade)+"：先想好答案再選";

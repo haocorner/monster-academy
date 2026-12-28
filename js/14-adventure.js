@@ -1609,6 +1609,9 @@ function weakQuestionScore(q,assign){
 function startWeakAssign(){
   var a=plusState().weak;if(!a)return;
   if(a.grade!==plusGrade())syncAllGrades(a.grade);
+  /* 家長指定的單元照指定的出，不管學校教到哪 */
+  window.__progressOff=true;
+  try{
   var pool=drawQuestions(a.grade,a.subject,Math.max(a.count*3,a.count),3)
     .filter(function(q){return q&&q.opts&&q.opts.length>=2});
   pool.sort(function(x,y){return weakQuestionScore(y,a)-weakQuestionScore(x,a)});
@@ -1616,6 +1619,7 @@ function startWeakAssign(){
   if(qs.length<a.count){
     qs=qs.concat(drawQuestions(a.grade,a.subject,a.count-qs.length,2));
   }
+  }finally{window.__progressOff=false}
   weakRun={qs:qs.slice(0,a.count),idx:0,correct:0,answered:false,assign:a};
   $("weakPlay").classList.remove("hidden");
   showWeakQuestion();

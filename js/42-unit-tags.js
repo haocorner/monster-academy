@@ -12,6 +12,9 @@ function tag(q){
  /* 77 號檔：題庫題目有主題標記；屬於目前單元（且選了課本版本）時顯示單元 */
  var ti=typeof window.__qTopicInfo==="function"?window.__qTopicInfo(q.q):null;
  if(ti&&ti.unit)return "目前單元・"+ti.unit;
+ /* 學校進度＝課本教過的；補充＝課本單元沒列到的主題 */
+ if(ti&&ti.name&&(ti.cls==="cur"||ti.cls==="done"))return "學校進度・"+q.subj+"・"+ti.name;
+ if(ti&&ti.name&&ti.cls==="extra")return "補充・"+q.subj+"・"+ti.name;
  if(ti&&ti.name)return "108課綱・"+q.subj+"・"+ti.name;
  var list=TOPICS[q.subj]||[];
  for(var i=0;i<list.length;i++)if(String(q.q).indexOf(list[i][0])>=0)return "108課綱・"+q.subj+"・"+list[i][1];

@@ -64,7 +64,8 @@ var fresh=pool.filter(function(q){return !usedPool[key][q.q]&&!recentQHas(q.q)&&
 if(fresh.length<count)fresh=pool.filter(function(q){return !usedPool[key][q.q]&&!avoid(q.q)});
 if(fresh.length<count)fresh=pool.filter(function(q){return !usedPool[key][q.q]});
 if(fresh.length<count){usedPool[key]={};fresh=preferFresh(pool,g)}
-  var picked=shuffle(fresh).slice(0,count);
+  fresh=shuffle(fresh);if(window.__progressMix)fresh=window.__progressMix(fresh,g); /* 學校進度為主（77 號檔） */
+  var picked=fresh.slice(0,count);
   picked.forEach(function(q){usedPool[key][q.q]=1});
   qs=picked.map(function(q){return finalizeQ(q,g)});
   if(subject==="綜合"){
@@ -192,7 +193,8 @@ function startDaily(){
   var rng=mulberry32(seed);
   var n=diffOf(chGrade).daily,mathN=Math.max(1,Math.round(n/3));
   var pool=poolFor(chGrade,"綜合",rng);
-  ch.qs=shuffleR(pool,rng).slice(0,n-mathN).map(function(q){return finalizeQ(q,chGrade,rng)});
+  pool=shuffleR(pool,rng);if(window.__progressMix)pool=window.__progressMix(pool,chGrade,"",rng);
+  ch.qs=pool.slice(0,n-mathN).map(function(q){return finalizeQ(q,chGrade,rng)});
   var seenD={};ch.qs.forEach(function(q){seenD[q.q]=1});
   for(var i=0;i<mathN;i++)ch.qs.push(mathQuestionUnique(chGrade,2,seenD,rng));
   ch.qs=shuffleR(ch.qs,rng);

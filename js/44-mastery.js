@@ -154,14 +154,14 @@ function renderHome(){
   body.querySelector("#masteryClose").onclick=closeModal;
 }
 function pickQuestions(g,s){
-  var qs=[],seen={};
+  var qs=[],seen={},mix=window.__progressMix||function(l){return l}; /* 學校進度為主（77 號檔） */
   if(s==="數學"){
-    shuffle(poolFor(g,"數學")).forEach(function(q){
+    mix(shuffle(poolFor(g,"數學")),g,"數學").forEach(function(q){
       if(qs.length>=5||seen[q.q])return;seen[q.q]=1;qs.push(finalizeBankQ(q,g));
     });
     while(qs.length<10)qs.push(mathQuestionUnique(g,2,seen));
   }else{
-    shuffle((BANK[g]&&BANK[g][s])||[]).forEach(function(q){
+    mix(shuffle((BANK[g]&&BANK[g][s])||[]),g,s).forEach(function(q){
       if(qs.length>=10||seen[q[0]])return;seen[q[0]]=1;
       qs.push(finalizeBankQ({q:q[0],opts:q[1],ans:q[2],ex:q[3],subj:s,diff:q[4]||2},g));
     });
