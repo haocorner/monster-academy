@@ -301,7 +301,7 @@ showResult=function(){
     var bad={},good={};
     rows.forEach(function(x){if(x)(x.ok?good:bad)[x.u.subj+"："+x.u.name]=1});
     var need=Object.keys(bad),ok=Object.keys(good).filter(function(k){return !bad[k]});
-    var box=el("quizResult"),p=box.querySelector(".result>p"),d=document.createElement("div");
+    var box=el("quizResult"),h=box.querySelector(".result>h3"),p=h&&h.nextElementSibling,d=document.createElement("div");
     if(p)p.textContent=gradeOf()+" 年級"+(subj?subjLabel(subj,gradeOf()):"")+roundName()+"：答對 "+rows.filter(function(x){return x&&x.ok}).length+" / "+rows.length+" 題";
     d.className="exam-sum";
     d.innerHTML=(need.length?"<p><b>下一輪先加強</b>"+need.map(chip).join("")+"</p>":"")+(ok.length?'<p class="ok"><b>這次答對</b>'+ok.map(chip).join("")+"</p>":"");
@@ -337,7 +337,8 @@ css.textContent=
 ".exam-top .ea{width:86px;height:86px;flex:none}.exam-top .ea>*{width:100%;height:100%}"+
 ".exam-top h3{margin:0;font-size:24px;line-height:1.3;color:#b9502c}"+
 ".exam-top p{margin:4px 0 0;font-size:15px;line-height:1.5;font-weight:700;color:#5c4a2a}"+
-".exam-top p b{font-size:22px;color:#b9502c}"+
+".exam-top small{display:block;margin-top:2px;font-size:13.5px;line-height:1.5;font-weight:700;color:#6b5a3a;text-wrap:balance}"+
+".exam-top p b{font-size:24px;color:#b9502c}"+
 ".exam-card h4{margin:14px 0 6px;font-size:16.5px;color:#1f6f5f;text-align:left}"+
 ".exam-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}"+
 ".exam-list li{display:flex;align-items:center;gap:8px;background:#eef8f1;border-radius:14px;padding:9px 12px;text-align:left;font-weight:800;color:#2c4a43;font-size:16px;line-height:1.35}"+
@@ -397,7 +398,7 @@ function show(e){
   var g=gradeOf(),d=daysUntil(e.date),top=topThree(g);if(!top.length)return;
   save({seen:today()});
   pop.innerHTML='<div class="exam-card"><div class="exam-top"><div class="ea" aria-hidden="true">'+art()+'</div><div>'+
-    '<h3 id="examPopTitle">'+(d?"期末考快到了！":"期末考加油！")+'</h3><p>'+(d?"還有 <b>"+d+"</b> 天，":"")+esc(examWhen(e))+"</p></div></div>"+
+    '<h3 id="examPopTitle">'+(d?"期末考快到了！":"期末考加油！")+'</h3><p>'+(d?"還有 <b>"+d+"</b> 天":"這週就是考試週")+"</p><small>"+esc(examWhen(e))+"</small></div></div>"+
     "<h4>今天先加強這三個：</h4><ul class=\"exam-list\">"+top.map(function(u){
       return "<li><span>"+esc(subjLabel(u.subj,g)+"・"+u.name)+"</span><small>"+why(u)+"</small></li>"}).join("")+"</ul>"+
     '<button type="button" class="btn solid exam-go" id="examGo">開始複習（'+(g<=2?8:10)+' 題）</button>'+
