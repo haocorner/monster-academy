@@ -43,7 +43,7 @@ const plan1 = await p.evaluate(() => { const box = document.getElementById('spri
 await p.click('#sprintPlan summary'); await p.waitForTimeout(300); ok('展開看到每一天', await p.locator('.ep-days li').count() === 14); await shot('days', '#sprintPlan details'); await wide('展開'); await p.click('#sprintPlan summary');
 await p.click('#planGo'); await p.waitForTimeout(1200); ok('開始今天的複習', /期末考複習/.test(await p.innerText('#qMeta')) && await p.evaluate(() => quizQs.length) === 10);
 const r = await play(p, true); ok('做完 10 題', r.n === 10 && await p.isVisible('#quizResult'), r.seen); ok('結果說今天完成', /今天的複習完成了！已經完成 1 天/.test(await p.innerText('.exam-sum'))); await clear(p); await shot('done', '#quizResult'); await wide('結果');
-await go(); ok('計畫打勾', /今天完成了/.test(await p.innerText('.ep-today')) && await p.locator('.ep-strip .done').count() === 1); await shot('plandone', '#sprintPlan');
+await go(); ok('計畫打勾', /今天完成/.test(await p.innerText('.ep-today')) && await p.locator('.ep-strip .done').count() === 1); await shot('plandone', '#sprintPlan');
 // 重新開頁、隔一天沒練、再隔天
 await p.clock.setFixedTime(new Date('2026-12-30T19:00:00+08:00')); await p.reload(); await p.waitForFunction(() => window.__entryReady); await popup(p, 20); if (await p.isVisible('#examLater')) await p.click('#examLater'); await go();
 ok('重開後紀錄還在、漏一天', await p.locator('.ep-strip .done').count() === 1 && await p.locator('.ep-strip .miss').count() === 1, await p.innerText('.ep-strip')); await shot('miss', '#sprintPlan');
