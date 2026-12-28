@@ -11,6 +11,7 @@ function P(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function gcd(a,b){return b?gcd(b,a%b):a}
 function Q(q,a,opts){return{q:q,a:String(a),opts:opts||null}}
 /* opts：第一個是正解 */
+function E(q,a,ex,opts){var x=Q(q,a,opts);x.ex=ex;return x} /* 自己寫解析 */
 function pick(q,right,wrong){return Q(q,right,[right].concat(wrong))}
 
 /* ── 各課綱代碼的出題器 ── */
@@ -53,7 +54,10 @@ var UNIT_GEN={
   return pick(n+" 的「"+s[pos]+"」在 ____ 位。",names[pos],names.filter(function(x,i){return i!==pos}))},
 "N-3-10":function(){var a=R(1,9),b=R(1,9),c=R(1,9),d=R(1,9);
   return P([Q("0.1 有 "+(a*10+b)+" 個是 ____。",(a+b/10).toFixed(1)),Q(a+"."+b+" + "+c+"."+d+" = ____",fmt(a+b/10+c+d/10))])},
-"N-3-14":function(){var a=R(3,9),b=R(2,6),c=R(5,20);return Q("每盒有 "+a+" 個，買了 "+b+" 盒，又多拿 "+c+" 個，共 ____ 個。",a*b+c)},
+"N-3-14":function(){var a=R(3,9),b=R(2,6),c=R(3,8),h=R(1,4);
+  return P([E("每一個方格是 1 平方公分，一個圖形占了 "+(a*b)+" 格，面積是 ____ 平方公分。",a*b,"1 格是 1 平方公分，"+(a*b)+" 格就是 "+(a*b)+" 平方公分。"),
+    E("一個圖形占了 "+c+" 個整格和 "+(2*h)+" 個半格，2 個半格可以拼成 1 格，每一格是 1 平方公分，面積是 ____ 平方公分。",c+h,2*h+" 個半格拼成 "+h+" 格，"+c+" + "+h+" = "+(c+h)+"。"),
+    E("用 1 平方公分的小方塊排圖形，甲用了 "+(a+b+1)+" 個，乙用了 "+a+" 個，甲的面積比乙多 ____ 平方公分。",b+1,(a+b+1)+" − "+a+" = "+(b+1)+"。")])},
 "N-3-15":function(){var a=R(1,5),b=R(1,9)*100;return P([Q(a+" 公升 "+b+" 毫升 = ____ 毫升",a*1000+b),Q((a*1000+b)+" 毫升 = "+a+" 公升 ____ 毫升",b)])},
 "N-3-6":function(){var a=R(3,9),b=R(3,9);return P([Q("每盒 "+a+" 顆，"+b+" 盒共 ____ 顆。",a*b),Q(a*b+" 顆蛋，每 "+a+" 顆裝一盒，可以裝 ____ 盒。",b)])},
 "N-4-12":function(){var a=R(2,6),b=R(2,5),c=R(2,4);return Q("用 1 立方公分的積木堆成長 "+a+"、寬 "+b+"、高 "+c+" 公分的長方體，要 ____ 個。",a*b*c)},
@@ -200,6 +204,32 @@ addGen("S-5-7",function(){var n=R(3,8);return P([Q(n+" 角錐有 ____ 條邊。"
 addGen("N-3-13",function(){var k=R(2,6);return P([Q(k+" 個長方形共有 ____ 個直角。",4*k),Q(k+" 個三角形板共有 ____ 個角。",3*k)])});
 addGen("S-3-1",function(){var k=R(2,5);return Q("一張正方形紙有 4 個角，剪掉一個角（直直剪）後剩 ____ 個角。",5)});
 addGen("S-2-2",function(){var k=R(2,4);return Q(k+" 個長方形共有 ____ 個角。",4*k)});
+/* 2026-12-28 期末考範圍題型太少的單元 */
+addGen("N-5-4",function(){
+  var b=P([2,3,4,5,6,8,10]),d=P([3,4,5,6,8,9,12]),a,c;if(b===d)d=b===3?4:3;
+  a=R(1,b-1);c=R(1,d-1);while(gcd(a,b)>1)a=R(1,b-1);while(gcd(c,d)>1)c=R(1,d-1);
+  var plus=Math.random()<.5;if(!plus&&a*d<c*b){var t=a;a=c;c=t;t=b;b=d;d=t}
+  var m=b*d/gcd(b,d),x=a*m/b,y=c*m/d,n=plus?x+y:x-y,g=gcd(n,m),ans=n/g===0?"0":m/g===1?String(n/g):(n/g)+"/"+(m/g),op=plus?" + ":" − ",f=a+"/"+b,h=c+"/"+d,used={},w=[];
+  used[n/m]=1;
+  [[a+c,b+d],[plus?x+y+1:x-y+1,m],[Math.abs(a-c)||1,m],[a+c,m],[x+y,m*2]].forEach(function(z){
+    var v=z[0]/z[1],k=gcd(z[0],z[1]);if(used[v]||w.length>2||z[1]/k===1)return;used[v]=1;w.push((z[0]/k)+"/"+(z[1]/k))});
+  var q=P(plus?["____ 是 "+f+op+h+" 的答案。","紅緞帶長 "+f+" 公尺，藍緞帶長 "+h+" 公尺，合起來長多少公尺？"+f+op+h+" = ____","一瓶果汁倒出 "+f+" 公升，又倒出 "+h+" 公升，共倒出多少公升？"+f+op+h+" = ____"]
+    :["____ 是 "+f+op+h+" 的答案。","一條繩子長 "+f+" 公尺，用掉 "+h+" 公尺，還剩多少公尺？"+f+op+h+" = ____","甲走了 "+f+" 公里，乙走了 "+h+" 公里，甲比乙多走多少公里？"+f+op+h+" = ____"]);
+  return E(q,ans,"先通分，分母用 "+m+"："+x+"/"+m+op+y+"/"+m+" = "+n+"/"+m+(ans===n+"/"+m?"。":"，約分後是 "+ans+"。"),[ans].concat(w));
+});
+addGen("S-2-5",function(){var a=R(6,15),b=R(6,15);if(a===b)b++;var hi=a>b?"甲":"乙",lo=a>b?"乙":"甲",c=Math.max(a,b)+R(1,4);
+  return P([E("每個方格一樣大。甲圖占了 "+a+" 格，乙圖占了 "+b+" 格，____ 圖比較大。",hi,"占的格子比較多，面就比較大。",[hi,lo,"一樣大"]),
+    E("每個方格一樣大。甲圖占了 "+a+" 格，乙圖占了 "+b+" 格，兩個圖相差 ____ 格。",Math.abs(a-b),Math.max(a,b)+" − "+Math.min(a,b)+" = "+Math.abs(a-b)+"。"),
+    E("用一樣大的貼紙鋪滿：甲用 "+a+" 張，乙用 "+b+" 張，丙用 "+c+" 張，____ 的面最大。","丙","用的貼紙最多，面就最大。",["丙","甲","乙"]),
+    E("用一樣大的貼紙鋪滿：甲用 "+a+" 張，乙用 "+b+" 張，丙用 "+c+" 張，____ 的面最小。",lo,"用的貼紙最少，面就最小。",[lo,hi,"丙"])])});
+addGen("N-2-12",function(){var a=R(3,9),b=R(3,9);if(a===b)b++;var hi=Math.max(a,b),lo=Math.min(a,b),c=hi+R(1,3);
+  return P([E("水桶可以倒滿 "+hi+" 杯水，水瓶可以倒滿 "+lo+" 杯，每個杯子一樣大，水桶比水瓶多 ____ 杯。",hi-lo,hi+" − "+lo+" = "+(hi-lo)+"。"),
+    E("用一樣大的杯子量：茶壺 "+a+" 杯、水壺 "+b+" 杯、湯鍋 "+c+" 杯，____ 裝得最多。","湯鍋","倒滿的杯數最多，裝得就最多。",["湯鍋","茶壺","水壺"]),
+    E("用一樣大的杯子量：水壺裝 "+a+" 杯，臉盆裝 "+b+" 杯，合起來是 ____ 杯。",a+b,a+" + "+b+" = "+(a+b)+"。")])});
+addGen("N-2-3",function(){var a=R(12,48),b=R(10,40);
+  return P([E("□ − "+a+" = "+b+"，□ = ____",a+b,"把拿走的加回去：" +b+" + "+a+" = "+(a+b)+"。"),
+    E((a+b)+" − □ = "+b+"，□ = ____",a,(a+b)+" − "+b+" = "+a+"。"),
+    E(a+" + □ = "+(a+b)+"，□ = ____",b,(a+b)+" − "+a+" = "+b+"。")])});
 window.UNIT_GEN=UNIT_GEN;
 
 /* 原出題器的題目轉成填空 */

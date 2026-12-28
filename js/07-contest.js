@@ -470,6 +470,11 @@ function givenText(q,given){
   if(given===undefined||given==="")return "（未作答）";
   return q.kind==="choice"?String(q.opts[given]):String(given);
 }
+/* 模擬考的填答題進錯題本時配上接近的數字當選項，不用「（未作答）」湊數 */
+function numOptsOf(run,q){
+  if(run.home!=="sprint"||!window.__examReview)return null;
+  return q.near||(q.near=window.__examReview.numOpts(q.answerText));
+}
 function finishRun(){
   var run=contestRun;
   clearInterval(contestTimerInt);window.__timedPlaying=false;
@@ -481,13 +486,14 @@ function finishRun(){
       var given=run.answers[pi+"-"+qi],right=isCorrect(q,given);
       count++;if(right){correct++;phCorrect++;phScore+=per}
       if(!ph.addon){mainCount++;if(right)mainCorrect++}
-      if(!units[q.unit])units[q.unit]={correct:0,total:0};
+      if(!units[q.unit])units[q.unit]={correct:0,total:0,key:q.key};
       units[q.unit].total++;if(right)units[q.unit].correct++;
       if(!right)wrong.push({q:q,given:given,phase:ph.name});
       /* 錯題進錯題本：填答題轉成選擇形式方便重練 */
       var recordText="【"+run.name+"】"+(q.passage?q.passage+" ":"")+q.q;
       var recordQ=q.kind==="choice"
         ?{q:recordText,opts:q.opts.slice(),ans:q.ans,ex:q.ex,subj:q.subj}
+        :numOptsOf(run,q)?{q:recordText,opts:numOptsOf(run,q),ans:0,ex:q.ex,subj:q.subj}
         :{q:recordText,opts:[q.answerText,givenText(q,given)===q.answerText?"（其他答案）":givenText(q,given)],
           ans:0,ex:q.ex,subj:q.subj};
       recordAnswer(recordQ,right,run.name,run.grade,{given:givenText(q,given),correct:q.kind==="choice"?q.opts[q.ans]:q.answerText,unit:q.unit,qtext:(q.passage?q.passage+" ":"")+q.q});
@@ -507,10 +513,12 @@ function finishRun(){
   if(window.petSetBase)petSetBase("idle");
   if(window.setPetMood)setPetMood(pct>=70?"celebrate":pct>=40?"happy":"oops",2600);
   var unitRows=Object.keys(units).map(function(u){
-    return{unit:u,correct:units[u].correct,total:units[u].total,
+    return{unit:u,correct:units[u].correct,total:units[u].total,key:units[u].key,
       rate:units[u].total?units[u].correct/units[u].total:0};
   }).sort(function(a,b){return a.rate-b.rate});
-  var weak=unitRows.filter(function(u){return u.total>=2&&u.rate<0.6});
+  /* 模擬考每個單元只有幾題，錯三分之一以上就算弱；最多列 4 個，按一下直接練 */
+  var weak=run.byUnit?unitRows.filter(function(u){return u.rate<0.67}).slice(0,4)
+    :unitRows.filter(function(u){return u.total>=2&&u.rate<0.6});
   var compareHtml=prev
     ?'<div class="contest-compare">和上次比較：上次 '+fmtScore(prev.score)+" / "+prev.total+" 分（"+prev.pct+"%），這次 "+pct+"%，"+
       (pct>prev.pct?"進步了 "+(pct-prev.pct)+" 個百分點，太棒了！":pct<prev.pct?"比上次少了 "+(prev.pct-pct)+" 個百分點，把錯題練回來就好。":"和上次一樣，穩扎穩打！")+"</div>"
@@ -530,13 +538,14 @@ function finishRun(){
         '<span class="track"><span class="fill" style="display:block;width:'+Math.round(r.score/r.total*100)+'%"></span></span>'+
         '<span class="val">'+fmtScore(r.score)+" / "+r.total+" 分</span></div>";
     }).join("")+
-    "<h4>各單元強弱（弱的排前面）</h4>"+unitRows.map(function(u){
+    "<h4>各"+(run.byType?"題型":"單元")+"強弱（弱的排前面）</h4>"+unitRows.map(function(u){
       return '<div class="unit-bar"><span>'+esc(u.unit)+'</span>'+
         '<span class="track"><span class="fill'+(u.rate<0.6?" weak":"")+'" style="display:block;width:'+Math.round(u.rate*100)+'%"></span></span>'+
         '<span class="val">'+u.correct+" / "+u.total+" 題</span></div>";
     }).join("")+
     (weak.length?'<div class="weak-note">最需要加強：'+weak.map(function(u){return esc(u.unit)}).join("、")+
-      "。錯題已經收進錯題本，隔天重練一次記得最牢。</div>"
+      (run.byUnit?"。按下面的按鈕，馬上練這"+(weak.length>1?"幾個":"一個")+(run.byType?"題型":"單元")+"；剛剛錯的題目明天會再出現。</div>"
+      :"。錯題已經收進錯題本，隔天重練一次記得最牢。</div>")
       :'<div class="weak-note">每個單元都表現不錯，繼續保持！</div>')+
     (wrong.length?"<h4>錯題解析（"+wrong.length+" 題）</h4>"+wrong.map(function(w){
       return '<div class="contest-wrong"><div class="wi-head"><span class="wi-subj">'+esc(w.phase)+"・"+esc(w.q.unit)+'</span></div>'+
@@ -546,7 +555,8 @@ function finishRun(){
     }).join(""):'<div class="empty-note">全部答對，太厲害了！</div>')+
     "</div>"+
     '<div class="qactions" style="justify-content:center">'+
-    '<button class="btn solid-o" type="button" id="contestAgain">'+iconSVG("retry")+"再考一次</button>"+
+     (run.byUnit&&weak.length?'<button class="btn solid-o" type="button" id="contestWeak">'+iconSVG("target")+"練最弱的"+(run.byType?"題型":"單元")+"</button>":"")+
+    '<button class="btn '+(run.byUnit&&weak.length?"ghost":"solid-o")+'" type="button" id="contestAgain">'+iconSVG("retry")+"再考一次</button>"+
     (wrong.length?'<a class="btn ghost" href="#wrongbook">'+iconSVG("notebook")+"去錯題本重練</a>":"")+
     '<button class="btn ghost" type="button" id="contestBack">'+iconSVG("exit")+
     (run.home==="sprint"?"回考前衝刺":"回競賽模擬專區")+"</button></div></div>";
@@ -557,6 +567,9 @@ function finishRun(){
     else startContest(finishedRun.id);
   };
   $("contestBack").onclick=function(){backToSetup(finishedRun.home)};
+  if($("contestWeak"))$("contestWeak").onclick=function(){
+    window.__examReview.start(finishedRun.subject,{only:weak.map(function(u){return u.key})});
+  };
   renderContestSetup();if(window.renderSprint)renderSprint();
   result.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -676,8 +689,7 @@ function renderSprint(){
       '<button class="btn ghost" type="button" data-scope-practice="'+esc(s)+'">'+
       iconSVG("play")+"練"+esc(label)+"</button></div>";
   }).join("");
-  var hasReview=!!(window.__examReview&&window.__examReview.scopeList(g,"數學",exam)),rv=$("sprintReview");
-  if(rv){rv.classList.toggle("hidden",!hasReview);rv.onclick=function(){window.__examReview.start()}}
+  var hasReview=!!(window.__examReview&&window.__examReview.scopeList(g,"數學",exam));
   var noteEl=$("sprintScopeNote");
   if(noteEl&&hasReview){
     var vs=subs.map(function(s){var v=window.__examReview.versionOf(s);return v?subjLabel(s,g)+" "+v:""}).filter(Boolean);
@@ -705,26 +717,14 @@ function renderSprint(){
   $("sprintMockInfo").textContent=g+" 年級"+subjLabel(sprintSubject,g)+"模擬考："+spec.count+
     " 題、"+spec.minutes+" 分鐘、100 分制。考試中不公布答案，交卷後看成績分析與錯題解析。";
   var due=dueReviews().length;
+  var kind=window.__examReview?window.__examReview.scope(g,sprintSubject):[];
+  if(kind.length&&hasReview&&(!window.bankGradeReady||bankGradeReady(g)))$("sprintMockInfo").textContent+=kind[0].type
+    ?subjLabel(sprintSubject,g)+"沒有課本單元資料，從 "+kind.length+" 種題型平均出題。"
+    :"這學期教過的單元都會考到"+(exam.type==="期末考"?"，期中考後教的出比較多。":"。");
   $("sprintWrongLabel").textContent="錯題加強（錯題本 "+LS.wrong.length+" 題"+
     (due?"・今天到期複習 "+due+" 題":"")+"）";
-  var plan=[
-    {d:7,t:"範圍總複習（一）",x:"複習"+subjLabel(subs[0],g)+"與"+subjLabel(subs[1]||subs[0],g)+"的考試範圍，各練一回合。"},
-    {d:6,t:"範圍總複習（二）",x:"複習"+subjLabel(subs[2]||subs[0],g)+(subs[3]?"與"+subjLabel(subs[3],g):"")+"，把不會的做記號。"},
-    {d:5,t:"錯題加強",x:"重練錯題本裡的題目，答對的隔天還會再出現確認。"},
-    {d:4,t:"字卡與速算",x:"翻字卡記生字單字，再玩一回合速算挑戰保持手感。"},
-    {d:3,t:"模擬考",x:"計時寫一科模擬考卷，交卷後仔細看錯題解析。"},
-    {d:2,t:"弱點補強",x:"看家長報告與模擬考分析，只練最弱的單元。"},
-    {d:1,t:"輕鬆複習",x:"快速看一遍講解卡和錯題，早點睡覺，準備好文具。"},
-    {d:0,t:"考試日",x:"吃飽早餐、帶齊文具，深呼吸，會的先寫、不會的先跳過。"}
-  ];
-  var today=dateOnly(new Date());
-  $("sprintPlan").innerHTML=plan.map(function(p){
-    var d=new Date(exam.date);d.setDate(d.getDate()-p.d);
-    var isToday=dateOnly(d).getTime()===today.getTime();
-    return '<li class="'+(isToday?"today":"")+'"><span class="sp-day">'+
-      (p.d===0?"考試日":"考前 "+p.d+" 天")+"・"+(d.getMonth()+1)+"/"+d.getDate()+"</span>"+
-      "<span><b>"+p.t+"</b>："+esc(p.x)+(isToday?"（就是今天）":"")+"</span></li>";
-  }).join("");
+  /* 每天的複習計畫：82 號檔 */
+  if(window.__examPlan)window.__examPlan.render($("sprintPlan"));
   var dateInput=$("examDateInput");
   if(dateInput&&LS.examOverride)dateInput.value=LS.examOverride.date;
   var typeInput=$("examTypeInput");
@@ -733,8 +733,14 @@ function renderSprint(){
 window.renderSprint=renderSprint;
 function startExamMock(){
   var g=currentGrade,subject=sprintSubject,spec=mockSpec(g,subject),exam=nextExam();
-  var questions;
-  if(subject==="數學"){
+  /* 80 號檔：這學期教過的單元平均出，期中考後教的多一點；沒有範圍資料時才用下面的舊做法 */
+  var questions,R=window.__examReview,qs=R&&R.mock(g,subject,exam,spec.count);
+  if(qs){
+    questions=spreadSimilar(qs.sort(function(a,b){return a.diff-b.diff})).map(function(q){
+      var c=q.a!=null?contestFill(q.q,q.a,q.ex,subject,q.u.name):contestChoice(q.q,q.opts,q.ans,q.ex,subject,q.u.name);
+      c.key=q.u.key;return c;
+    });
+  }else if(subject==="數學"){
     questions=dedupeQuestions(spec.count,function(i){
       return i%10<7?mathChoiceQ(g,diffProgression(i,spec.count)):mathFillQ(g,3,false);
     });
@@ -750,7 +756,7 @@ function startExamMock(){
     });
   }
   var run={id:"exam-"+subject,name:subjLabel(subject,g)+"模擬考（"+exam.term+exam.type+"）",
-    grade:g,full:true,totalPoints:100,home:"sprint",
+    grade:g,full:true,totalPoints:100,home:"sprint",subject:subject,byUnit:!!qs,byType:!!(qs&&qs[0].u.type),
     phases:[{name:subjLabel(subject,g)+"模擬考",minutes:spec.minutes,total:100,
       desc:spec.count+" 題、100 分制、計時 "+spec.minutes+" 分鐘。會的先寫，不會的先跳過。",
       questions:questions}]};

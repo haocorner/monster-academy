@@ -8,6 +8,8 @@
    3. 出題：錯過的題目先出（最多 3 題），再依「錯最多 → 還沒練 → 期中考後教的 → 已經熟的」排單元；
       每科至少 1 題、最多 3 題（單科複習不限）。難度照各科目前難度（preferFresh）。
    借用練習區的作答畫面（quizQs／showQuestion），本輪題目存在 mine，quizQs 換掉就不算這一輪。
+   4. 模擬考（mock）：這學期每個單元都分到題數，期末考時期中考後教的單元多出一倍；國語、1–2 年級英文依題型平均出。
+   每天要複習哪幾個單元由 82 號檔決定，提醒和考前衝刺看到的是同一份。
    考前衝刺（07 號檔）的範圍卡、「練」和模擬考也用這裡的範圍。提醒紀錄存 ma-exam-note（36 號檔 EXTRA）。 */
 (function(){
 if(typeof startQuiz!=="function"||typeof poolFor!=="function"||typeof nextExam!=="function")return;
@@ -125,23 +127,27 @@ function okMath(u,text,ans){
 }
 /* 幾個單元共用同一個課綱代碼時，依單元名稱再分：[單元名稱含, 但不含, 題目一定要有, 題目不能有] */
 var NAME_RULE=[
+  [/^(10|18|20)以內的[加減]|^加一加|^減一減|二位數的|加減關係|^加減應用/,null,null,/每|[買種](了 ?)?\d+ ?[包盒排]|點半|幾小時|幾天|又.*(飛走|剩)/],
   [/加法|^加一加/,/減/,null,/[−－]|剩|飛走|吃掉|借走|少/],
   [/減法|^減一減與/,/加減/,/[−－]|剩|飛走|吃掉|少|差/,null],
   [/乘法/,/除/,null,/÷|除以|平分|平均分|幾輛|郊遊/],
   [/^(整數的)?除法$/,null,/÷|除以|平分|平均分|幾輛|郊遊|可以(剪|裝)|每袋/,null],
   [/周長/,/面積/,null,/面積/],[/面積/,/周長/,null,/周長/],
   [/因數/,/倍數/,null,/倍數/],[/倍數/,/因數/,null,/因數/],
-  [/異分母分數的加減/,null,/ [+−] /,null],[/約分/,/加減/,null,/ [+−] /],
+  [/異分母分數的加減/,null,/\d ?[+＋−－-] ?\d/,/\/(\d+) ?[+＋−－-] ?\d+\/\1(?!\d)/],[/約分/,/加減/,null,/\d ?[+＋−－-] ?\d/],
+  [/[加減乘除]/,/小數|分數|約分|速率|時間/,null,/\d\.\d/], /* 整數的單元不出小數 */
   [/毫米/,null,/毫米/,null],[/假分數/,null,/假分數|帶分數/,null],[/二位小數/,null,/\d\.\d\d/,null]];
 
 /* ── 強弱：錯題本＋最近作答紀錄 ── */
+/* 模擬考的錯題存進錯題本時前面加了【○○模擬考（…）】，找單元時要拿掉 */
+function bare(t){return String(t||"").replace(/^【[^】]*模擬考（[^】]*】/,"")}
 function measure(units,g){
   var seen={};
   units.forEach(function(u){u.w=0;u.r=0});
   function hit(subj,text,right){
     for(var i=0;i<units.length;i++)if(units[i].subj===subj&&fits(units[i],text)){if(right)units[i].r++;else units[i].w++;return}
   }
-  (LS.wrong||[]).forEach(function(x){if(x&&+x.grade===+g){seen[x.q]=1;hit(normSubj(x.subj),x.q,false)}});
+  (LS.wrong||[]).forEach(function(x){if(x&&+x.grade===+g){seen[bare(x.q)]=1;hit(normSubj(x.subj),bare(x.q),false)}});
   (LS.answerLog||[]).forEach(function(a){
     if(!a||!a.q||+a.grade!==+g||(!a.right&&seen[a.q]))return;
     hit(normSubj(a.subj),a.q,!!a.right);
@@ -150,13 +156,22 @@ function measure(units,g){
   units.forEach(function(u){
     var n=u.w+u.r;
     u.late=fin&&u.from>=MID_WEEK;
-    u.score=(u.w?60+40*u.w/n+4*Math.min(u.w,5):n?20-Math.min(n,10):u.type?25:40)+(u.late?10:0)+Math.random()*4;
+    u.base=(u.w?60+40*u.w/n+4*Math.min(u.w,5):n?20-Math.min(n,10):u.type?25:40)+(u.late?10:0);
+    u.score=u.base+Math.random()*4;
   });
   return units.slice().sort(function(a,b){return b.score-a.score});
 }
+/* 題庫不到 8 題的主題排不成一輪，不排進複習和模擬考（沒選版本的英文偶爾會有） */
+var many={};
+function enough(u){
+  if(!u.topics||u.type)return true;
+  var k=[u.g,u.subj,u.topics,JSON.stringify(profile.versions||{}),week().week].join("|");
+  if(many[k]==null)many[k]=pool(u.g,u.subj,[u]).length;
+  return many[k]>=8;
+}
 function ranked(g,subj){
   var subs=subj?[subj]:mixSubjects(g),all=[];
-  subs.forEach(function(s){all=all.concat(scope(g,s))});
+  subs.forEach(function(s){all=all.concat(scope(g,s).filter(enough))});
   return measure(all,g);
 }
 function why(u){return u.w?"錯過 "+u.w+" 題":!u.r?"還沒練過":u.late?"期中考後教的":"再確認一次"}
@@ -177,6 +192,15 @@ function compareEx(text,a){
   if(n.length===2&&n[0]!==n[1]&&!/\//.test(text)&&/比較/.test(text))return Math.max(n[0],n[1])+" 比 "+Math.min(n[0],n[1])+" 大，所以是"+a+"。";
   return "答案是 "+a+"。";
 }
+function stepsOf(u,it){
+  if(it.ex)return it.ex;
+  /* 這幾種題目不需要列算式 */
+  if(/中間的數/.test(it.q))return "從前面那個數往後數 1 個，就是 "+it.a+"。";
+  if(/明天是/.test(it.q))return "明天就是今天的下一天，日期多 1，所以是 "+it.a+" 日。";
+  if(/從 0 量到/.test(it.q))return "從 0 開始量，量到多少就是幾公分，所以是 "+it.a+" 公分。";
+  var ex="";try{var g0=wsGrade;wsGrade=u.g;ex=window.__wsMathSteps&&(/折線圖/.test(it.q)||(it.q.match(/\d+(\.\d+)?/g)||[]).length<=3)?__wsMathSteps(it.q,it.a):"";wsGrade=g0}catch(e){}
+  return ex||compareEx(it.q.replace(/_{3,}/g,"（　）"),it.a);
+}
 function fromUnitGen(u,taken){
   var G=window.UNIT_GEN;if(!G)return null;
   for(var i=0;i<40;i++){
@@ -186,16 +210,15 @@ function fromUnitGen(u,taken){
     var text=it.q.replace(/_{3,}/g,"（　）");
     if(/天平/.test(text)||taken(text))continue; /* 天平題是比重量，不是比容量 */
     var opts=it.opts?it.opts.slice():numOpts(it.a);if(!opts)continue;
-    var ex="";try{var g0=wsGrade;wsGrade=u.g;ex=window.__wsMathSteps&&(/折線圖/.test(it.q)||(it.q.match(/\d+(\.\d+)?/g)||[]).length<=3)?__wsMathSteps(it.q,it.a):"";wsGrade=g0}catch(e){}
-    return finalizeBankQ({q:text,opts:opts.map(String),ans:0,ex:ex||compareEx(text,it.a),subj:"數學",diff:adaptLv(u.g,"數學")},u.g);
+    return finalizeBankQ({q:text,opts:opts.map(String),ans:0,ex:stepsOf(u,it),subj:"數學",diff:adaptLv(u.g,"數學")},u.g);
   }
   return null;
 }
-function oneMath(u,taken){
+function oneMath(u,taken,diff){
   var i,q;
   window.__progressOff=true; /* 這裡自己照單元挑，不用再套平常的比例（77 號檔） */
   try{for(i=0;i<60;i++){
-    q=mathQuestion(u.g,adaptLv(u.g,"數學"));
+    q=mathQuestion(u.g,diff||adaptLv(u.g,"數學"));
     if(q&&!taken(q.q)&&fits(u,q.q)&&okMath(u,q.q,q.opts[q.ans]))return q;
   }}finally{window.__progressOff=false}
   q=fromUnitGen(u,taken);if(q)return q;
@@ -208,16 +231,73 @@ function pool(g,subj,units){
   var en=subj==="英文"&&enUnit(g)&&Object.keys(on);
   return ((BANK[g]||{})[subj]||[]).filter(function(b){return en?enHit(g,en,b[0]):b[5]&&on[b[5]]}).map(function(b){return asQ(b,subj)});
 }
-function oneTopic(u,taken){
+function oneTopic(u,taken,diff){
   if(!u.list){u.list=preferFresh(pool(u.g,u.subj,[u]),u.g,u.subj);u.at=0}
+  if(diff)for(var i=0;i<u.list.length&&i<40;i++)if(u.list[i].diff===diff&&!taken(u.list[i].q))return finalizeBankQ(u.list[i],u.g);
   while(u.at<u.list.length){var q=u.list[u.at++];if(!taken(q.q))return finalizeBankQ(q,u.g)}
   return null;
 }
 function unitText(u){return u.codes?u.name:u.name}
 
-/* ── 組一輪 ── */
-function build(g,subj){
+/* ── 模擬考 ── */
+/* 填答題：只用本來就要自己算出數字的題目，不把選擇題的選項拿掉 */
+function fillMath(u,taken){
+  var i,m,G=window.UNIT_GEN||{},f;
+  for(i=0;i<25;i++){
+    m=makeMath(u.g,3);
+    if(!m||m.opts)continue;
+    var a=m.ansText||fmt(m.ans),t=m.q.replace(/，?□ 是多少？/,"，□ 是多少？");
+    if(!taken(t)&&answerValue(a)!=null&&fits(u,m.q)&&okMath(u,m.q,a))return {q:t,a:String(a),ex:m.ex};
+  }
+  for(i=0;i<25;i++){
+    f=G[rnd(u.codes)];m=null;if(!f)continue;
+    try{m=f()}catch(e){}
+    if(!m||m.opts||m.a==null||!/^\d+(\.\d+)?$/.test(m.a)||/天平/.test(m.q)||!okMath(u,m.q,m.a))continue;
+    var q=m.q.replace(/_{3,}/g,"（　）");
+    if(!taken(q))return {q:q,a:String(m.a),ex:stepsOf(u,m)};
+  }
+  return null;
+}
+/* 每個單元先各 1 題，剩下的依比重分（期末考：期中考後教的 2、之前的 1）；某個單元題目不夠就由其他單元補。
+   回傳 [{q,opts,ans,ex,diff,u}]（填答題是 {q,a,ex,diff,u}）；沒有範圍資料時回傳 null */
+function mock(g,subj,exam,count){
+  if(!usable(exam))return null;
+  var units=shuffle(scope(g,subj).filter(enough)),fin=exam.type==="期末考",out=[],text={},kinds={},math=subj==="數學";
+  if(!units.length)return null;
+  units.forEach(function(u){u.k=fin&&u.from>=MID_WEEK?2:1;u.n=0;u.dry=false});
+  function kind(q){try{return mathKindOf(q)}catch(e){return q}}
+  function strict(q){return !!text[q]||(math&&!!kinds[kind(q)])}
+  function loose(q){return !!text[q]}
+  function give(u,i,taken){
+    var d=diffProgression(i,count),q=null;
+    if(math&&i%10>=7){q=fillMath(u,taken);d=3}
+    if(!q)q=math?oneMath(u,taken,d):oneTopic(u,taken,d);
+    if(!q)return false;
+    text[q.q]=1;if(math)kinds[kind(q.q)]=1;
+    q.diff=q.a!=null?3:q.diff||d;q.u=u;u.n++;out.push(q);return true;
+  }
+  function next(){ /* 還沒出過的單元先出，比重高的在前；都出過就看誰分到的比例最少 */
+    var c=units.filter(function(u){return !u.dry});
+    c.sort(function(a,b){return (a.n?1:0)-(b.n?1:0)||(a.n?(a.n+1)/a.k-(b.n+1)/b.k:b.k-a.k)});
+    return c[0];
+  }
+  var taken=strict,turn=0,u;
+  while(out.length<count&&turn<2){
+    u=next();
+    if(!u){turn++;taken=loose;units.forEach(function(x){x.dry=false});continue}
+    if(!give(u,out.length,taken))u.dry=true;
+  }
+  if(out.length<Math.min(count,10))return null;
+  return out;
+}
+
+/* ── 組一輪（only：只出這幾個單元，單元的 key）── */
+function build(g,subj,only){
   var units=ranked(g,subj),n=g<=2?8:10,out=[],text={},per={},cap=subj?n:3,kinds={};
+  if(only){
+    units=units.filter(function(u){return only.indexOf(u.key)>=0});
+    var ss={};units.forEach(function(u){ss[u.subj]=1});cap=Math.max(cap,Math.ceil(n/(Object.keys(ss).length||1)));
+  }
   if(!units.length)return null;
   function kind(q){try{return typeof mathKindOf==="function"?mathKindOf(q):q}catch(e){return q}}
   function taken(q){return !!text[q]||!!kinds[kind(q)]}
@@ -228,12 +308,12 @@ function build(g,subj){
   }
   var inSubs={};units.forEach(function(u){inSubs[u.subj]=1});
   /* 1. 真的錯過的題目（今天才錯的明天再出） */
-  (LS.wrong||[]).filter(function(w){return w&&+w.grade===g&&w.opts&&w.opts.length>1&&(typeof wrongReady!=="function"||wrongReady(w))})
+  (LS.wrong||[]).filter(function(w){return w&&+w.grade===g&&w.opts&&w.opts.length>1&&!/^（(未作答|其他答案)）$/.test(w.opts[1])&&(typeof wrongReady!=="function"||wrongReady(w))})
     .sort(function(a,b){return (b.misses||1)-(a.misses||1)}).forEach(function(w){
       if(out.length>=3)return;
-      var s=normSubj(w.subj),u=units.filter(function(x){return x.subj===s&&fits(x,w.q)})[0];
+      var s=normSubj(w.subj),u=units.filter(function(x){return x.subj===s&&fits(x,bare(w.q))})[0];
       /* 題庫有些題目沒有單元標記，孩子真的錯過就照樣複習；確定是別的單元（還沒教）的不出 */
-      if(!u&&inSubs[s]&&(s==="數學"?!strictCode(g,w.q):!topicOf(g,s,w.q)))u={subj:s,g:g,name:"錯過的題目"};
+      if(!u&&inSubs[s]&&(s==="數學"?!strictCode(g,bare(w.q)):!topicOf(g,s,bare(w.q))))u={subj:s,g:g,name:"錯過的題目"};
       if(u&&(per[s]||0)<cap)put({q:w.q,opts:w.opts.slice(),ans:w.ans,ex:w.ex,subj:s,diff:qDiffOf(w)},u);
     });
   function add(u){return put(u.codes?oneMath(u,taken):oneTopic(u,taken),u)}
@@ -259,23 +339,25 @@ function build(g,subj){
 }
 
 /* ── 作答：借用練習區 ── */
-var mine=null,mineSubj="",log=[];
+var mine=null,mineSubj="",mineOpt={},log=[];
 function playing(){return !!mine&&quizQs===mine}
-function start(subj){
+/* opt.only：只練這幾個單元（模擬考後補弱點、每天的複習）；opt.day：這一輪是哪一天的複習（82 號檔記完成） */
+function start(subj,opt){
+  opt=opt||{};
   var g=gradeOf();
   if(window.ensureBankGrade&&!bankGradeReady(g)){
     toast(g+" 年級題庫載入中，馬上就好…");
-    ensureBankGrade(g).then(function(){start(subj)}).catch(function(){toast("題庫載入失敗，請檢查網路後再按一次")});
+    ensureBankGrade(g).then(function(){start(subj,opt)}).catch(function(){toast("題庫載入失敗，請檢查網路後再按一次")});
     return true;
   }
-  var qs=build(g,subj);
+  var qs=build(g,subj,opt.only);
   if(!qs)return false;
   if(window.__modeHit)window.__modeHit("sprint");
   if(window.__missionStop)window.__missionStop();
   if(quizGrade!==g)setQuizGrade(g);
   el("quiz").scrollIntoView({behavior:"smooth"});
   setTimeout(function(){
-    mine=quizQs=qs;mineSubj=subj||"";log=[];quizIdx=0;quizScore=0;quizWrong=[];
+    mine=quizQs=qs;mineSubj=subj||"";mineOpt=opt;log=[];quizIdx=0;quizScore=0;quizWrong=[];
     el("quizSetup").classList.add("hidden");el("quizResult").classList.add("hidden");el("quizPlay").classList.remove("hidden");
     showQuestion();
   },350);
@@ -304,21 +386,22 @@ answer=function(i){
 };
 var _result=showResult;
 showResult=function(){
-  var was=playing(),subj=mineSubj,rows=log.slice();
+  var was=playing(),subj=mineSubj,opt=mineOpt,rows=log.slice(),right=rows.filter(function(x){return x&&x.ok}).length,said="";
   mine=was?null:mine;
   var r=_result.apply(this,arguments);
   if(!was)return r;
   if(!subj)save({done:today()});
+  if(opt.day&&window.__examPlan)said=window.__examPlan.finish(opt.day,right,rows.length);
   try{
     var bad={},good={};
     rows.forEach(function(x){if(x)(x.ok?good:bad)[x.u.subj+"："+x.u.name]=1});
     var need=Object.keys(bad),ok=Object.keys(good).filter(function(k){return !bad[k]});
     var box=el("quizResult"),h=box.querySelector(".result>h3"),p=h&&h.nextElementSibling,d=document.createElement("div");
-    if(p)p.textContent=gradeOf()+" 年級"+(subj?subjLabel(subj,gradeOf()):"")+roundName()+"：答對 "+rows.filter(function(x){return x&&x.ok}).length+" / "+rows.length+" 題";
+    if(p)p.textContent=gradeOf()+" 年級"+(subj?subjLabel(subj,gradeOf()):"")+roundName()+"：答對 "+right+" / "+rows.length+" 題";
     d.className="exam-sum";
-    d.innerHTML=(need.length?"<p><b>下一輪先加強</b>"+need.map(chip).join("")+"</p>":"")+(ok.length?'<p class="ok"><b>這次答對</b>'+ok.map(chip).join("")+"</p>":"");
+    d.innerHTML=(said?'<p class="ok day">'+esc(said)+"</p>":"")+(need.length?"<p><b>下一輪先加強</b>"+need.map(chip).join("")+"</p>":"")+(ok.length?'<p class="ok"><b>這次答對</b>'+ok.map(chip).join("")+"</p>":"");
     if(p)p.insertAdjacentElement("afterend",d);
-    var again=el("quizAgain");if(again)again.onclick=function(){start(subj)};
+    var again=el("quizAgain");if(again)again.onclick=function(){start(subj,opt.day?{}:opt)};
   }catch(e){}
   if(window.renderSprint)renderSprint();
   return r;
@@ -363,7 +446,6 @@ css.textContent=
 ".exam-sum b{display:block;line-height:1.5}"+
 ".exam-sum span{display:inline-block;background:#fff0d0;border-radius:999px;padding:3px 12px;margin:3px;font-size:15px;line-height:1.5}.exam-sum .ok span{background:#e4f5ec}"+
 ".scope-card li small{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:800;border-radius:999px;padding:0 8px;background:#fff;color:#a3482a}.scope-card li small.ok{color:#1f6f5f}"+
-".scope-review{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}"+
 "@media(max-width:360px){.exam-pop{padding:8px}.exam-card{padding:14px 14px 6px;max-height:calc(100dvh - 16px)}.exam-top{gap:10px}.exam-top .ea{width:62px;height:62px}.exam-top h3{font-size:21px}.exam-card h4{margin-top:8px}.exam-list{margin-bottom:10px}.exam-list li{font-size:15px;padding:7px 10px}.exam-go{min-height:50px}}"+
 "@media print{.exam-pop{display:none!important}}";
 document.head.appendChild(css);
@@ -408,18 +490,18 @@ function topThree(g){
   return out;
 }
 function show(e){
-  var g=gradeOf(),d=daysUntil(e.date),top=topThree(g);if(!top.length)return;
+  var g=gradeOf(),d=daysUntil(e.date),P=window.__examPlan,day=P&&P.today(),top=day||topThree(g);if(!top.length)return;
   save({seen:today()});
   pop.innerHTML='<div class="exam-card"><div class="exam-top"><div class="ea" aria-hidden="true">'+art()+'</div><div>'+
     '<h3 id="examPopTitle">'+(d?"期末考快到了！":"期末考加油！")+'</h3><p>'+(d?"還有 <b>"+d+"</b> 天":e.end?"這週就是考試週":"就是今天")+"</p><small>"+esc(examWhen(e))+"</small></div></div>"+
-    "<h4>今天先加強這三個：</h4><ul class=\"exam-list\">"+top.map(function(u){
+    "<h4>"+(day?"今天複習這 "+top.length+" 個：":"今天先加強這三個：")+"</h4><ul class=\"exam-list\">"+top.map(function(u){
       return "<li><span>"+esc(subjLabel(u.subj,g)+"・"+u.name)+"</span><small>"+why(u)+"</small></li>"}).join("")+"</ul>"+
     '<button type="button" class="btn solid exam-go" id="examGo">開始複習（'+(g<=2?8:10)+' 題）</button>'+
     '<button type="button" class="btn ghost exam-later" id="examLater">等一下再說</button>'+
     '<button type="button" class="exam-off" id="examOff">這次期末考不再提醒</button></div>';
   back=document.activeElement;pop.hidden=false;
   try{el("examGo").focus({preventScroll:true})}catch(x){}
-  el("examGo").onclick=function(){hide();start()};
+  el("examGo").onclick=function(){hide();if(day)P.start();else start()};
   el("examLater").onclick=hide;
   el("examOff").onclick=function(){save({off:examKey(e)});hide();toast("好，這次不再提醒。要複習可以到「挑戰」的考前衝刺")};
 }
@@ -443,7 +525,7 @@ function unitCode(g,t){
   return m&&+m[2]<10&&+m[1]/+m[2]<10?"N-3-4":c;
 }
 window.__mathUnit={codesOf:codesOf,code:unitCode,ok:okMath,cap:capOf,make:function(u){return fromUnitGen(u,function(){return false})}}; /* 77 號檔判斷數學題教過了沒 */
-window.__examReview={start:start,build:build,scope:scope,scopeList:scopeList,ranked:ranked,why:why,versionOf:versionOf,check:check,
+window.__examReview={start:start,build:build,mock:mock,numOpts:numOpts,usable:usable,gradeOf:gradeOf,load:load,save:save,examKey:examKey,scope:scope,scopeList:scopeList,ranked:ranked,why:why,versionOf:versionOf,check:check,
   pool:function(g,subj,exam){return KEYS[subj]&&usable(exam)?pool(g,subj,scope(g,subj)):[]}};
 if(window.renderSprint)try{renderSprint()}catch(e){}
 })();
