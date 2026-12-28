@@ -25,7 +25,7 @@ try { for (const [g, v] of [[4, { 數學:'康軒', 自然科學:'康軒', 社會
   console.log(await p.evaluate(g => quizQs.map(q => (q.fromUnit ? 'cur' : __progressClass(q, g) || '-') + ' ' + q.subj + ' ' + q.q.slice(0, 40)).join('\n'), g));
   await p.click('#qQuit'); await p.waitForTimeout(400); await clear(p);
   for (const s of g < 3 ? ['數學', '生活', '國語'] : ['數學', '自然', '社會', '英文', '綜合']) {
-    await p.click('.nav-in a[href="#quiz"]'); await p.evaluate(s => { quizSubject = s; setQuizGrade(quizGrade); }, s); const t0 = Date.now(); await p.click('#startQuiz'); const ms = Date.now() - t0; await p.waitForTimeout(400); await clear(p);
+    await p.click('.nav-in a[href="#quiz"]'); await p.evaluate(s => { document.getElementById('quizResult').classList.add('hidden'); document.getElementById('quizPlay').classList.add('hidden'); document.getElementById('quizSetup').classList.remove('hidden'); quizSubject = s; setQuizGrade(quizGrade); }, s); const t0 = Date.now(); await p.click('#startQuiz'); const ms = Date.now() - t0; await p.waitForTimeout(400); await clear(p);
     const n = await p.evaluate(`${SUM}(quizQs,${g})`); ok(`${t} 練習 ${s} 沒有還沒教的`, !n.later, JSON.stringify(n) + ' ' + ms + 'ms');
     if (s === '數學' || s === '自然') { await p.waitForTimeout(300); await p.screenshot({ path: `shots/quiz-${t}-${s}-${W}.png` }); }
     let k = 0; for (let i = 0; i < 60 && !(await p.isVisible('#quizResult')); i++) { const a = await p.evaluate(() => { if (quizAnswered) return 0; document.querySelectorAll('#qOpts .opt')[quizQs[quizIdx].ans].click(); return 1; }); k += a; await p.waitForTimeout(500); await clear(p); }
