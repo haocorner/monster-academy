@@ -15,7 +15,8 @@ async function open(w, h, at) { const c = await br.newContext({ viewport:{width:
   if (at) await p.clock.setFixedTime(new Date(at));
   await p.goto(url); await p.waitForFunction(() => window.__entryReady); await p.waitForTimeout(600); return p; }
 async function signup(p, g) { await p.click('#formalStart'); await p.waitForTimeout(900); await p.click(`#gateGrades button:nth-child(${g})`); await p.fill('#gateName','小樂'); await p.click('#gatePets button:nth-child(1)'); await p.click('#gateStart'); await p.waitForTimeout(1500); }
-const clear = p => p.evaluate(() => { for (const id of ['levelupOk','rewardModalOk','a2hsOk','cloudGuideSkip','letterNoteLater']) { const e = document.getElementById(id); if (e && e.getClientRects().length) e.click(); } const sp = document.querySelector('#streakPop:not(.hidden) button'); if (sp) sp.click(); });
+const ONLY = process.argv[2] || '';
+const clear = p => p.evaluate(() => { [...document.querySelectorAll('button')].filter(b => /^太棒了/.test(b.textContent.trim()) && b.getClientRects().length).forEach(b => b.click()); for (const id of ['levelupOk','rewardModalOk','a2hsOk','cloudGuideSkip','letterNoteLater']) { const e = document.getElementById(id); if (e && e.getClientRects().length) e.click(); } const sp = document.querySelector('#streakPop:not(.hidden) button'); if (sp) sp.click(); });
 const seed = (p, g, v) => p.evaluate(async ([g, v]) => { await ensureBankGrade(g); Object.assign(profile.versions, v); const d = Date.now() - 3 * 864e5;
   const pick = (s, t, n) => BANK[g][s].filter(b => b[5] === t).slice(0, n).map(b => ({ q: b[0], opts: b[1], ans: b[2], ex: b[3], subj: s, grade: g, misses: 2, last: d }));
   LS.wrong = g > 2 ? pick('自然', 4, 3).concat(pick('社會', 11, 1)) : pick('生活', 5, 2);
@@ -27,7 +28,7 @@ async function play(p, wrongFirst) { let n = 0; const seen = [];
     if (!st.a) { seen.push(st.s); const k = i === 0 && wrongFirst ? (st.ans ? 0 : 1) : st.ans; await p.evaluate(k => document.querySelectorAll('#qOpts .opt')[k].click(), k); n++; if (k !== st.ans) await p.evaluate(() => document.getElementById('qNext').click()); }
     await p.waitForTimeout(500); await clear(p); } return { n, seen }; }
 try {
-for (const [w, h] of [[390,844],[320,568],[1280,800]]) {
+for (const [w, h] of [[390,844],[320,568],[1280,800]].filter(x => String(x[0]) === ONLY)) {
   console.log('== ', w); const p = await open(w, h); await signup(p, 4); await clear(p);
   await p.evaluate(() => __examReview.check()); ok('新同學剛加入不跳', await p.evaluate(() => document.getElementById('examPop').hidden));
   await seed(p, 4, w === 320 ? {} : { 數學:'康軒', 自然科學:'康軒', 社會:'康軒' }); await p.reload(); await p.waitForFunction(() => window.__entryReady);
@@ -46,9 +47,9 @@ for (const [w, h] of [[390,844],[320,568],[1280,800]]) {
   await clear(p); await p.waitForTimeout(600); await p.evaluate(() => { document.getElementById('quizResult').scrollIntoView({ block: 'start' }); scrollBy(0, -90); }); await p.waitForTimeout(300); await p.screenshot({ path: `shots/result-${w}.png` });
   ok('沒有左右超出', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.click('#quizAgain'); await p.waitForTimeout(1200); ok('再來一回合還是期末複習', /期末考複習/.test(await p.innerText('#qMeta')));
-  await p.click('#qQuit'); await p.waitForTimeout(300); await p.click('.nav-in a[href="#top"]'); await p.waitForTimeout(400); await p.evaluate(() => __examReview.check()); ok('當天做完不再跳', await p.evaluate(() => document.getElementById('examPop').hidden));
+  await clear(p); await p.click('#qQuit'); await p.waitForTimeout(300); await p.click('.nav-in a[href="#top"]'); await p.waitForTimeout(400); await p.evaluate(() => __examReview.check()); ok('當天做完不再跳', await p.evaluate(() => document.getElementById('examPop').hidden));
   // 一般練習不受影響
-  await p.click('.nav-in a[href="#quiz"]'); await p.click('#startQuiz'); await p.waitForTimeout(700); ok('一般練習沒有期末複習字樣', !/期末/.test(await p.innerText('#qMeta'))); await p.click('#qQuit'); await p.waitForTimeout(300);
+  await p.click('.nav-in a[href="#quiz"]'); await p.click('#startQuiz'); await p.waitForTimeout(700); ok('一般練習沒有期末複習字樣', !/期末/.test(await p.innerText('#qMeta'))); await clear(p); await p.click('#qQuit'); await p.waitForTimeout(300);
   // 今日任務做到一半改做期末複習，不會誤發任務獎勵
   await p.evaluate(() => { localStorage.removeItem('ma-mission'); startTodayMission(); }); await p.waitForTimeout(900); ok('今日任務照常', await p.evaluate(() => !!todayMissionState()));
   await p.evaluate(() => __examReview.start()); await p.waitForTimeout(900); ok('改做期末複習後任務停止', await p.evaluate(() => !todayMissionState())); await play(p); ok('不會算成今日任務完成', await p.evaluate(() => !localStorage.getItem('ma-mission')));
@@ -58,7 +59,7 @@ for (const [w, h] of [[390,844],[320,568],[1280,800]]) {
   ok('範圍卡列出課本單元', /好玩的電路|電路與電/.test(await p.innerText('#sprintScope')), (await p.innerText('#sprintScope')).replace(/\n+/g, ' ').slice(0, 400));
   await p.evaluate(() => { document.getElementById('sprintScopeTitle').scrollIntoView({ block: 'start' }); scrollBy(0, -90); }); await p.waitForTimeout(400); await p.screenshot({ path: `shots/scope-${w}.png` });
   ok('考前衝刺沒有左右超出', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await p.click('[data-scope-practice="自然"]'); await p.waitForTimeout(1200); ok('「練」照範圍出單科', await p.evaluate(() => quizQs.length === 10 && quizQs.every(q => q.subj === '自然' && q.__u))); await p.click('#qQuit'); await p.waitForTimeout(300);
+  await p.click('[data-scope-practice="自然"]'); await p.waitForTimeout(1200); ok('「練」照範圍出單科', await p.evaluate(() => quizQs.length === 10 && quizQs.every(q => q.subj === '自然' && q.__u))); await clear(p); await p.click('#qQuit'); await p.waitForTimeout(300);
   await p.evaluate(() => { document.getElementById('sprint').scrollIntoView(); sprintSubject = '自然'; startExamMock(); }); await p.waitForTimeout(500);
   ok('自然模擬考只考這學期', await p.evaluate(() => { const s = new Set(__examReview.scope(4, '自然').flatMap(u => u.topics)); return contestRun.phases[0].questions.every(q => s.has((__qTopicOf(q.q) || {}).t)); }));
   await p.evaluate(() => backToSetup('sprint'));
@@ -66,12 +67,12 @@ for (const [w, h] of [[390,844],[320,568],[1280,800]]) {
   ok('不再提醒：之後都不跳', await p.evaluate(() => { const n = JSON.parse(localStorage.getItem('ma-exam-note')); delete n.seen; localStorage.setItem('ma-exam-note', JSON.stringify(n)); __examReview.check(); return document.getElementById('examPop').hidden; }));
   await p.context().close();
 }
-console.log('== 1 年級'); { const p = await open(390, 844); await signup(p, 1); await seed(p, 1, {}); await p.reload(); await p.waitForFunction(() => window.__entryReady); ok('1 年級也會跳', await popup(p)); console.log(await p.innerText('.exam-card')); await p.screenshot({ path: 'shots/pop-g1.png' });
+if (ONLY === 'g1') { const p = await open(390, 844); await signup(p, 1); await seed(p, 1, {}); await p.reload(); await p.waitForFunction(() => window.__entryReady); ok('1 年級也會跳', await popup(p)); console.log(await p.innerText('.exam-card')); await p.screenshot({ path: 'shots/pop-g1.png' });
   await p.click('#examGo'); await p.waitForTimeout(1200); ok('1 年級一輪 8 題', await p.evaluate(() => quizQs.length) === 8); const r = await play(p); ok('1 年級做完', r.n === 8, r.seen.join('｜')); await p.context().close(); }
-console.log('== 日期'); for (const [at, want, term] of [['2026-12-27T10:00:00+08:00', false, '期末考'], ['2026-12-28T10:00:00+08:00', true, '期末考'], ['2027-01-13T10:00:00+08:00', true, '期末考'], ['2027-01-15T18:00:00+08:00', true, '期末考'], ['2027-01-16T10:00:00+08:00', false, '期中考'], ['2027-06-12T10:00:00+08:00', true, '期末考']]) {
+if (ONLY === 'date') for (const [at, want, term] of [['2026-12-27T10:00:00+08:00', false, '期末考'], ['2026-12-28T10:00:00+08:00', true, '期末考'], ['2027-01-13T10:00:00+08:00', true, '期末考'], ['2027-01-15T18:00:00+08:00', true, '期末考'], ['2027-01-16T10:00:00+08:00', false, '期中考'], ['2027-06-12T10:00:00+08:00', true, '期末考']]) {
   const p = await open(390, 844, at); await signup(p, 4); await seed(p, 4, {}); await p.reload(); await p.waitForFunction(() => window.__entryReady); const got = await popup(p, 14);
   const ex = await p.evaluate(() => [nextExam().type, daysUntil(nextExam().date), examWhen(nextExam()), __examReview.scope(4, '數學').map(u => u.name).join('、')]); ok(`${at.slice(0, 10)} ${want ? '會' : '不'}跳`, got === want && ex[0] === term, ex); if (got && at.startsWith('2027-01-13')) await p.screenshot({ path: 'shots/pop-week.png' });
   if (at.startsWith('2026-12-27')) { await p.evaluate(() => { LS.examOverride = { date: '2027-01-08', type: '期末考' }; renderSprint(); }); ok('家長設定 1/8 就照 1/8 提醒', await popup(p, 14), await p.innerText('.exam-top')); }
   await p.context().close(); }
-} catch (e) { ok('流程中斷', false, e.stack.split('\n').slice(0, 5).join(' ')); }
+} catch (e) { ok('流程中斷', false, e.stack.split('\n').slice(0, 14).join(' ')); }
 await br.close(); srv.close(); console.log(bad.length ? '沒過：' + bad.join('、') : '全部通過'); process.exit(bad.length ? 1 : 0);
