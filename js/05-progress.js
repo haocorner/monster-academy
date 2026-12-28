@@ -148,9 +148,26 @@ function renderConceptCard(){
 }
 /* 答錯後的觀念複習（2026-12-22）：依「這一題」找所屬單元（61 號檔微課程單元關鍵字），
    找不到就用通用的訂正步驟，不再套用和題目無關的科目策略卡 */
+/* 微課程沒有的單元（2026-12-28）：數學看課綱代碼（80 號檔 __mathUnit），四年級「水的移動」看關鍵字；false＝用通用的訂正步驟，不套別的單元 */
+var CODE_TIPS={
+  "N-4-6":["等值分數","分子和分母同乘或同除以一個數，大小不變；分母不同，先換成一樣再比較或加減"],
+  "N-4-12":["立方公分","看用了幾個 1 立方公分的積木，被擋住的也要算"],
+  "N-5-15":["容積","容積算的是容器裡面的空間，1 公升是 1000 立方公分"]};
+var WATER_TIPS=[[/毛細/,["毛細現象","水會沿著細小的縫隙移動，縫隙越小，爬得越高"]],[/虹吸(?!式)/,["虹吸現象","管子裡裝滿水，出水口比水面低，水才會流過去"]],
+  [/連通管/,["連通管","底部相通的容器，水靜止時水面一樣高"]],[/從高處往低處流|從高處流到低處|從高的地方往低的地方流/,["水往低處流","沒有其他力量幫忙，水會從高處流到低處"]]];
+function unitTipFor(q,s,g,text){
+  if(s==="數學"&&window.__mathUnit){var c=window.__mathUnit.code(g,q.q);return (c!=="N-4-12"||g===4)&&CODE_TIPS[c]||null}
+  if(s!=="自然"||g!==4)return null;
+  for(var i=0;i<WATER_TIPS.length;i++)if(WATER_TIPS[i][0].test(q.q))return WATER_TIPS[i][1];
+  for(i=0;i<WATER_TIPS.length;i++)if(WATER_TIPS[i][0].test(text))return WATER_TIPS[i][1];
+  var x=window.__qTopicOf?window.__qTopicOf(q.q):null;
+  return x&&x.t===14?false:null;
+}
 function conceptUnitFor(q,subj,grade){
   var M=window.microUnits;if(!M||!q||!q.q)return null;
   var g=+grade||+currentGrade||3,s=normSubj(subj||q.subj);
+  var tip=unitTipFor(q,s,g,String(q.q)+" "+(q.opts&&q.opts[q.ans]!=null?q.opts[q.ans]:"")+" "+(q.ex||""));
+  if(tip!==null)return tip||null;
   var us=(M[g]&&M[g][s])||[];if(!us.length)return null;
   var text=String(q.q)+" "+(q.opts&&q.opts[q.ans]!=null?q.opts[q.ans]:"")+" "+(q.ex||"");
   var best=null,bs=0;
@@ -163,6 +180,8 @@ function conceptUnitFor(q,subj,grade){
     });
     if(sc>bs){bs=sc;best=u}
   });
+  /* 句子裡只有 is／are 不算現在進行式 */
+  if(best&&s==="英文"&&/進行式/.test(best[0])&&window.__enThemes&&window.__enThemes(q.q,q.opts&&q.opts[q.ans]).p.indexOf("doing")<0)return null;
   return bs>=2?best:null;
 }
 function appendConceptMini(fb,subj,grade,q){
