@@ -89,19 +89,20 @@ var s=normSubj(q&&q.subj);
 if(s&&s!=="綜合")visitStats.subjects[s]=(Number(visitStats.subjects[s])||0)+1;
 visitStats.days[dayKeyOf(new Date())]=1;
 visitSave();
-/* 自適應難度：連對 3 題升一級、答錯降一級；同回合剩餘題目即時重排 */
-if(window.__adapt){
-var ad=window.__adapt,changed=false;
-if(right){ad.streak++;if(ad.streak>=3&&ad.level<3){ad.level++;ad.streak=0;changed=true;
-toast("連對 3 題，難度升到「"+["","易","中","難"][ad.level]+"」，挑戰看看！");}}
-else{ad.streak=0;if(ad.level>1){ad.level--;changed=true}}
-if(changed){adaptSave();
+/* 自適應難度（每年級每科各自算，01 號檔）：連對 3 題升一級、答錯降一級；
+   同回合後面同一科的題目即時重排，別科的題目留在原位。複習題自帶年級，算在那個年級 */
+var ag=q&&+q.grade>=1&&+q.grade<=6?+q.grade:g,move=adaptAnswer(ag,s,right);
+if(move){
+var lv=adaptLv(ag,s);
+if(move>0)toast(s+"連對 3 題，"+s+"難度升到「"+["","易","中","難"][lv]+"」，挑戰看看！");
 try{if(typeof quizQs!=="undefined"&&quizQs.length&&
 !$("quizPlay").classList.contains("hidden")){
-var rest=quizQs.slice(quizIdx+1).sort(function(a,b){
-return Math.abs((a.diff||2)-ad.level)-Math.abs((b.diff||2)-ad.level)});
-quizQs=quizQs.slice(0,quizIdx+1).concat(rest);}}catch(e){}
-}
+var at=[];
+for(var i=quizIdx+1;i<quizQs.length;i++)
+if(normSubj(quizQs[i].subj)===s&&(+quizQs[i].grade||quizGrade)===ag)at.push(i);
+at.map(function(i){return quizQs[i]}).sort(function(a,b){
+return Math.abs((a.diff||2)-lv)-Math.abs((b.diff||2)-lv)})
+.forEach(function(x,n){quizQs[at[n]]=x});}}catch(e){}
 }
 if(q&&q.q){
 window.__recentQ=window.__recentQ.filter(function(x){return x!==q.q});
@@ -127,6 +128,7 @@ var data=decodeProgress(_visitEncodeProgress());
 data.visitStats=visitStats;
 data.cloudSettings=cloudSettings;
 data.recentQ=window.__recentQ.slice(-120);
+data.adapt=window.__adapt;
 return encodeRawProgress(data);
 };
 var _visitRestoreProgress=restoreProgress;
@@ -159,6 +161,8 @@ window.__recentQ=data.recentQ.filter(function(x){return typeof x==="string"})
 .slice(-120);
 try{localStorage.setItem("ma-recent-q",JSON.stringify(window.__recentQ))}catch(e){}
 }
+/* 各科難度；舊進度碼沒有就不動 */
+if(data.adapt&&typeof data.adapt==="object"){adaptLoad(data.adapt);adaptSave()}
 renderVisitStats();renderCloudSettings();
 }
 };

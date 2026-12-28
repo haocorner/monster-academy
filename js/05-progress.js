@@ -526,7 +526,10 @@ if(!window.__autoRestoring)toast("進度還原成功，歡迎回來！");
 
 /* ── 題型樂園：聽力朗讀選答／拖拉排序／填空輸入 ── */
 var typeMode="listen",typeQ=null,typeAnswered=false,typeTouched=false,orderPicked=[];
-var adaptLevel=2,mixedIdx=0;
+var mixedIdx=0;
+/* 適性階梯只影響程式出的數學題（排序數字、算式填空），所以只看數學的對錯，每個年級各自一座；只在這次開站有效 */
+var typeStep={};
+function typeStepOf(g){return typeStep[g]||2}
 var ORDER_SENTENCES={
  low:[["我","喜歡","看","故事書"],["小貓","在","椅子","下面"],["媽媽","買了","好吃的","蘋果"]],
  mid:[["小明","每天","早上","去學校","跑步"],["因為","下雨了","所以","我們","留在教室"],
@@ -589,7 +592,7 @@ function makeOrderQ(){
       ex:"正確順序是「"+s.join(isEn?" ":"")+"」。",
       subj:isEn?"英文":"國語"};
   }
-  var count=Math.max(3,Math.min(6,(g<=2?4:5)+(adaptLevel-2))),desc=Math.random()<0.3,vals=[],seen={};
+  var count=Math.max(3,Math.min(6,(g<=2?4:5)+(typeStepOf(g)-2))),desc=Math.random()<0.3,vals=[],seen={};
   var max=g===1?20:g===2?100:g<=4?1000:10000;
   while(vals.length<count){
     var v=g>=5&&Math.random()<0.4?Math.round(Math.random()*100)/10:ri(1,max);
@@ -623,7 +626,7 @@ function makeFillQ(){
       ex:"正確詞語是「"+c[2]+"」，空格是「"+c[2][pos]+"」。",subj:"國語"};
   }
   var m=null;
-  for(var i=0;i<12;i++){m=makeMath(g,adaptLevel);if(!m.opts)break}
+  for(var i=0;i<12;i++){m=makeMath(g,typeStepOf(g));if(!m.opts)break}
   var ansText=m.ansText||fmt(m.ans);
   return{kind:"fill",prompt:"算一算，把答案填進空格",
     q:"填空："+m.q,answerText:String(ansText),inputLabel:"輸入答案",
@@ -674,23 +677,23 @@ function finishTypeAnswer(right,given,correct){
   if(typeAnswered)return;typeAnswered=true;
   if(window.petReact)petReact(right);
   recordAnswer(typeQ,right,typeMode==="mixed"?"交錯挑戰":"題型樂園",currentGrade,{given:given,correct:correct,qtext:(typeQ.prompt?typeQ.prompt+" ":"")+(typeQ.q||"")});
-  var before=adaptLevel;
-  adaptLevel=right?Math.min(3,adaptLevel+1):Math.max(1,adaptLevel-1);
+  var before=typeStepOf(currentGrade),step=before;
+  if(normSubj(typeQ.subj)==="數學")step=typeStep[currentGrade]=right?Math.min(3,before+1):Math.max(1,before-1);
   if(right&&window.award)award(10,2,0,"題型樂園答對");
   typeFeedback(right);
-  if(adaptLevel!==before){
+  if(step!==before){
     var fb=$("typeFeedback");
     var note=document.createElement("div");note.className="concept-mini";
-    note.innerHTML="<b>適性難度：</b>"+(adaptLevel>before
-      ?"答對了，下一題升到第 "+adaptLevel+" 階，挑戰更難一點！"
-      :"沒關係，下一題降到第 "+adaptLevel+" 階，先把觀念練穩。");
+    note.innerHTML="<b>數學適性難度：</b>"+(step>before
+      ?"答對了，下一題數學升到第 "+step+" 階，挑戰更難一點！"
+      :"沒關係，下一題數學降到第 "+step+" 階，先把觀念練穩。");
     fb.appendChild(note);
   }
 }
 function renderTypeQuestion(){
   var box=$("typePlay");if(!box||!typeQ)return;
   $("typeGradeLine").innerHTML="目前跟著 "+currentGrade+" 年級難度，換年級題目也會跟著變。"+
-    ' <span class="adapt-line">適性階梯：第 '+adaptLevel+" / 3 階（答對升階、答錯降階）</span>";
+    (normSubj(typeQ.subj)==="數學"?' <span class="adapt-line">數學階梯：第 '+typeStepOf(currentGrade)+" / 3 階（答對升階、答錯降階）</span>":"");
   var html='<div class="type-q">'+esc(typeQ.prompt)+"</div>";
   if(typeQ.kind==="choice"){
     html+='<div class="type-q" style="font-size:clamp(19px,3vw,24px)">'+esc(typeQ.q)+"</div>"+

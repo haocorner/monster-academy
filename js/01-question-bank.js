@@ -59,12 +59,38 @@ function diffOf(g){return GRADE_DIFF[g]||GRADE_DIFF[3]}
 window.__recentQ=[];
 try{var __rq=JSON.parse(localStorage.getItem("ma-recent-q")||"[]");
 if(Array.isArray(__rq))window.__recentQ=__rq.slice(-120);}catch(e){}
-/* 自適應難度：1 易／2 中／3 難；連對 3 題升一級、答錯降一級（recordAnswer 更新） */
-window.__adapt={level:2,streak:0};
+/* 自適應難度：1 易／2 中／3 難；連對 3 題升一級、答錯降一級（12 號檔 recordAnswer 更新）
+   每個年級的每一科各自記（2026-12-28）：__adapt["3數學"]=[難度,連對題數]，沒記錄的從「中」開始。
+   存 ma-adapt（36 號檔 EXTRA）並跟著進度碼 data.adapt（12 號檔）。
+   舊版只有一個全科共用的 {level}：開站時當成目前年級各科的起點，之後各自調整。 */
+window.__adapt={};
+function adaptKey(g,s){
+s=String(s||"");s=/^英/.test(s)?"英文":/^自然/.test(s)?"自然":s;
+return g>=1&&g<=6&&subjectsOf(+g).indexOf(s)>=0?(+g)+s:""}
+function adaptLoad(m){
+var out={};
+if(m&&typeof m==="object")for(var g=1;g<=6;g++)subjectsOf(g).forEach(function(s){
+var v=m[g+s];if(!Array.isArray(v))return;
+var lv=Math.round(Number(v[0])),st=Math.round(Number(v[1]));
+if(lv>=1&&lv<=3)out[g+s]=[lv,st>0&&st<3?st:0];});
+window.__adapt=out;}
+function adaptLv(g,s){var a=window.__adapt[adaptKey(g,s)];return a?a[0]:2}
+/* 回傳 1 升級、-1 降級、0 不變；綜合、魔王等認不出科目的不計 */
+function adaptAnswer(g,s,right){
+var k=adaptKey(g,s);if(!k)return 0;
+var a=window.__adapt[k]||(window.__adapt[k]=[2,0]),was=a[0];
+if(!right){a[1]=0;a[0]=Math.max(1,was-1)}
+else if(was>=3)a[1]=0;
+else if(++a[1]>=3){a[0]=was+1;a[1]=0}
+adaptSave();
+return a[0]-was;}
+function adaptSave(){try{localStorage.setItem("ma-adapt",JSON.stringify({v:2,m:window.__adapt}))}catch(e){}}
 try{var __ad=JSON.parse(localStorage.getItem("ma-adapt")||"null");
-if(__ad&&__ad.level>=1&&__ad.level<=3)window.__adapt.level=__ad.level;}catch(e){}
-function adaptSave(){try{localStorage.setItem("ma-adapt",
-JSON.stringify({level:window.__adapt.level}))}catch(e){}}
+if(__ad&&__ad.m)adaptLoad(__ad.m);
+else if(__ad&&__ad.level>=1&&__ad.level<=3){
+var __ag=window.__bankInitialGrade||3,__am={};
+subjectsOf(__ag).forEach(function(s){__am[__ag+s]=[__ad.level,0]});
+adaptLoad(__am);}}catch(e){}
 function qDiffOf(q){var d=Array.isArray(q)?q[4]:q&&q.diff;
 return d>=1&&d<=3?d:2}
 function recentQHas(text){return window.__recentQ.indexOf(text)>=0}
@@ -75,11 +101,12 @@ if(list[i]&&list[i].q===text){
 var age=now-(list[i].t||0);
 return age<3*86400000?100:age<7*86400000?40:age<14*86400000?15:0;}}
 return 0;}
-function preferFresh(list){
-var lv=window.__adapt?window.__adapt.level:2;
+/* g 年級、s 科目：題目本身沒帶科目（題庫原始陣列）時用 s */
+function preferFresh(list,g,s){
+function lvOf(q){return adaptLv(g,(!Array.isArray(q)&&q.subj)||s)}
 return list.slice().sort(function(a,b){
-var sa=recentRightPenalty(a.q||a[0])+(recentQHas(a.q||a[0])?10:0)+Math.abs(qDiffOf(a)-lv)*3;
-var sb=recentRightPenalty(b.q||b[0])+(recentQHas(b.q||b[0])?10:0)+Math.abs(qDiffOf(b)-lv)*3;
+var sa=recentRightPenalty(a.q||a[0])+(recentQHas(a.q||a[0])?10:0)+Math.abs(qDiffOf(a)-lvOf(a))*3;
+var sb=recentRightPenalty(b.q||b[0])+(recentQHas(b.q||b[0])?10:0)+Math.abs(qDiffOf(b)-lvOf(b))*3;
 return sa-sb;});
 }
 

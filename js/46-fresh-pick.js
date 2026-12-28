@@ -75,13 +75,12 @@ if(typeof recordAnswer==="function"){
 /* 依新鮮度排序，並讓前面的題目概念不重複（呼叫端 slice 前幾題就是一輪） */
 if(typeof preferFresh==="function"){
   var _pf=preferFresh;
-  preferFresh=function(list){
-    var lv=window.__adapt?window.__adapt.level:2;
+  preferFresh=function(list,g,subj){
     var scored=(list||[]).map(function(q){
       var t=textOf(q);
       var s=(typeof recentRightPenalty==="function"?recentRightPenalty(t):0)
         +(typeof recentQHas==="function"&&recentQHas(t)?10:0)
-        +(typeof qDiffOf==="function"?Math.abs(qDiffOf(q)-lv)*3:0)
+        +(typeof qDiffOf==="function"?Math.abs(qDiffOf(q)-adaptLv(g,(!Array.isArray(q)&&q.subj)||subj))*3:0)
         +seenPenalty(q)+conceptPenalty(q)+Math.random()*4;
       return {q:q,s:s};
     }).sort(function(a,b){return a.s-b.s});
@@ -99,11 +98,11 @@ function isReview(q){
   if(typeof LS==="undefined"||!LS.wrong)return false;
   var t=textOf(q);return LS.wrong.some(function(w){return w&&w.q===t&&(typeof wrongReady!=="function"||wrongReady(w))});
 }
-function refreshRound(qs,pool){
+function refreshRound(qs,pool,g){
   if(!qs||!qs.length||!pool||!pool.length)return qs;
   var inRound={},usedC={},out=[];
   qs.forEach(function(q){inRound[textOf(q)]=1});
-  var cand=preferFresh(pool.filter(function(q){return !inRound[textOf(q)]})),ci=0;
+  var cand=preferFresh(pool.filter(function(q){return !inRound[textOf(q)]}),g),ci=0;
   qs.forEach(function(q){
     var bad=!isReview(q)&&(anyUsed(usedC,q)||(q.subj!=="數學"&&ageQ(q)<DAY));
     if(bad){
@@ -125,7 +124,7 @@ if(typeof drawQuestions==="function"&&typeof poolFor==="function"){
       var avoid=window.__stageAvoid||function(){return false};
       var pool=poolFor(g,subject).filter(function(q){return q.subj!=="數學"&&!avoid(q.q)});
       pool.forEach(function(q){q.g=g});
-      qs=refreshRound(qs,pool);
+      qs=refreshRound(qs,pool,g);
     }catch(e){}
     return qs;
   };
@@ -137,7 +136,7 @@ if(typeof buildQuiz==="function"&&typeof poolFor==="function"){
     try{
       var g=quizGrade,pool=poolFor(g,quizSubject).filter(function(q){return q.subj!=="數學"});
       pool.forEach(function(q){q.g=g});
-      qs=refreshRound(qs,pool);
+      qs=refreshRound(qs,pool,g);
     }catch(e){}
     return qs;
   };

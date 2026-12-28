@@ -49,7 +49,7 @@ if(subject==="數學"){
 /* 固定情境題與程式生成題各約一半混合，固定題避免短期重複 */
 var seenS={},fixedN=Math.ceil(count/2);
 var avoidM=window.__stageAvoid||function(){return false};
-var fixedPool=preferFresh(shuffle(poolFor(g,"數學")))
+var fixedPool=preferFresh(shuffle(poolFor(g,"數學")),g)
 .filter(function(q){return !usedPool[key][q.q]&&!avoidM(q.q)});
 var kindsS={};
 fixedPool.forEach(function(q){
@@ -63,7 +63,7 @@ var pool=poolFor(g,subject);
 var fresh=pool.filter(function(q){return !usedPool[key][q.q]&&!recentQHas(q.q)&&!avoid(q.q)});
 if(fresh.length<count)fresh=pool.filter(function(q){return !usedPool[key][q.q]&&!avoid(q.q)});
 if(fresh.length<count)fresh=pool.filter(function(q){return !usedPool[key][q.q]});
-if(fresh.length<count){usedPool[key]={};fresh=preferFresh(pool)}
+if(fresh.length<count){usedPool[key]={};fresh=preferFresh(pool,g)}
   var picked=shuffle(fresh).slice(0,count);
   picked.forEach(function(q){usedPool[key][q.q]=1});
   qs=picked.map(function(q){return finalizeQ(q,g)});
@@ -208,7 +208,7 @@ function startDaily(){
 }
 $("chTimedStart").addEventListener("click",function(){
   ch.stage=0;ch.left=diffOf(chGrade).timed;
-  ch.pool=preferFresh(shuffle(poolFor(chGrade,chSubject)));ch.poolPos=0;
+  ch.pool=preferFresh(shuffle(poolFor(chGrade,chSubject)),chGrade);ch.poolPos=0;
   window.__timedSeenReset=true;
   ch.qs=[nextTimedQ()];
   beginPlay("計時挑戰 · "+chGrade+" 年級難度 · "+subjLabel(chSubject,chGrade));
@@ -230,12 +230,12 @@ function nextTimedQ(){
 if(chSubject==="數學"){
 window.__timedMathFlip=!window.__timedMathFlip;
 if(window.__timedMathFlip){
-if(ch.poolPos>=ch.pool.length){ch.pool=preferFresh(shuffle(poolFor(chGrade,"數學")));ch.poolPos=0}
+if(ch.poolPos>=ch.pool.length){ch.pool=preferFresh(shuffle(poolFor(chGrade,"數學")),chGrade);ch.poolPos=0}
 return finalizeQ(ch.pool[ch.poolPos++],chGrade);
 }
 return mathQuestion(chGrade,2);
 }
-  if(ch.poolPos>=ch.pool.length){ch.pool=preferFresh(shuffle(poolFor(chGrade,chSubject)));ch.poolPos=0}
+  if(ch.poolPos>=ch.pool.length){ch.pool=preferFresh(shuffle(poolFor(chGrade,chSubject)),chGrade);ch.poolPos=0}
   var q=finalizeQ(ch.pool[ch.poolPos++],chGrade);
   if(chSubject==="綜合"&&Math.random()<0.3)return mathQuestion(chGrade,2);
   return q;
