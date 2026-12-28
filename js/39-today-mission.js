@@ -16,26 +16,32 @@ function weakest(g){
   mixSubjects(g).forEach(function(s){var st=LS.stats[normSubj(s)];if(!st||st.total<5)return;var r=st.correct/st.total;if(r<br){br=r;best=s}});
   return best;
 }
+/* 依這一科目前的難度挑題（01 號檔 adaptLv）：隨機看 4 題取最接近的，仍保留一些深淺變化 */
+function pickNear(p,g,s){
+  var lv=adaptLv(g,s),best=null,bd=9;
+  for(var i=0;i<4;i++){var q=p[Math.floor(Math.random()*p.length)],d=Math.abs(qDiffOf(q)-lv);if(d<bd){bd=d;best=q}}
+  return best;
+}
 function plan(){
   var g=+profile.grade||currentGrade||3,n=goalTarget(),out=[],seen={},info={review:0,wrong:0,math:0,weak:"",weakN:0};
   function add(q){if(!q||!q.q||seen[q.q]||!q.opts||q.ans<0||q.ans>=q.opts.length)return false;seen[q.q]=1;out.push(q);return true}
-  dueReviews().slice(0,3).forEach(function(r){if(add({q:r.q,opts:r.opts.slice(),ans:r.ans,ex:r.ex,subj:r.subj,diff:2,_review:true,stage:r.stage,grade:r.grade,misses:r.misses}))info.review++});
+  dueReviews().slice(0,3).forEach(function(r){if(add({q:r.q,opts:r.opts.slice(),ans:r.ans,ex:r.ex,subj:r.subj,diff:qDiffOf(r),_review:true,stage:r.stage,grade:r.grade,misses:r.misses}))info.review++});
   LS.wrong.filter(function(w){return typeof wrongReady!=="function"||wrongReady(w)}).sort(function(a,b){return (b.misses||1)-(a.misses||1)}).slice(0,3).forEach(function(w){
-    if(add({q:w.q,opts:w.opts.slice(),ans:w.ans,ex:w.ex,subj:w.subj,diff:2,grade:w.grade}))info.wrong++});
+    if(add({q:w.q,opts:w.opts.slice(),ans:w.ans,ex:w.ex,subj:w.subj,diff:qDiffOf(w),grade:w.grade}))info.wrong++});
   var left=n-out.length,subs=mixSubjects(g);
   var mathN=subs.indexOf("數學")>=0?Math.max(2,Math.round(left*0.35)):0;
-  for(var i=0,t=0;i<mathN&&t<mathN*6;t++){var m=mathQuestion(g,2);if(add(m)){i++;info.math++}}
+  for(var i=0,t=0;i<mathN&&t<mathN*6;t++){var m=mathQuestion(g,adaptLv(g,"數學"));if(add(m)){i++;info.math++}}
   var weak=weakest(g);
   if(weak&&weak!=="數學"){
-    var wp=shuffleA(poolFor(g,weak).slice()),wn=Math.max(2,Math.round((n-out.length)*0.5));
-    for(var k=0;k<wp.length&&info.weakN<wn;k++)if(add(finalizeBankQ(wp[k],g)))info.weakN++;
+    var wp=poolFor(g,weak),wn=Math.max(2,Math.round((n-out.length)*0.5));
+    for(var k=0;wp.length&&k<wn*10&&info.weakN<wn;k++)if(add(finalizeBankQ(pickNear(wp,g,weak),g)))info.weakN++;
     if(info.weakN)info.weak=weak;
   }
   var others=subs.filter(function(s){return s!=="數學"&&s!==weak}),guard=0;
   while(out.length<n&&guard++<200){
     var s=others.length?others[guard%others.length]:"數學";
-    if(s==="數學"){add(mathQuestion(g,2));continue}
-    var p=poolFor(g,s);if(p.length)add(finalizeBankQ(p[Math.floor(Math.random()*p.length)],g));
+    if(s==="數學"){add(mathQuestion(g,adaptLv(g,"數學")));continue}
+    var p=poolFor(g,s);if(p.length)add(finalizeBankQ(pickNear(p,g,s),g));
   }
   return{qs:shuffleA(out).slice(0,n),info:info,g:g};
 }

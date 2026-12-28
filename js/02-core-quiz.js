@@ -329,7 +329,7 @@ var currentGrade=3,__syncing=false;
 function diffLineHTML(g){
   var d=diffOf(g);
   return '<span class="dl-tag">'+iconSVG("gauge","chip-ic")+'目前難度 '+g+' 年級</span><span>'+esc(d.focus)+
-    "・"+d.opts+" 個選項・闖關每關 "+d.stage+" 題・每日 "+d.daily+" 題・計時與速算 "+d.timed+" 秒・連對 3 題自動升難度、答錯降難度</span>";
+    "・"+d.opts+" 個選項・闖關每關 "+d.stage+" 題・每日 "+d.daily+" 題・計時與速算 "+d.timed+" 秒・每科各自連對 3 題升難度、答錯降難度</span>";
 }
 function updateDiffLines(g){
   document.querySelectorAll("[data-diff-line]").forEach(function(el){el.innerHTML=diffLineHTML(g)});
@@ -465,13 +465,13 @@ function setQuizGrade(g){
 function buildQuiz(){
   var d=diffOf(quizGrade),qs=[],i;
   /* 難度在回合內漸進：前段暖身、中段標準、後段進階（不超綱） */
-  function diffAt(idx,total){var base=window.__adapt?window.__adapt.level:2;
+  function diffAt(idx,total){var base=adaptLv(quizGrade,"數學");
 var step=idx<total/3?-1:idx<total*2/3?0:1;
 return Math.min(3,Math.max(1,base+step))}
  if(quizSubject==="數學"){
 var seenM={},fixedQuizN=Math.ceil(d.quizMath/2);
 var kindsM={};
-preferFresh(shuffle(poolFor(quizGrade,"數學"))).forEach(function(q){
+preferFresh(shuffle(poolFor(quizGrade,"數學")),quizGrade).forEach(function(q){
 if(qs.length>=fixedQuizN||kindsM[mathKindOf(q.q)])return;
 kindsM[mathKindOf(q.q)]=1;seenM[q.q]=1;qs.push(finalizeBankQ(q,quizGrade))});
 while(qs.length<d.quizMath)
@@ -481,7 +481,7 @@ return shuffle(qs);
   if(quizSubject==="綜合"){
     var mathN=Math.max(2,Math.round(d.quizMixed/3)),bankN=d.quizMixed-mathN;
  mixSubjects(quizGrade).forEach(function(s){
-preferFresh(shuffle(BANK[quizGrade][s])).slice(0,6).forEach(function(q){
+preferFresh(shuffle(BANK[quizGrade][s]),quizGrade,s).slice(0,6).forEach(function(q){
         qs.push({q:q[0],opts:q[1],ans:q[2],ex:q[3],subj:s,diff:q[4]||2});
       });
     });
@@ -490,7 +490,7 @@ preferFresh(shuffle(BANK[quizGrade][s])).slice(0,6).forEach(function(q){
     for(i=0;i<mathN;i++)qs.push(mathQuestionUnique(quizGrade,diffAt(i,mathN),seenX));
     return shuffle(qs);
   }
-  return preferFresh(shuffle(BANK[quizGrade][quizSubject])).slice(0,d.quizSubj).map(function(q){
+  return preferFresh(shuffle(BANK[quizGrade][quizSubject]),quizGrade,quizSubject).slice(0,d.quizSubj).map(function(q){
     return finalizeBankQ({q:q[0],opts:q[1],ans:q[2],ex:q[3],subj:quizSubject,diff:q[4]||2},quizGrade);
   });
 }
