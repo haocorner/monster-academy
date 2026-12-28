@@ -81,6 +81,7 @@ function zyApply(root){
   if(zySkip(root))return;
   zyBusy=true;
   try{
+  if(window.__fracView)window.__fracView(root); /* 分數先排成上下寫法，數字才不會被注音黏走（81 號檔） */
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(function(n){
