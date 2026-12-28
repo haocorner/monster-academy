@@ -126,7 +126,7 @@ function render(box){
   var a=p.days[0],g=p.g,x=p.todayDone,n=Object.keys(p.did.d).length,rows=p.days.slice(1),week=p.left===0;
   var hint=week?"考試週輕輕複習就好，早點睡。":a.last?"明天就要考試了，看完早點睡，把文具準備好。":p.left===3||p.left===6?"今天也適合在下面選一科寫模擬考。":"";
   box.innerHTML=strip(p)+
-    '<div class="ep-today'+(x?" ok":"")+'"><h4>'+(x?"今天完成了！答對 "+x.ok+" / "+x.n+" 題":"今天複習這 "+a.units.length+" 個")+
+    '<div class="ep-today'+(x?" ok":"")+'"><h4>'+(x?"今天完成！答對 "+x.ok+" / "+x.n+" 題":"今天複習這 "+a.units.length+" 個")+
       (g!==currentGrade?"<small>"+g+" 年級</small>":"")+"</h4>"+
       "<ul>"+a.units.map(function(u){return "<li><span>"+esc(label(u,g))+"</span>"+(x?"":"<small>"+R.why(u)+"</small>")+"</li>"}).join("")+"</ul>"+
       (hint?"<p>"+hint+"</p>":"")+
@@ -191,7 +191,7 @@ css.textContent=
 ".ep-days{list-style:none;margin:0;padding:0}.ep-days li{border-top:2px dashed var(--line);padding:10px 0}"+
 ".ep-days b{color:#3d5c63;font-size:15px}.ep-days em{font-style:normal;margin-left:6px;font-size:13px;background:#ffe3d6;color:#a3482a;border-radius:999px;padding:2px 9px}"+
 ".ep-days div{margin-top:3px;font-weight:700;color:#3d5c63;font-size:15px;line-height:1.7}.ep-days span{display:inline-block;background:var(--mint);border-radius:999px;padding:1px 11px;margin:2px 5px 2px 0}"+
-".exam-sum p.day{font-size:17px}"+
+".exam-sum p.day{font-size:17px}#contestWeak{flex:1 1 100%;justify-content:center}"+
 "@media(max-width:360px){.ep-strip li{width:41px}.ep-today{padding:14px 12px}}";
 document.head.appendChild(css);
 
