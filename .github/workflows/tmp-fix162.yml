@@ -1,0 +1,20 @@
+name: 暫時測試 國語 162 題
+on:
+  push:
+    branches: [claude/fix162-test-20261228]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        cmd: [fix162-test.mjs, smoke.mjs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps chromium > /dev/null
+      - run: node tools/${{ matrix.cmd }}
