@@ -92,10 +92,10 @@ function scope(g,subj){
 }
 
 /* ── 一題屬於哪個單元 ── */
-/* 英文看這一題的句型和單字主題（22c 號檔）；有還沒教的句型就不算這學期的 */
+/* 英文看這一題的句型和單字主題（22c 號檔）；有還沒教的句型或進階文法就不算這學期的 */
 function enUnit(g){return g>=3&&typeof SUBJECT_UNITS!=="undefined"&&SUBJECT_UNITS["英語"]&&window.__enThemes}
 function enHit(g,topics,text){
-  var x=window.__qTopicOf?window.__qTopicOf(text):null;if(!x||x.g!==+g||x.s!=="英文"||window.__progressClass({q:text,subj:"英文"},g)==="later")return false;
+  var x=window.__qTopicOf?window.__qTopicOf(text):null;if(!x||x.g!==+g||x.s!=="英文"||!/cur|done/.test(window.__progressClass({q:text,subj:"英文"},g)))return false;
   var e=window.__enThemes(text,x.a);return [e.v].concat(e.p).some(function(t){return topics.indexOf(t)>=0});
 }
 function topicOf(g,subj,text){var f=window.__qTopicOf;var x=f?f(text):null;return x&&x.g===+g&&x.s===subj?x.t:0}
@@ -243,7 +243,7 @@ function build(g,subj){
     units.some(function(u){return u.subj===s&&add(u)});
   });
   /* 3. 剩下的題數照順序給最弱的單元，錯過的單元一次兩題 */
-  for(var round=0;round<6&&out.length<n;round++)units.forEach(function(u){
+  for(var round=0;round<n&&out.length<n;round++)units.forEach(function(u){
     var k=u.w&&!round?2:1;
     while(k-->0&&out.length<n&&(per[u.subj]||0)<(round>3?n:cap))if(!add(u))break;
   });
