@@ -45,6 +45,8 @@ function mathScope(g){
     var cs=codesOf(g,u);
     if(!cs.length||!cs.every(function(c){return n[c]>=2})||cs.every(function(c){return used[c]}))return;
     cs.forEach(function(c){used[c]=1});
+    var same=out.filter(function(x){return x.name===u.name})[0];
+    if(same){same.codes=same.codes.concat(cs);return} /* 兩家版本單元同名，合在一起 */
     out.push({subj:"數學",g:g,sem:a.sem,name:u.name,key:"M"+u.name,from:u.w[0],codes:cs});
   })});
   return out.sort(function(x,y){return x.from-y.from});
@@ -398,7 +400,7 @@ function show(e){
   var g=gradeOf(),d=daysUntil(e.date),top=topThree(g);if(!top.length)return;
   save({seen:today()});
   pop.innerHTML='<div class="exam-card"><div class="exam-top"><div class="ea" aria-hidden="true">'+art()+'</div><div>'+
-    '<h3 id="examPopTitle">'+(d?"期末考快到了！":"期末考加油！")+'</h3><p>'+(d?"還有 <b>"+d+"</b> 天":"這週就是考試週")+"</p><small>"+esc(examWhen(e))+"</small></div></div>"+
+    '<h3 id="examPopTitle">'+(d?"期末考快到了！":"期末考加油！")+'</h3><p>'+(d?"還有 <b>"+d+"</b> 天":e.end?"這週就是考試週":"就是今天")+"</p><small>"+esc(examWhen(e))+"</small></div></div>"+
     "<h4>今天先加強這三個：</h4><ul class=\"exam-list\">"+top.map(function(u){
       return "<li><span>"+esc(subjLabel(u.subj,g)+"・"+u.name)+"</span><small>"+why(u)+"</small></li>"}).join("")+"</ul>"+
     '<button type="button" class="btn solid exam-go" id="examGo">開始複習（'+(g<=2?8:10)+' 題）</button>'+
