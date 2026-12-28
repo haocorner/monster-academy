@@ -354,6 +354,7 @@ css.textContent=
 ".exam-sum span{display:inline-block;background:#fff0d0;border-radius:999px;padding:3px 12px;margin:3px;font-size:15px;line-height:1.5}.exam-sum .ok span{background:#e4f5ec}"+
 ".scope-card li small{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:800;border-radius:999px;padding:0 8px;background:#fff;color:#a3482a}.scope-card li small.ok{color:#1f6f5f}"+
 ".scope-review{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}"+
+"@media(max-width:360px){.exam-pop{padding:8px}.exam-card{padding:14px 14px 6px;max-height:calc(100dvh - 16px)}.exam-top{gap:10px}.exam-top .ea{width:62px;height:62px}.exam-top h3{font-size:21px}.exam-card h4{margin-top:8px}.exam-list{margin-bottom:10px}.exam-list li{font-size:15px;padding:7px 10px}.exam-go{min-height:50px}}"+
 "@media print{.exam-pop{display:none!important}}";
 document.head.appendChild(css);
 
