@@ -4,7 +4,7 @@
       沒有其他彈窗、不在作答時才跳。日期用 07 號檔 nextExam（家長設定的日期優先）。
    2. 複習範圍：這學期到目前為止教過的單元。
       數學看 22 號檔單元、生活／自然／社會看 22b 號檔單元（題目用 77 號檔的主題對應）；選了課本版本照那一版，
-      沒選版本只取「三家課本至少兩家已經教過」的內容。國語、英文沒有課本單元資料，依題型的弱點出題，不冒充單元。
+      沒選版本只取「三家課本至少兩家已經教過」的內容。3–6 年級英文看 22c 號檔的句型和單字主題。國語、1–2 年級英文沒有課本單元資料，依題型的弱點出題，不冒充單元。
    3. 出題：錯過的題目先出（最多 3 題），再依「錯最多 → 還沒練 → 期中考後教的 → 已經熟的」排單元；
       每科至少 1 題、最多 3 題（單科複習不限）。難度照各科目前難度（preferFresh）。
    借用練習區的作答畫面（quizQs／showQuestion），本輪題目存在 mine，quizQs 換掉就不算這一輪。
@@ -12,7 +12,7 @@
 (function(){
 if(typeof startQuiz!=="function"||typeof poolFor!=="function"||typeof nextExam!=="function")return;
 var NOTE="ma-exam-note",NOTE_DAYS=14,MID_WEEK=10;
-var KEYS={"生活":"生活","自然":"自然科學","社會":"社會"};
+var KEYS={"生活":"生活","自然":"自然科學","社會":"社會","英文":"英語"};
 function el(id){return document.getElementById(id)}
 function today(){return dayKeyOf(new Date())}
 function gradeOf(){return Math.min(6,Math.max(1,(typeof profile!=="undefined"&&+profile.grade)||currentGrade||3))}
@@ -53,13 +53,14 @@ function mathScope(g){
 }
 function topicData(){return window.__unitTopics||{names:{},units:{}}}
 function topicScope(subj,g){
-  var K=KEYS[subj],T=topicData(),map=T.units[K]||{},names=T.names[subj]||[],out=[];
+  var K=KEYS[subj],T=topicData(),map=T.units[K]||{},names=T.names[subj]||[],out=[],en=subj==="英文";
+  function topics(u){return u.t||map[u.name]||[]}
   if(typeof SUBJECT_UNITS==="undefined"||!SUBJECT_UNITS[K])return out;
   var pr=typeof suProgress==="function"?suProgress(K,g):null;
   if(pr){
     var by={};
     (pr.units[pr.sem]||[]).slice(0,pr.idx+1).forEach(function(u){
-      var t=map[u.name]||[];if(!t.length)return;
+      var t=topics(u);if(!t.length)return;
       var k=subj+t.join(",");
       if(by[k]){by[k].names.push(u.name);by[k].name=by[k].names.length>2?by[k].names[0]+"等 "+by[k].names.length+" 個單元":by[k].names.join("、");by[k].from=u.w[0];return} /* 主題一樣的單元合在一起 */
       by[k]={subj:subj,g:g,sem:pr.sem,name:u.name,names:[u.name],key:k,from:u.w[0],topics:t};out.push(by[k]);
@@ -69,15 +70,15 @@ function topicScope(subj,g){
   var a=week(),n={},from={};
   Object.keys(SUBJECT_UNITS[K]).forEach(function(p){
     var s={};
-    upTo((SUBJECT_UNITS[K][p][g]||{})[a.sem],a.week).forEach(function(u){(map[u.name]||[]).forEach(function(t){if(!(t in s))s[t]=u.w[0]})});
+    upTo((SUBJECT_UNITS[K][p][g]||{})[a.sem],a.week).forEach(function(u){topics(u).forEach(function(t){if(!(t in s))s[t]=u.w[0]})});
     Object.keys(s).forEach(function(t){n[t]=(n[t]||0)+1;from[t]=Math.min(from[t]||99,s[t])});
   });
   Object.keys(n).filter(function(t){return n[t]>=2}).forEach(function(t){
-    out.push({subj:subj,g:g,sem:a.sem,name:names[t-1]||"",key:subj+t,from:from[t],topics:[+t]});
+    out.push({subj:subj,g:g,sem:a.sem,name:en?EN_THEMES[t]:names[t-1]||"",key:subj+t,from:from[t],topics:[en?t:+t]});
   });
   return out.sort(function(x,y){return x.from-y.from});
 }
-/* 國語、英文：題型（主題），沒有學期進度 */
+/* 國語、1–2 年級英文：題型（主題），沒有學期進度 */
 function typeScope(subj,g){
   var names=topicData().names[subj]||[],n={};
   ((BANK[g]||{})[subj]||[]).forEach(function(q){if(q[5])n[q[5]]=(n[q[5]]||0)+1});
@@ -86,21 +87,28 @@ function typeScope(subj,g){
 }
 function scope(g,subj){
   if(subj==="數學")return mathScope(g);
-  if(KEYS[subj])return topicScope(subj,g);
+  if(KEYS[subj]&&!(subj==="英文"&&g<=2))return topicScope(subj,g);
   return typeScope(subj,g);
 }
 
 /* ── 一題屬於哪個單元 ── */
+/* 英文看這一題的句型和單字主題（22c 號檔）；有還沒教的句型就不算這學期的 */
+function enUnit(g){return g>=3&&typeof SUBJECT_UNITS!=="undefined"&&SUBJECT_UNITS["英語"]&&window.__enThemes}
+function enHit(g,topics,text){
+  var x=window.__qTopicOf?window.__qTopicOf(text):null;if(!x||x.g!==+g||x.s!=="英文"||window.__progressClass({q:text,subj:"英文"},g)==="later")return false;
+  var e=window.__enThemes(text,x.a);return [e.v].concat(e.p).some(function(t){return topics.indexOf(t)>=0});
+}
 function topicOf(g,subj,text){var f=window.__qTopicOf;var x=f?f(text):null;return x&&x.g===+g&&x.s===subj?x.t:0}
 /* 只認有明確關鍵字的課綱代碼；1、2 年級最後一條「其他都算加減」只在題目真的是加減時採用 */
 function strictCode(g,text){
   var k=typeof mathKindOf==="function"?mathKindOf(text):String(text),rules=MATH_CODE_RULES[g]||[];
   for(var i=0;i<rules.length;i++)if(rules[i][0].test(k))
-    return rules[i][0].source!=="."||/[+＋−－]|又飛來|又來|共有|一共|剩|飛走|吃掉|送/.test(text)?rules[i][1]:"";
+    return rules[i][0].source!=="."||/[+＋−－]|又飛來|又來|共有|一共|剩|飛走|吃掉|送/.test(text)?(typeof mathFracCode==="function"?mathFracCode(g,text,rules[i][1]):rules[i][1]):"";
   return "";
 }
 function fits(u,text){
   if(u.codes)return u.codes.indexOf(strictCode(u.g,text))>=0&&okMath(u,text,null);
+  if(u.subj==="英文"&&!u.type)return enHit(u.g,u.topics,text);
   return u.topics.indexOf(topicOf(u.g,u.subj,text))>=0;
 }
 /* 數字不超過單元教的範圍（10 以內、200 以內…），加法單元不出減法 */
@@ -197,7 +205,8 @@ function oneMath(u,taken){
 function asQ(b,subj){return {q:b[0],opts:b[1].slice(),ans:b[2],ex:b[3],subj:subj,diff:b[4]||2}}
 function pool(g,subj,units){
   var on={};units.forEach(function(u){(u.topics||[]).forEach(function(t){on[t]=1})});
-  return ((BANK[g]||{})[subj]||[]).filter(function(b){return b[5]&&on[b[5]]}).map(function(b){return asQ(b,subj)});
+  var en=subj==="英文"&&enUnit(g)&&Object.keys(on);
+  return ((BANK[g]||{})[subj]||[]).filter(function(b){return en?enHit(g,en,b[0]):b[5]&&on[b[5]]}).map(function(b){return asQ(b,subj)});
 }
 function oneTopic(u,taken){
   if(!u.list){u.list=preferFresh(pool(u.g,u.subj,[u]),u.g,u.subj);u.at=0}

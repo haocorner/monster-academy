@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read = f => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
 const bad = [], ok = (name, pass, info = '') => { console.log(pass ? '✓' : '✗', name, pass ? '' : JSON.stringify(info)); if (!pass) bad.push(name); };
-const src = ['01-question-bank.js', ...[1, 2, 3, 4, 5, 6].map(g => `bank-g${g}.js`), '22-textbook-progress.js', '22b-subject-units.js', '77-unit-follow.js'].map(read);
+const src = ['01-question-bank.js', ...[1, 2, 3, 4, 5, 6].map(g => `bank-g${g}.js`), '22-textbook-progress.js', '22b-subject-units.js', '22c-english-units.js', '77-unit-follow.js'].map(read);
 function open(at, versions = {}, grade = 4, name = '小樂') {
   const now = new Date(at).getTime();
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
@@ -27,7 +27,25 @@ for (const [who, v] of [['選康軒', { 自然科學: '康軒', 社會: '康軒'
 { const c = open(DEC), list = []; for (let i = 0; i < 40; i++) ['國語', '自然', '英文'].forEach(s => { const q = c.rows(4, s)[i * 9]; list.push({ q: q[0], subj: s }); });
   const m = c.__progressMix(list, 4);
   ok('混科時每一科的題數和位置不變', m.every((q, i) => q.subj === list[i].subj));
-  ok('國語、英文沒有單元資料，順序不動', m.every((q, i) => q.subj === '自然' || q === list[i])); }
+  ok('國語沒有單元資料，順序不動', m.every((q, i) => q.subj !== '國語' || q === list[i]));
+  c.profile.grade = 2; ok('1、2 年級英文不分進度', c.__progressClass(c.rows(2, '英文')[0], 2, '英文') === ''); }
+/* 英文：照課本單元的句型和單字主題（22c 號檔） */
+for (const v of ['', '康軒', '翰林', '何嘉仁', '南一']) for (const g of [3, 4, 5, 6]) {
+  const c = open(DEC, v ? { 英語: v } : {}, g), n = count(c, c.__progressMix(c.rows(g, '英文'), g, '英文').slice(0, 40), g, '英文');
+  ok(`${v || '沒選版本'}・${g} 年級英文：前 40 題約 5：3：2，沒有還沒教的`, n.cur === 20 && n.done === 12 && n.extra === 8, n);
+}
+{ const cls = (g, v, q, a, at = DEC, me = g) => { const c = open(at, v, me); return c.__progressClass({ q, opts: [a], ans: 0, subj: '英文' }, g, '英文'); }, K = { 英語: '康軒' };
+  const t = [[4, K, 'Where is the cat? It is ___ the box.', 'under', 'cur'], [4, K, 'What are you doing? I am ___.', 'reading', 'later'], [4, K, 'What color is it?', 'It is red.', 'done'],
+    [5, K, 'Whose jacket is it?', "It's Tom's jacket.", 'later'], [5, { 英語: '康軒', 英語進度: '5-2-4' }, 'Whose jacket is it?', "It's Tom's jacket.", 'cur'],
+    [5, K, 'He ___ an apple yesterday.', 'ate', 'extra'], [5, { 英語: '翰林' }, 'I ___ to the park yesterday.', 'went', 'later'], [6, { 英語: '翰林', 英語進度: '6-2-2' }, 'I ___ to the park yesterday.', 'went', 'cur'],
+    [4, K, 'Tom is ___ than Ben.', 'taller', 'later'], [6, K, 'Tom is ___ than Ben.', 'taller', 'extra'], [3, K, '「高」的英文是哪一個？', 'tall', 'extra']];
+  t.forEach(([g, v, q, a, want]) => { const r = cls(g, v, q, a); ok(`${g} 年級${v.英語}「${q.slice(0, 26)}」＝${want}`, r === want, r); });
+  ok('五年級回頭練四年級英文，都不擋', cls(4, K, 'What are you doing? I am ___.', 'reading', DEC, 5) === 'done');
+  const c = open(DEC), U = vm.runInContext('SUBJECT_UNITS', c)['英語'], T = c.EN_THEMES, few = [];
+  Object.keys(U).forEach(p => [3, 4, 5, 6].forEach(g => [1, 2].forEach(s => U[p][g][s].forEach((u, i) => {
+    if (u.t.some(x => !T[x]) || !(u.w[0] >= 1)) few.push(u.name + ' 代碼不對');
+    const d = open(DEC, { 英語: p, 英語進度: `${g}-${s}-${i + 1}` }, g), n = count(d, d.rows(g, '英文'), g, '英文'); if (n.cur < 15) few.push(`${p}${g}-${s}-${i + 1} ${n.cur}`); }))));
+  ok('英文每個單元都有 15 題以上可以出', !few.length, few); }
 { const circuit = c => c.rows(4, '自然').find(q => c.__qTopicOf(q[0])?.t === 4 && /電路|燈泡/.test(q[0]));
   const at = (v, w = DEC, g = 4) => { const c = open(w, v, g); return c.__progressClass(circuit(c), 4, '自然'); };
   ok('康軒四上 12 月底：電路是目前單元', at({ 自然科學: '康軒' }) === 'cur');
@@ -42,6 +60,6 @@ for (const [who, v] of [['選康軒', { 自然科學: '康軒', 社會: '康軒'
   t.forEach(([g, q, want]) => ok(`${g} 年級「${q.slice(0, 14)}…」對到 ${want || '不猜'}`, w(g, q) === want, w(g, q)));
   const n = count(open(DEC, { 數學: '康軒' }, 5), c.rows(5, '數學'), 5, '數學'); ok('五年級還沒教的數學題有擋下來', n.later > 300 && n.cur + n.done > 300, n); }
 for (const at of ['2026-09-02', '2026-12-28', '2027-02-22', '2027-06-20', '2027-07-20']) { const c = open(at + 'T10:00:00+08:00'), few = [];
-  for (let g = 1; g <= 6; g++) for (const s of g <= 2 ? ['數學', '生活'] : ['數學', '自然', '社會']) { c.profile.grade = g; const n = count(c, c.rows(g, s), g, s); if (n.cur + n.done + n.extra < 200) few.push(`${g}${s} ${n.cur + n.done + n.extra}`); }
+  for (let g = 1; g <= 6; g++) for (const s of g <= 2 ? ['數學', '生活'] : ['數學', '英文', '自然', '社會']) { c.profile.grade = g; const n = count(c, c.rows(g, s), g, s); if (n.cur + n.done + n.extra < 200) few.push(`${g}${s} ${n.cur + n.done + n.extra}`); }
   ok(`${at}：每一科能出的題目都還有 200 題以上`, !few.length, few); }
 if (bad.length) { console.log('沒過：' + bad.join('、')); process.exit(1); }

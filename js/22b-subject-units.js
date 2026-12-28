@@ -33,13 +33,13 @@ function suLabel(g,sem,u){return g+(sem===1?"上":"下")+" 第 "+u.n+" 單元 "+
 function renderSuProgress(){
   var box=document.getElementById("versionSummary");if(!box||typeof profile==="undefined")return;
   var old=document.getElementById("suProgress");if(old)old.remove();
-  var g=profile.grade,subs=g<=2?["生活"]:["自然科學","社會"],html="";
+  var g=profile.grade,subs=g<=2?["生活"]:["英語","自然科學","社會"],html="";
   subs.forEach(function(subj){
     var v=profile.versions&&profile.versions[subj];
     var pr=suProgress(subj,g);
     if(!pr){
       if(v&&v!=="課綱通用"&&SUBJECT_UNITS[subj]&&!(SUBJECT_UNITS[subj][v]||{})[g])
-        html+='<div class="su-line"><b>'+esc(subj)+'：</b>'+esc(v)+' 版還沒有單元資料。</div>';
+        html+='<div class="su-line"><b>'+esc(subj)+'：</b>'+esc(v)+' 版還沒有單元資料'+(subj==="英語"?'，先用三家課本的共同進度出題':'')+'。</div>';
       return;
     }
     var opts='<option value="auto">依日期自動推算</option>';
@@ -53,7 +53,7 @@ function renderSuProgress(){
   });
   if(!html)return;
   var el=document.createElement("div");el.id="suProgress";el.className="tb-progress su-progress";
-  el.innerHTML=html+'<span class="tb-note">生活、自然、社會也會先出目前單元和教過的，再配少量補充題。單元順序整理自各校公開的 115 學年度課程計畫，實際進度以學校為準。</span>';
+  el.innerHTML=html+'<span class="tb-note">英語、生活、自然、社會也會先出目前單元和教過的，再配少量補充題。單元順序整理自各校公開的課程計畫，實際進度以學校為準。</span>';
   box.appendChild(el);
   el.querySelectorAll("select[data-su]").forEach(function(sel){
     sel.onchange=function(){
