@@ -119,6 +119,7 @@ function speakPlus(text,lang,slow){
   text=String(text||"").trim();if(!text)return false;
   lang=lang||"zh-TW";
   var en=/^en/i.test(lang);
+  if(!en&&window.__fracSay)text=window.__fracSay(text); /* 3/4 唸「4分之3」（81 號檔） */
   try{
     window.stopSpeaking();
     var low=(typeof currentGrade==="number"&&currentGrade<=2);
