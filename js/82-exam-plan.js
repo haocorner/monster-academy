@@ -108,8 +108,8 @@ function strip(p){ /* 一天一格：做完、沒練、今天、還沒到、考�
   if((end-d)/864e5>WINDOW)d=plus(end,-WINDOW);
   for(;d<=(end>t?end:t)&&lim++<30;d=plus(d,1)){
     var x=p.did.d[dayKeyOf(d)],exam=d>=end,c=x?"done":+d===+t?"now":d<t&&!exam?"miss":exam?"exam":"";
-    h+='<li class="'+c+(+d===+t?" today":"")+'"><b>'+md(d)+"</b><i>"+(x?iconSVG("check","ep-ck"):exam?"考":+d===+t?"今天":c==="miss"?"沒練":NAMES[d.getDay()])+"</i>"+
-      '<span class="ep-sr">'+(x?"完成，答對 "+x.ok+" 題，共 "+x.n+" 題":exam?"考試":c==="miss"?"沒練到":+d===+t?"":"還沒到")+"</span></li>";
+    var say=md(d)+" "+(x?"完成，答對 "+x.ok+" 題，共 "+x.n+" 題":exam?"考試":c==="miss"?"沒練到":+d===+t?"今天":"還沒到");
+    h+='<li class="'+c+(+d===+t?" today":"")+'" role="img" aria-label="'+say+'"><b>'+md(d)+"</b><i>"+(x?iconSVG("check","ep-ck"):exam?"考":+d===+t?"今天":c==="miss"?"沒練":NAMES[d.getDay()])+"</i></li>";
   }
   return '<ul class="ep-strip">'+h+"</ul>";
 }
@@ -176,7 +176,6 @@ css.textContent=
 ".ep-strip .done{background:#cfeeda;color:#1f6f5f}.ep-strip .miss{background:#f1efe9;color:#6d675c}"+
 ".ep-strip .exam{background:#ffe3d6;color:#a3482a}.ep-strip .now{background:#fff0d0;color:#7c5310}.ep-strip .today{box-shadow:0 0 0 2.5px #f0b84a}"+
 ".ep-ck{display:inline-block;width:20px;height:20px}.ep-ck svg{width:100%;height:100%;display:block}"+
-".ep-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}"+
 ".ep-today{background:#fff8ea;border:2.5px solid #f0b84a;border-radius:22px;padding:16px 18px}"+
 ".ep-today.ok{background:#eef8f1;border-color:#8fd0ab}"+
 ".ep-today h4{margin:0 0 8px;font-size:19px;font-weight:900;color:#b9502c}.ep-today.ok h4{color:#1f6f5f}"+
