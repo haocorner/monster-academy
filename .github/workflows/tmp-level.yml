@@ -1,0 +1,24 @@
+name: 暫時測試 各科難度
+on:
+  push:
+    branches: [claude/subject-level-test-20261228]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cmd: [level-test, smoke, sweep]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: old }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps chromium > /dev/null
+      - run: node tools/${{ matrix.cmd }}.mjs
