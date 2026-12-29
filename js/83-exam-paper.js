@@ -1,6 +1,6 @@
 "use strict";
 /* ═══ 印得出來的模擬考卷（2026-12-29）═══
-   考前衝刺「模擬考卷」多一顆「印考卷和答案」，不另開入口。題目由 07 號檔 examMockQuestions 出，
+   考前衝刺「模擬考卷」多一顆「列印考卷」，不另開入口。題目由 07 號檔 examMockQuestions 出，
    和線上模擬考同一套範圍；每科 20 題、每題 5 分，先選擇題再計算填答題（數學），答案和解析從新的一頁開始。
    同一科關掉再打開還是同一份，按「換一份」才重出（重新整理網頁就沒了，所以預設考卷和答案一起印）。
    分數寫法用 81 號檔；1–2 年級題目可以加注音（53 號檔 zyPaper），考注音的題目不加。
@@ -115,7 +115,7 @@ document.addEventListener("keydown",function(e){
 /* ── 按鈕：放在「開始模擬考」旁邊 ── */
 var btn=document.createElement("button");
 btn.type="button";btn.className="btn ghost";btn.id="sprintPaper";
-btn.innerHTML=iconSVG("clipboard")+"印考卷和答案";
+btn.innerHTML=iconSVG("clipboard")+"列印考卷";
 btn.onclick=function(){open()};
 el("sprintMockStart").insertAdjacentElement("afterend",btn);
 
