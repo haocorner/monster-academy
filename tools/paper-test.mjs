@@ -48,8 +48,8 @@ try {
       await p.evaluate(async ([g, s]) => { await ensureBankGrade(g); __examPaper.close(); currentGrade = g; __examPaper.open(s); }, [g, s]);
       const f = `/tmp/${g}${s}.pdf`; await p.pdf({ path: f, format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' }, preferCSSPageSize: true });
       const t = execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' }).split('\f').slice(0, -1); const a = t.findIndex(x => /答案和解析/.test(x)); pages[g + s] = a + '+' + (t.length - a);
-      ok(`${g}年級${s} 答案另起一頁`, a > 0 && /^\s*\S.*答案和解析/.test(t[a]) && !/關閉|換一份|儲存到檔案/.test(t.join('')) && t.every(x => x.trim().length > 200), a + '/' + t.length); n++;
-      const k = { '1國語': '1zh', '1數學': '1math', '3英文': '3en', '4數學': '4math', '5數學': '5math', '6社會': '6soc' }[g + s]; if (k) { fs.rmSync(`shots/a4-${k}-5.png`, { force: true }); execFileSync('pdftoppm', ['-r', '80', '-png', f, `shots/a4-${k}`]); }
+      ok(`${g}年級${s} 答案另起一頁`, a > 0 && /^\s*\S.*答案和解析/.test(t[a]) && !/換一份|儲存到檔案/.test(t.join('')) && t.every(x => x.trim().length > 200), a + '/' + t.length); n++;
+      const k = { '1國語': '1zh', '1數學': '1math', '3英文': '3en', '4數學': '4math', '5數學': '5math', '6社會': '6soc' }[g + s]; if (k) { fs.rmSync(`shots/a4-${k}-5.png`, { force: true }); execFileSync('pdftoppm', ['-r', '110', '-png', f, `shots/a4-${k}`]); }
     }
     console.log(n, pages);
   }

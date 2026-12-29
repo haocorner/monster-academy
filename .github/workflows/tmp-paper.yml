@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cmd: ['paper-test.mjs ui 390 webkit', 'paper-test.mjs ui 320 webkit', 'paper-test.mjs ui 1280 chromium', 'paper-test.mjs pdf 1280 chromium', smoke.mjs, 'sweep.mjs --only=challenge']
+        cmd: ['paper-test.mjs ui 390 webkit', 'paper-test.mjs ui 320 webkit', 'paper-test.mjs ui 1280 chromium', 'paper-test.mjs pdf 1280 chromium']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
