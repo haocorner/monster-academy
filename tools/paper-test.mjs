@@ -17,6 +17,7 @@ async function open(w, h, at) { const c = await br.newContext({ viewport:{width:
   await p.goto(url); await p.waitForFunction(() => window.__entryReady); await p.waitForTimeout(600); return p; }
 async function signup(p, g) { await p.click('#formalStart'); await p.waitForTimeout(900); await p.click(`#gateGrades button:nth-child(${g})`); await p.fill('#gateName','小樂'); await p.click('#gatePets button:nth-child(1)'); await p.click('#gateStart'); await p.waitForTimeout(1500); }
 const [mode, W] = [process.argv[2], +process.argv[3] || 390];
+const clear = p => p.evaluate(() => { [...document.querySelectorAll('button')].filter(b => /^太棒了/.test(b.textContent.trim()) && b.getClientRects().length).forEach(b => b.click()); for (const id of ['levelupOk','rewardModalOk','a2hsOk','cloudGuideSkip','letterNoteLater']) { const e = document.getElementById(id); if (e && e.getClientRects().length) e.click(); } const sp = document.querySelector('#streakPop:not(.hidden) button'); if (sp) sp.click(); });
 const goP = async p => { await p.evaluate(() => { document.getElementById('sprint').scrollIntoView(); const b = document.querySelector('[data-fold="sprint"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.waitForTimeout(900); await clear(p); };
 try {
   const p = await open(W, W < 500 ? 844 : 900, '2026-12-29T15:00:00+08:00'); await signup(p, 4); await clear(p);
