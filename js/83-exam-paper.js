@@ -28,7 +28,7 @@ function scopeText(p){
 }
 /* 四個選項排幾欄：看最長的選項（國字算 2、英數算 1）；加注音的字比較寬 */
 function cols(q,wide){
-  var n=Math.max.apply(null,q.opts.map(function(o){return String(o).replace(/[^\x00-\xff]/g,"aa").length}))*(wide?1.6:1);
+  var n=Math.max.apply(null,q.opts.map(function(o){return String(o).replace(/[^\x00-\xff]/g,"aa").length}))*(wide?1.9:1);
   return n<=10?4:n<=26?2:1;
 }
 function qHTML(q,i,p){
@@ -36,23 +36,23 @@ function qHTML(q,i,p){
   if(q.kind==="choice")return '<li class="paper-item"><div class="paper-line"><span class="paper-box">（　　）</span><span class="paper-no">'+(i+1)+'.</span><span class="paper-q">'+esc(q.q)+'</span></div>'+
     '<div class="paper-opts c'+cols(q,wide)+'">'+q.opts.map(function(o,k){return '<span class="paper-opt"><span class="paper-k">'+NUM[k]+'</span><span class="paper-o">'+esc(o)+"</span></span>"}).join("")+"</div></li>";
   return '<li class="paper-item"><div class="paper-line"><span class="paper-no">'+(i+1)+'.</span><span class="paper-q">'+esc(q.q)+'</span></div>'+
-    '<div class="paper-work"><span>算式：</span><span>答：＿＿＿＿＿＿＿＿</span></div></li>';
+    '<div class="paper-work"><span>算式或想法：</span><span>答：＿＿＿＿＿＿</span></div></li>';
 }
 function per(p){return p.per===Math.round(p.per)?"每題 "+p.per+" 分":"共 100 分"}
 function examHTML(p){
   var c=p.qs.filter(function(q){return q.kind==="choice"}),f=p.qs.filter(function(q){return q.kind!=="choice"});
   var h='<section class="paper-exam"><h1>'+esc(nameOf(p))+'</h1>'+
     '<p class="paper-who"><span>＿＿年＿＿班</span><span>座號：＿＿＿</span><span>姓名：＿＿＿＿＿＿＿</span><span>得分：＿＿＿＿</span></p>'+
-    '<p class="paper-scope">'+esc(scopeText(p))+"</p>";
+    '<p class="paper-scope">'+esc(scopeText(p))+"題目出自怪獸學院題庫，不是學校的考卷。</p>";
   if(c.length)h+='<h2>'+(f.length?"一、":"")+"選擇題（"+per(p)+"，把號碼寫在括號裡）</h2><ol>"+c.map(function(q,i){return qHTML(q,i,p)}).join("")+"</ol>";
-  if(f.length)h+='<h2>'+(c.length?"二、":"")+"計算填答題（"+per(p)+"，寫出算式和答案）</h2><ol>"+f.map(function(q,i){return qHTML(q,c.length+i,p)}).join("")+"</ol>";
-  return h+'<p class="paper-src">題目出自怪獸學院題庫，是練習用的考卷，不是學校的考卷。</p></section>';
+  if(f.length)h+='<h2>'+(c.length?"二、":"")+"計算填答題（"+per(p)+"，要寫算式或想法）</h2><ol>"+f.map(function(q,i){return qHTML(q,c.length+i,p)}).join("")+"</ol>";
+  return h+"</section>";
 }
 function ansHTML(p){
-  return '<section class="paper-ans"><h1>'+esc(nameOf(p))+'：答案和解析</h1><p class="paper-scope">'+esc(per(p))+"。先讓孩子自己寫完，再一起對答案。</p><ol>"+p.qs.map(function(q,i){
+  return '<section class="paper-ans"><h1>'+esc(nameOf(p))+'：答案和解析</h1><p class="paper-scope">'+esc(per(p))+"。先讓孩子自己寫完，再一起對答案。出處：怪獸團長與 AI 協同製作・玩學教育天地，可供個人、親子共學與學校課堂免費列印，未經授權不得營利使用。</p><ol>"+p.qs.map(function(q,i){
     var a=q.kind==="choice"?NUM[q.ans]+" "+q.opts[q.ans]:q.answerText;
     return '<li class="paper-a"><b>'+(i+1)+". "+esc(a)+"</b>"+(q.ex&&!/^答案是 ?[^。]{1,30}。$/.test(q.ex)?"<span>"+esc(q.ex)+"</span>":"")+(p.scoped&&!p.byType&&q.unit?"<small>"+esc(q.unit)+"</small>":"")+"</li>";
-  }).join("")+'</ol><p class="paper-src">出處：怪獸團長與 AI 協同製作・玩學教育天地。可供個人、親子共學與學校課堂免費列印，未經授權不得營利使用。</p></section>';
+  }).join("")+"</ol></section>";
 }
 
 /* ── 預覽 ── */
@@ -126,7 +126,7 @@ st.textContent=
 ".paper-pop{position:fixed;inset:0;z-index:360;background:#e6eeeb;display:flex;flex-direction:column}.paper-pop[hidden]{display:none}"+
 ".paper-bar{flex:none;background:#fffdf7;border-bottom:2px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:grid;gap:8px}"+
 ".paper-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}"+
-".paper-row .btn{min-height:46px;padding:8px 16px;font-size:17px;margin:0}.paper-row .pill{min-height:44px;padding:6px 13px;font-size:15px;margin:0;white-space:nowrap}"+
+".paper-row .btn{min-height:46px;padding:8px 16px;font-size:17px;margin:0}.paper-row .pill{min-height:44px;min-width:0;flex:none;padding:6px 13px;font-size:15px;margin:0;white-space:nowrap}#sprintPaper{white-space:nowrap}"+
 ".paper-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px calc(24px + env(safe-area-inset-bottom))}"+
 ".paper-tip{max-width:794px;margin:0 auto 10px;font-size:14px;font-weight:700;line-height:1.55;color:#4b635d}"+
 ".paper-sheet{max-width:794px;margin:0 auto;color:#111;font-size:17px;line-height:1.7;font-weight:500;text-align:left}"+
@@ -135,7 +135,7 @@ st.textContent=
 ".paper-sheet h2{font-size:1.08em;line-height:1.5;margin:1.1em 0 .5em;color:#111;break-after:avoid;page-break-after:avoid}"+
 ".paper-sheet p{margin:0 0 .5em}.paper-sheet ol{list-style:none;margin:0;padding:0}"+
 ".paper-who{display:flex;flex-wrap:wrap;gap:2px 1.2em;justify-content:center;white-space:nowrap}"+
-".paper-scope,.paper-src{font-size:.8em;line-height:1.6;color:#444}.paper-src{margin-top:1.4em!important;border-top:1px solid #bbb;padding-top:.5em}"+
+".paper-scope{font-size:.8em;line-height:1.55;color:#444}"+
 ".paper-item{margin:0 0 .85em;break-inside:avoid;page-break-inside:avoid}"+
 ".paper-line{display:flex;align-items:baseline}.paper-box{flex:none;white-space:nowrap}.paper-no{flex:none;min-width:1.6em;margin-right:.35em}.paper-q{flex:1;min-width:0;overflow-wrap:anywhere}"+
 ".paper-opts{display:grid;gap:.15em 1em;padding-left:5.95em}.paper-opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.paper-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}"+
@@ -150,7 +150,7 @@ st.textContent=
 "html.paper-open #examPaper{position:static!important;display:block!important;background:#fff!important}"+
 "#examPaper .paper-bar,#examPaper .paper-tip{display:none!important}"+
 "#examPaper .paper-scroll{overflow:visible!important;padding:0!important}"+
-"#examPaper .paper-sheet{max-width:none;font-size:12.5pt;line-height:1.6}#examPaper .paper-sheet.low{font-size:15pt}#examPaper .paper-ans{font-size:11pt}"+
+"#examPaper .paper-sheet{max-width:none;font-size:12pt;line-height:1.5}#examPaper .paper-sheet.low{font-size:14pt}#examPaper .paper-ans{font-size:10.5pt}#examPaper .paper-item{margin-bottom:.6em}#examPaper .paper-a{margin-bottom:.35em;line-height:1.5}#examPaper .paper-work{min-height:4.4em}#examPaper .paper-sheet.low .paper-item:has(.zy){line-height:2}"+
 "#examPaper .paper-sheet section{padding:0;margin:0;box-shadow:none}"+
 "#examPaper .paper-exam+.paper-ans{break-before:page;page-break-before:always}}";
 document.head.appendChild(st);
