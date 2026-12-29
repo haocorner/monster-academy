@@ -1,0 +1,27 @@
+name: 暫時測試 列印考卷
+on:
+  push:
+    branches: [claude/exam-paper-test-20261229]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cmd: ['paper-test.mjs ui 390 webkit', 'paper-test.mjs ui 320 webkit', 'paper-test.mjs ui 1280 chromium', 'paper-test.mjs pdf 1280 chromium', smoke.mjs, 'sweep.mjs --only=challenge']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji poppler-utils > /dev/null
+          npx playwright install --with-deps chromium ${{ contains(matrix.cmd, 'webkit') && 'webkit' || '' }} > /dev/null
+      - run: node tools/${{ matrix.cmd }}
+      - if: always() && startsWith(matrix.cmd, 'paper')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shots; git commit -qm "測試畫面 ${{ matrix.cmd }}"; for i in 1 2 3 4 5 6; do git pull -q --rebase origin claude/exam-paper-test-20261229 && git push -q origin HEAD:refs/heads/claude/exam-paper-test-20261229 && break; sleep 3; done
