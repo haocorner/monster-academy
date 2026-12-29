@@ -731,32 +731,37 @@ function renderSprint(){
   if(typeInput&&LS.examOverride)typeInput.value=LS.examOverride.type;
 }
 window.renderSprint=renderSprint;
-function startExamMock(){
-  var g=currentGrade,subject=sprintSubject,spec=mockSpec(g,subject),exam=nextExam();
+/* 出一份模擬考的題目：線上模擬考和印出來的考卷（83 號檔）共用 */
+function examMockQuestions(g,subject,exam,count){
   /* 80 號檔：這學期教過的單元平均出，期中考後教的多一點；沒有範圍資料時才用下面的舊做法 */
-  var questions,R=window.__examReview,qs=R&&R.mock(g,subject,exam,spec.count);
+  var questions,R=window.__examReview,qs=R&&R.mock(g,subject,exam,count);
   if(qs){
     questions=spreadSimilar(qs.sort(function(a,b){return a.diff-b.diff})).map(function(q){
       var c=q.a!=null?contestFill(q.q,q.a,q.ex,subject,q.u.name):contestChoice(q.q,q.opts,q.ans,q.ex,subject,q.u.name);
       c.key=q.u.key;return c;
     });
   }else if(subject==="數學"){
-    questions=dedupeQuestions(spec.count,function(i){
-      return i%10<7?mathChoiceQ(g,diffProgression(i,spec.count)):mathFillQ(g,3,false);
+    questions=dedupeQuestions(count,function(i){
+      return i%10<7?mathChoiceQ(g,diffProgression(i,count)):mathFillQ(g,3,false);
     });
   }else{
     /* 生活、自然、社會只考這學期教過的（80 號檔），題數不夠才用整個年級 */
     var seenQ={},inScope=window.__examReview?window.__examReview.pool(g,subject,exam):[];
-    questions=shuffle((inScope.length>=spec.count*2?inScope:poolFor(g,subject)).filter(function(q){
-      if(seenQ[q.q])return false;seenQ[q.q]=1;return true})).slice(0,spec.count).map(function(q){
+    questions=shuffle((inScope.length>=count*2?inScope:poolFor(g,subject)).filter(function(q){
+      if(seenQ[q.q])return false;seenQ[q.q]=1;return true})).slice(0,count).map(function(q){
       var f=finalizeBankQ(q,g);
       var unit=subject==="國語"?( /短文|這段|推論|主要/.test(q.q)?"閱讀理解":"語文知識")
         :subject==="英文"?"英文單字與句型":subjLabel(subject,g)+"知識";
       return contestChoice(f.q,f.opts,f.ans,f.ex,subject,unit);
     });
   }
+  return {questions:questions,scoped:!!qs,byType:!!(qs&&qs[0].u.type)};
+}
+function startExamMock(){
+  var g=currentGrade,subject=sprintSubject,spec=mockSpec(g,subject),exam=nextExam();
+  var set=examMockQuestions(g,subject,exam,spec.count),questions=set.questions;
   var run={id:"exam-"+subject,name:subjLabel(subject,g)+"模擬考（"+exam.term+exam.type+"）",
-    grade:g,full:true,totalPoints:100,home:"sprint",subject:subject,byUnit:!!qs,byType:!!(qs&&qs[0].u.type),
+    grade:g,full:true,totalPoints:100,home:"sprint",subject:subject,byUnit:set.scoped,byType:set.byType,
     phases:[{name:subjLabel(subject,g)+"模擬考",minutes:spec.minutes,total:100,
       desc:spec.count+" 題、100 分制、計時 "+spec.minutes+" 分鐘。會的先寫，不會的先跳過。",
       questions:questions}]};

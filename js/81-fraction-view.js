@@ -9,7 +9,7 @@ if(!window.MutationObserver||!document.createTreeWalker)return;
 var SEL="#qText,#chQ,#contestQ,#speedQ,.qtext,.type-q,.trial-q,.sim-q,.boss-q,.wi-q,.wrong-item p,.contest-wrong p,.contest-passage,.wronglist,"+
   ".opt,[data-bossans],.pv-left,.pv-right,.pv-claim,.teach-answer,"+
   ".hint-row,.hint-box,.stuck-help,.concept-mini,.feedback,.trial-fb,.sim-fb,#bossFb,"+
-  ".ans-qt,.ans-body,.sp-line .lb,#spPosTxt,.ws-preview";
+  ".ans-qt,.ans-body,.sp-line .lb,#spPosTxt,.ws-preview,.paper-q,.paper-o,.paper-a";
 var SKIP="script,style,textarea,input,svg,.mfrac,.zy,button.speak-btn";
 var N="\\d+(?:\\.\\d+)?|□";
 /* 1 前一字、2 整數、3 又、4 分子、5 分母 */

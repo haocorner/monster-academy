@@ -79,6 +79,11 @@ function zyGradeOk(root){
 function zyApply(root){
   if(!root||!zyOn||zyBusy||!zyGradeOk(root)||!zyLoad())return;
   if(zySkip(root))return;
+  zyDraw(root);
+}
+/* 直接加注音，不看開關和目前作答的年級（印出來的考卷用，83 號檔）；text 是整題文字，考注音的題目不加 */
+window.zyPaper=function(root,text){if(root&&!zyBusy&&!ZY_QUIZ.test(text||"")&&zyLoad())zyDraw(root)};
+function zyDraw(root){
   zyBusy=true;
   try{
   if(window.__fracView)window.__fracView(root); /* 分數先排成上下寫法，數字才不會被注音黏走（81 號檔） */
