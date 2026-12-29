@@ -36,7 +36,7 @@ function qHTML(q,i,p){
   if(q.kind==="choice")return '<li class="paper-item"><div class="paper-line"><span class="paper-box">（　　）</span><span class="paper-no">'+(i+1)+'.</span><span class="paper-q">'+esc(q.q)+'</span></div>'+
     '<div class="paper-opts c'+cols(q,wide)+'">'+q.opts.map(function(o,k){return '<span class="paper-opt"><span class="paper-k">'+NUM[k]+'</span><span class="paper-o">'+esc(o)+"</span></span>"}).join("")+"</div></li>";
   return '<li class="paper-item"><div class="paper-line"><span class="paper-no">'+(i+1)+'.</span><span class="paper-q">'+esc(q.q)+'</span></div>'+
-    '<div class="paper-work"><span>算式或想法：</span><span>答：＿＿＿＿＿＿</span></div></li>';
+    '<div class="paper-work"><span>'+(p.g<=2?"算式：":"算式或想法：")+'</span><span>答：＿＿＿＿＿＿</span></div></li>';
 }
 function per(p){return p.per===Math.round(p.per)?"每題 "+p.per+" 分":"共 100 分"}
 function examHTML(p){
@@ -140,7 +140,7 @@ st.textContent=
 ".paper-line{display:flex;align-items:baseline}.paper-box{flex:none;white-space:nowrap}.paper-no{flex:none;min-width:1.6em;margin-right:.35em}.paper-q{flex:1;min-width:0;overflow-wrap:anywhere}"+
 ".paper-opts{display:grid;gap:.15em 1em;padding-left:5.95em}.paper-opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.paper-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}"+
 ".paper-opt{display:flex;gap:.3em;align-items:baseline;min-width:0}.paper-k{flex:none}.paper-o{min-width:0;overflow-wrap:anywhere}"+
-".paper-work{display:flex;justify-content:space-between;align-items:flex-end;gap:1em;min-height:5.2em;padding-left:1.95em}.paper-work span:first-child{align-self:flex-start}.paper-work span{white-space:nowrap}"+
+".paper-work{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1em;min-height:5.2em;padding-left:1.95em}.paper-work span:first-child{align-self:flex-start}.paper-work span{white-space:nowrap}"+
 ".paper-a{margin:0 0 .5em;line-height:1.6;break-inside:avoid;page-break-inside:avoid}.paper-a b{margin-right:.7em}.paper-a small{margin-left:.6em;color:#555;font-size:.8em}"+
 ".paper-sheet .zy .zp{color:#222;font-weight:500}.paper-sheet .zy .zi::before{background:#222}.paper-sheet.low .paper-item:has(.zy){line-height:2.2}"+
 "@media screen and (max-width:560px){.paper-sheet{font-size:16px}.paper-sheet section{padding:18px 14px}.paper-opts{padding-left:1.95em}.paper-opts.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.paper-sheet.low .paper-opts.c2{grid-template-columns:1fr}.paper-row .btn{padding:8px 13px;font-size:16px}.paper-row .pill{padding:6px 10px;font-size:14.5px}}"+
