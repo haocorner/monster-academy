@@ -285,7 +285,7 @@ function renderCloud(){
     "・再打開下方「<b>自動同步</b>」，之後就自動幫你備份</div>"+
     "<div class=\"admin-grid\">"+
     "<div class=\"admin-field\"><label for=\"cloudApi\">雲端網址（已預設，不用改）</label>"+
-    "<input id=\"cloudApi\" type=\"url\" placeholder=\"https://monster-academy-cloud.xxx.workers.dev\" value=\""+esc2(s.api||"")+"\"></div>"+
+    "<input id=\"cloudApi\" type=\"url\" placeholder=\"雲端網址（家長專區設定）\" value=\""+esc2(s.api||"")+"\"></div>"+
     "<div class=\"admin-field\"><label for=\"cloudEmail\">家長 Email</label>"+
     "<input id=\"cloudEmail\" type=\"email\" autocomplete=\"username\" value=\""+esc2(s.email||"")+"\"></div>"+
     "<div class=\"admin-field\"><label for=\"cloudPass\">密碼（至少 8 碼）</label>"+

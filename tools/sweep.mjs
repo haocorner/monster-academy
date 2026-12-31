@@ -31,7 +31,7 @@ const out = { errors: [], layout: [], images: [], noreact: [], covered: [], skip
 const SECTIONS = [
   ['home', p => p.evaluate(() => __showPage('home'))],
   ...['quiz', 'typelab', 'flash', 'speaking', 'trace'].map(s => ['quiz:' + s, p => p.evaluate(s => { __showPage('quiz'); document.querySelector(`.pg-sub[data-sub="${s}"]`).click() }, s)]),
-  ...['challenge', 'speed', 'contest', 'sprint'].map(s => ['challenge:' + s, p => p.evaluate(s => { __showPage('challenge'); document.querySelector(`.pg-sub[data-sub="${s}"]`).click() }, s)]),
+  ...['challenge', 'contest', 'sprint'].map(s => ['challenge:' + s, p => p.evaluate(s => { __showPage('challenge'); document.querySelector(`.pg-sub[data-sub="${s}"]`).click() }, s)]),
   ...['grades', 'worksheet', 'calendar'].map(s => ['resource:' + s, p => p.evaluate(s => { __showPage('resource'); document.querySelector(`.pg-sub[data-sub="${s}"]`).click() }, s)]),
   ...['world', 'wrong', 'teach', 'cert'].map(s => ['adventure:' + s, p => p.evaluate(s => { __showPage('adventure'); document.querySelector(`[data-plus-tab="${s}"]`).click() }, s)]),
   ...['overview', 'detail', 'reward', 'letter', 'eye', 'msg'].map(s => ['parent:' + s, p => p.evaluate(s => { __openParentPage(s); document.querySelectorAll('details.pfold').forEach(d => d.open = true) }, s)]),
@@ -241,6 +241,56 @@ for (const w of WIDTHS) {
     } catch (e) { out.errors.push(`[${w}] ${sec} 掃描失敗: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
+}
+
+
+// 刪重複模式防回歸（2026-12-31，84 號檔）：家長唯一入口、主選單無死按鈕、
+// 今日單主線、計時速算合卡、列印三入口、每日死按鈕已刪、簽到自動打卡
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'dedup' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    const r = await p.evaluate(() => {
+      const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+      const out = {};
+      __showPage('home');
+      out.parentCards = [document.getElementById('parentHomeCard'), document.querySelector('.parent-entry-card')].filter(vis).length;
+      out.navItems = document.querySelectorAll('#navIn > a').length;
+      out.navToggle = !!document.getElementById('navToggle');
+      out.dailyTab = !!document.querySelector('[data-mode="daily"]');
+      out.trainingTitle = (document.querySelector('#training .sec-head h2') || {}).textContent || '';
+      out.pathVisible = vis(document.getElementById('pathBox'));
+      __showPage('challenge');
+      out.speedSub = !!document.querySelector('.pg-sub[data-sub="speed"]');
+      out.dedupTabs = document.querySelectorAll('.dedup-tabs .pill').length;
+      document.querySelector('[data-dedup-speed]').click();
+      out.speedVisible = vis(document.getElementById('speed'));
+      document.querySelector('[data-dedup-timed]').click();
+      out.speedHidden = !vis(document.getElementById('speed'));
+      __showPage('resource'); document.querySelector('.pg-sub[data-sub="worksheet"]').click();
+      out.printKinds = document.querySelectorAll('[data-print-kind]').length;
+      out.sprintPaperVisible = vis(document.getElementById('sprintPaper'));
+      out.ogW = document.querySelector('meta[property="og:image:width"]').content;
+      out.signedBefore = window.dailySignin.signedToday();
+      if (!out.signedBefore) recordAnswer({ q: 'dedup-test', subj: '數學' }, true, '練習', 3);
+      out.signedAfter = window.dailySignin.signedToday();
+      return out;
+    });
+    const bad = [];
+    if (r.parentCards !== 1) bad.push('家長入口可見 ' + r.parentCards + ' 個（應 1）');
+    if (r.navItems !== 5 || r.navToggle) bad.push('主選單 ' + r.navItems + ' 項、更多按鈕 ' + r.navToggle);
+    if (r.dailyTab) bad.push('每日死按鈕還在');
+    if (!/還想多練/.test(r.trainingTitle) || r.pathVisible) bad.push('學習路徑未收成還想多練');
+    if (r.speedSub || r.dedupTabs !== 2 || !r.speedVisible || !r.speedHidden) bad.push('計時速算未合卡 ' + JSON.stringify(r));
+    if (r.printKinds !== 3 || r.sprintPaperVisible) bad.push('列印入口未合一 ' + JSON.stringify(r));
+    if (r.ogW !== '800') bad.push('OG 寬宣告 ' + r.ogW);
+    if (!r.signedAfter) bad.push('答題後未自動簽到');
+    bad.forEach(x => out.noreact.push('dedup: ' + x));
+    await p.evaluate(() => { __showPage('challenge'); document.querySelector('[data-dedup-speed]').click(); });
+    await p.waitForTimeout(400);
+    for (const [k, n, i] of await p.evaluate(LAYOUT)) out.layout.push(`[${w}] dedup ${k}: ${n} ${i || ''}`);
+  } catch (e) { out.errors.push(`[${w}] dedup 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
 }
 
 // 出題檢查：數學學習單（02 號檔出題器）與依單元出卷大量產題，答案不可負數／undefined／NaN；學習單算式要等於答案

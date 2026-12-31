@@ -1148,6 +1148,7 @@ $("wsDownload").addEventListener("click",function(){
 /* 主選單平常只顯示 5 項；按「更多」展開，選完或點到別處就收回 */
 (function(){
   var box=$("navIn"),nav=box.parentNode,toggle=$("navToggle"),text=$("navToggleText");
+  if(!toggle){box.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(!a.hasAttribute("data-parent-nav")){box.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});a.classList.add("on")}})});return}
   function setOpen(open){
     var before;
     if(open)before=nav.offsetHeight;

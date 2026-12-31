@@ -1250,7 +1250,7 @@ const MODE_LABELS = {
   quiz: "練習挑戰", stage: "闖關", daily: "加分回合", timed: "計時挑戰",
   speed: "速算", contest: "競賽模擬", sprint: "考前衝刺", micro: "微課程",
   subject: "科目玩法", knowledge: "章節魔王", wrong: "錯題重練／魔王",
-  weak: "弱點專練", teach: "教學", world: "知識冒險", today: "今日任務",
+  weak: "練最弱科目", weakAssign: "家長指定弱點專練", teach: "教學", world: "知識冒險", today: "今日任務",
   mastery: "精熟試煉",
 };
 async function handleModeHit(request, env, origin) {

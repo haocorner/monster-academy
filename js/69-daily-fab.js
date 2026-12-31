@@ -218,10 +218,11 @@ var card=panel.firstChild;
 
 function refresh(){
   var show=hasMe();
-  var need=show&&!signedToday();
+  /* 84：驚嘆號只提醒今日路線主線，簽到改完成學習自動打卡、不再催 */
+  var need=show&&!!(window.__bPack&&window.__bPack.currentStep&&window.__bPack.currentStep());
   var mst=show&&typeof window.todayMissionState==="function"?window.todayMissionState():null;
   badge.hidden=!need;
-  fab.setAttribute("aria-label",mst?"打開小怪獸面板，今日任務做到第 "+Math.min(mst.n,mst.i+1)+" 題，點每日任務繼續":need?"打開小怪獸面板，有簽到提醒":"打開小怪獸面板");
+  fab.setAttribute("aria-label",mst?"打開小怪獸面板，今日任務做到第 "+Math.min(mst.n,mst.i+1)+" 題，點每日任務繼續":need?"打開小怪獸面板，今日路線還沒完成":"打開小怪獸面板");
   renderDailyBox();
 }
 window.refreshDailyFab=refresh;
@@ -257,7 +258,7 @@ function renderDailyBox(){
   dailyBox.innerHTML='<div class="dp-head"><h3>'+esc2(petName)+'提醒你</h3>'
     +'<p class="dp-say">今天一起完成吧！</p></div>'
     +'<div class="dp-grid dp-grid-single">'
-    +'<button type="button" class="dp-opt" data-dp-signin><span class="dp-ic">📅</span><span><b>簽到表</b>'+(sdone?'<span class="dp-sub">已簽到</span><span class="dp-sub">連續 '+streak()+' 天</span>':'<span class="dp-sub">未簽到</span><span class="dp-sub">點我打卡</span>')+"</span>"+(sdone?'<span class="dp-tag ok">✓</span>':'<span class="dp-tag">!</span>')+"</button>"
+    +'<button type="button" class="dp-opt" data-dp-signin><span class="dp-ic">📅</span><span><b>簽到表</b>'+(sdone?'<span class="dp-sub">已簽到</span><span class="dp-sub">連續 '+streak()+' 天</span>':'<span class="dp-sub">完成學習自動打卡</span>')+"</span>"+(sdone?'<span class="dp-tag ok">✓</span>':'')+"</button>"
     +"</div>";
 }
 function openPanel(view){

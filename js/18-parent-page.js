@@ -25,7 +25,7 @@ var catKeys=CATS.map(function(c){return c.key});
 /* ── 樣式（由程式注入，程式沒跑時維持原長頁） ── */
 var css=document.createElement("style");
 css.textContent=[
-"body:not(.parent-page) #parents>*:not(.sec-head):not(.parent-entry-card){display:none!important}",
+"body:not(.parent-page) #parents{display:none!important}",
 "body.parent-page{padding-bottom:48px!important}",
 "body.parent-page>nav,body.parent-page>header,body.parent-page>footer,body.parent-page .guest-bar,body.parent-page .pet-widget,body.parent-page #a2hsBar{display:none!important}",
 "body.parent-page main>*:not(#parents){display:none!important}",

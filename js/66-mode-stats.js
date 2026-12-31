@@ -7,7 +7,7 @@
 (function(){
 var API="https://monster-academy.playhere888.workers.dev";
 var MODES={quiz:1,stage:1,daily:1,timed:1,speed:1,contest:1,sprint:1,micro:1,
-  subject:1,knowledge:1,wrong:1,weak:1,teach:1,world:1,today:1,mastery:1};
+  subject:1,knowledge:1,wrong:1,weak:1,weakAssign:1,teach:1,world:1,today:1,mastery:1};
 var lastHit={},dayCounts=null;
 function todayStr(){var d=new Date(Date.now()+8*3600000);return d.toISOString().slice(0,10)}
 function hit(mode){
@@ -72,6 +72,7 @@ wrap("startExamMock","sprint");
 wrap("startMicroLesson","micro",function(g){return +g||gradeNow()});
 wrap("startWrongRetry","wrong");
 wrap("startWeakPractice","weak");
+wrap("startWeakAssign","weakAssign");
 wrap("startTeach","teach");
 wrap("startWorldSeg","world");
 wrap("startTodayMission","today");

@@ -1,6 +1,6 @@
 # 怪獸學院
 
-國小 1–6 年級免費課業複習網站：<https://monster-academy.onrender.com/>（舊網址 <https://playhere888-cat.github.io/monster-academy/> 保留，會提示帶進度搬家）
+國小 1–6 年級免費課業複習網站：<https://monster-academy.onrender.com/>（舊網址會自動轉址到正式站）
 
 純靜態網頁，不需要編譯，推上 `main` 後由 Render 與 GitHub Pages 同時發布。
 
