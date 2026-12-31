@@ -293,6 +293,48 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
+// 雙人對戰防回歸（2026-12-31，85 號檔）：入口在挑戰頁、開局出四選項、
+// 答對扣對方血、答錯被反擊、血條與名字牌存在
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'battle' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    await p.evaluate(() => { __showPage('challenge'); document.getElementById('btEntry').click(); });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => document.getElementById('btStart').click());
+    await p.waitForFunction(() => document.querySelectorAll('[data-bt-opt]').length === 4, null, { timeout: 15000 });
+    const r = await p.evaluate(async () => {
+      const out = {};
+      out.names = [...document.querySelectorAll('.bt-name')].map(e => e.textContent);
+      out.hpBefore = window.__battle.state().p.map(x => x.hp);
+      const st = window.__battle.state(), turn = st.turn;
+      document.querySelectorAll('[data-bt-opt]')[st.q.ans].click();
+      out.hpAfterRight = window.__battle.state().p.map(x => x.hp);
+      out.foeDmg = out.hpBefore[1 - turn] - out.hpAfterRight[1 - turn];
+      await new Promise(r2 => setTimeout(r2, 2200));
+      const st2 = window.__battle.state(), turn2 = st2.turn;
+      out.turnSwitched = turn2 !== turn;
+      const wrong = (st2.q.ans + 1) % 4;
+      document.querySelectorAll('[data-bt-opt]')[wrong].click();
+      out.hpAfterWrong = window.__battle.state().p.map(x => x.hp);
+      out.counterDmg = out.hpAfterRight[turn2] - out.hpAfterWrong[turn2];
+      out.opts = document.querySelectorAll('[data-bt-opt]').length;
+      out.timer = !!document.getElementById('btTimeBar');
+      return out;
+    });
+    const bad = [];
+    if (r.opts !== 4 || !r.timer) bad.push('對戰畫面缺選項/倒數 ' + JSON.stringify(r));
+    if (!(r.foeDmg >= 18)) bad.push('答對未扣對方血 ' + JSON.stringify(r));
+    if (!r.turnSwitched) bad.push('未輪流換人');
+    if (r.counterDmg !== 8) bad.push('答錯反擊非 8 ' + JSON.stringify(r));
+    bad.forEach(x => out.noreact.push('battle: ' + x));
+    await p.waitForTimeout(400);
+    for (const [k, n, i] of await p.evaluate(LAYOUT)) out.layout.push(`[${w}] battle ${k}: ${n} ${i || ''}`);
+    if (process.env.BATTLE_SHOT) await p.screenshot({ path: process.env.BATTLE_SHOT, fullPage: false });
+  } catch (e) { out.errors.push(`[${w}] battle 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+}
+
 // 出題檢查：數學學習單（02 號檔出題器）與依單元出卷大量產題，答案不可負數／undefined／NaN；學習單算式要等於答案
 {
   const ctx = await browser.newContext(); await ctx.route(u => !u.href.startsWith(url), r => r.abort());
