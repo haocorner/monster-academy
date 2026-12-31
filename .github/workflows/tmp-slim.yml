@@ -10,9 +10,13 @@ jobs:
       matrix:
         run:
           - node tmp-test/cmp.mjs ../base . 1
+          - node tmp-test/cmp.mjs ../base ../base 1
           - node tmp-test/cmp.mjs ../base . 2
+          - node tmp-test/cmp.mjs ../base ../base 2
           - node tmp-test/cmp.mjs ../base . 3
+          - node tmp-test/cmp.mjs ../base ../base 3
           - node tmp-test/cmp.mjs ../base . 4
+          - node tmp-test/cmp.mjs ../base ../base 4
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
