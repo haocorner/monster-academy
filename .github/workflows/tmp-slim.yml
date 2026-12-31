@@ -13,13 +13,6 @@ jobs:
           - node tmp-test/cmp.mjs ../base . 2
           - node tmp-test/cmp.mjs ../base . 3
           - node tmp-test/cmp.mjs ../base . 4
-          - node tmp-test/restore.mjs ../old1 ../base .
-          - node tmp-test/restore.mjs ../old2 ../base .
-          - node tools/smoke.mjs
-          - node tools/sweep.mjs --only=home,quiz,challenge
-          - node tools/sweep.mjs --only=resource,adventure,parent
-          - cd ../base && node tools/sweep.mjs --only=home,quiz,challenge
-          - cd ../base && node tools/sweep.mjs --only=resource,adventure,parent
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

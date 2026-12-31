@@ -2,7 +2,8 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {createRequire} from 'node:module';
 const {chromium,webkit}=createRequire(process.cwd()+'/x.js')('playwright');
 const [,,BASE,NEW,SH]=process.argv;const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',webmanifest:'application/json'};
-const serve=async root=>{root=path.resolve(root);const s=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));if(!p.startsWith(root)||!fs.existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[p.split('.').pop()]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(0);await new Promise(r=>s.once('listening',r));return `http://localhost:${s.address().port}/`};
+const U='http://localhost:9999/';
+const route=root=>{root=path.resolve(root);return r=>{const u=r.request().url();if(!u.startsWith(U))return r.abort();const p=path.join(root,decodeURIComponent(new URL(u).pathname).replace(/\/$/,'/index.html'));if(!fs.existsSync(p))return r.fulfill({status:404,body:''});return r.fulfill({status:200,contentType:types[p.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(p)})}};
 const init=({seed,now})=>{let s=seed>>>0;Math.random=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  window.__reseed=n=>{s=n>>>0};window.print=()=>{};
  const D=Date;const f=now;class X extends D{constructor(...a){if(a.length)super(...a);else super(f)}static now(){return f}};window.Date=X;
@@ -14,8 +15,8 @@ const dump=()=>{const P=['display','position','color','background-color','backgr
   const b=e.getBoundingClientRect();k+=' @'+[b.x,b.y,b.width,b.height].map(v=>Math.round(v*2)/2);
   one(e,null,k);if(!(e instanceof SVGElement)){one(e,'::before',k+'::b');one(e,'::after',k+'::a')}}
  return {l:out,p:P,s:JSON.stringify(Object.keys(localStorage).sort().map(k=>k+'='+localStorage[k]))}};
-const bs=await serve(BASE),nw=await serve(NEW);let total=0,els=0;const diffs=[],errs=[[],[]];
-const click=s=>`(()=>{const e=document.querySelector(${JSON.stringify(s)});if(e)e.click()})()`;
+const bs=BASE,nw=NEW;let total=0,els=0;const diffs=[],errs=[[],[]];
+const click=s=>`;(()=>{const e=document.querySelector(${JSON.stringify(s)});if(e)e.click()})();`;
 const sub=(pg,s)=>`__showPage('${pg}');`+click(`.pg-sub[data-sub="${s}"]`);
 const close=`['levelupOk','rewardModalOk','a2hsOk','cloudGuideSkip','letterNoteLater','examLater'].forEach(id=>{const e=document.getElementById(id);if(e&&e.getClientRects().length)e.click()})`;
 const pages=[['home',"__showPage('home')"],...['quiz','typelab','flash','speaking','trace'].map(s=>['quiz:'+s,sub('quiz',s)]),...['challenge','contest','sprint'].map(s=>['ch:'+s,sub('challenge',s)]),['speed',sub('challenge','challenge')+click('[data-dedup-speed]')],...['grades','worksheet','calendar'].map(s=>['res:'+s,sub('resource',s)]),
@@ -29,9 +30,9 @@ if(SH==='2')for(const [w,g] of [[320,1],[768,5]])cfgs.push({w,g,now:'2027-03-15T
 if(SH==='3')for(const d of ['2027-02-28','2027-02-07','2027-01-01','2027-02-20','2027-09-15','2027-06-09','2027-08-16','2027-04-04','2027-04-05','2027-05-09','2027-08-08','2027-09-28','2027-10-10','2027-10-31','2026-12-10','2027-12-26'])cfgs.push({w:390,g:4,now:d+'T10:00:00+08:00',steps:pages.filter(x=>/home|challenge|world|worksheet|calendar|overview|quiz:quiz/.test(x[0]))});
 if(SH==='4')cfgs.push({w:390,g:2,now:'2027-01-05T10:00:00+08:00',wk:1,steps:[...pages,...modes]},{w:794,g:6,now:T,print:1,steps:pages.filter(x=>/worksheet|home|overview|sprint/.test(x[0]))},{w:390,g:3,now:'2027-03-15T10:00:00+08:00',fresh:1,steps:[['gate','1'],['pv',click('#previewStart')],['pvq',"__showPage('quiz')"]]});
 for(const c of cfgs){const b=await (c.wk?webkit:chromium).launch();const run=[];
- await Promise.all([bs,nw].map(async(u,i)=>{const ctx=await b.newContext({viewport:{width:c.w,height:844},locale:'zh-TW',timezoneId:'Asia/Taipei',reducedMotion:'reduce'});await ctx.route(x=>!x.href.startsWith(u),r=>r.abort());const p=await ctx.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errs[i].push(c.w+' '+e.message));
+ await Promise.all([bs,nw].map(async(u,i)=>{const ctx=await b.newContext({viewport:{width:c.w,height:844},locale:'zh-TW',timezoneId:'Asia/Taipei',reducedMotion:'reduce'});await ctx.route('**/*',route(u));const p=await ctx.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errs[i].push(c.w+' '+e.message));
   await p.addInitScript(init,{seed:42,now:+new Date(c.now)});if(c.print)await p.emulateMedia({media:'print',reducedMotion:'reduce'});
-  await p.goto(u);await p.waitForFunction(()=>window.__entryReady);const R=[];
+  await p.goto(U);await p.waitForFunction(()=>window.__entryReady);const R=[];
   if(!c.fresh){if(c.print)await p.emulateMedia({media:'screen'});await p.evaluate(click('#formalStart'));await p.waitForTimeout(900);await p.evaluate(click(`#gateGrades button:nth-child(${c.g})`));await p.evaluate(()=>{const e=document.getElementById('gateName');e.value='測試';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.evaluate(click('#gatePets button:nth-child(1)'));await p.evaluate(click('#gateStart'));await p.waitForTimeout(4500);await p.evaluate(close);await p.waitForTimeout(700);await p.evaluate(close);if(c.print)await p.emulateMedia({media:'print'})}
   for(const [n,s] of c.steps){await p.evaluate(close);try{await p.evaluate(`__reseed(99);${s};0`)}catch(e){errs[i].push(n+' '+e.message.split('\n')[0])}await p.waitForTimeout(1000);await p.evaluate(()=>{window.scrollTo(0,0);document.getAnimations().forEach(a=>{try{a.finish()}catch(e){try{a.cancel()}catch(_){}}})});await p.waitForTimeout(150);const d=await p.evaluate(dump);d.n=n;d.shot=crypto.createHash('md5').update(await p.screenshot({animations:'disabled',caret:'hide'})).digest('hex');R.push(d)}
   run[i]=R;await ctx.close()}));
