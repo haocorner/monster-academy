@@ -6,8 +6,7 @@
      再用備份檔／進度碼搬移進度。QR 圖形為本機產生的靜態矩陣，不連外。 */
 (function(){
 var ENDPOINT="https://sendm8.com/f/fdqybg6fjj";
-var SITE="https://monster-academy.onrender.com/";
-var KEY="ma-error-report-v1",DAY=864e5;
+var KEY="ma-error-report-v1";
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function clean(s){

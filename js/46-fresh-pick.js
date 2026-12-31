@@ -74,7 +74,6 @@ if(typeof recordAnswer==="function"){
 
 /* 依新鮮度排序，並讓前面的題目概念不重複（呼叫端 slice 前幾題就是一輪） */
 if(typeof preferFresh==="function"){
-  var _pf=preferFresh;
   preferFresh=function(list,g,subj){
     var scored=(list||[]).map(function(q){
       var t=textOf(q);

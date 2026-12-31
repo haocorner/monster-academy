@@ -9,7 +9,6 @@ function todayK(){return dayKeyOf(new Date())}
 function pad(n){return (n<10?"0":"")+n}
 function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function hasMe(){return typeof profile!=="undefined"&&profile&&profile.name&&profile.pet}
-function missionDone(){try{return localStorage.getItem("ma-mission")===todayK()}catch(e){return false}}
 
 /* ── 簽到資料與進度碼 ── */
 function normSignin(m){
@@ -229,7 +228,6 @@ window.refreshDailyFab=refresh;
 
 function esc2(s){return typeof esc==="function"?esc(s):String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function renderPanel(view){
-  var petName=(profile.pet&&profile.pet.name)||"小怪獸";
   if(view==="signin"){
     var now=new Date(),y=now.getFullYear(),m=now.getMonth();
     var first=new Date(y,m,1),daysIn=new Date(y,m+1,0).getDate(),st=streak(),done=signedToday();

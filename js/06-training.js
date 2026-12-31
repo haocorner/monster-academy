@@ -67,9 +67,8 @@ window.startWeakPractice=function(subj){
 };
 
 /* ── 認知訓練：記憶翻牌 ── */
-var cogMode="memory",memState=null,findState=null;
+var memState=null,findState=null;
 function setCogMode(mode){
-  cogMode=mode;
   document.querySelectorAll("#cogTabs .type-tab").forEach(function(t){
     t.classList.toggle("on",t.dataset.cog===mode);
   });

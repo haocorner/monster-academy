@@ -45,7 +45,6 @@ css.textContent=[
 ".parent-entry-chips li{background:var(--mint);color:var(--green);font-weight:900;font-size:14.5px;border-radius:999px;padding:7px 14px}",
 ".parent-page-bar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}",
 "body.parent-page .parent-page-bar{display:flex}",
-".parent-page-bar .ppb-title{font-weight:900;color:var(--green);font-size:17px}",
 ".parent-demo-note{display:none;background:#fff6e6;border:2px dashed #d99a2b;color:#7c5310;font-weight:800;border-radius:18px;padding:13px 18px;margin:12px 0 4px;line-height:1.65}",
 "body.parent-demo .parent-demo-note{display:block}",
 ".parent-tabs{position:sticky;top:8px;z-index:60;display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px;margin:10px -4px 16px;background:linear-gradient(180deg,var(--cream) 82%,transparent)}",

@@ -103,7 +103,6 @@ function subjList(g){
   var s=subjectsOf(g),order=["數學","國語","自然","生活","社會","英文"];
   return order.filter(function(x){return s.indexOf(x)>=0});
 }
-var SUBJ_GAME={"數學":"數線・披薩・積木","國語":"成語接龍・部首拼字","自然":"分類籃","生活":"分類籃","社會":"時間軸排序","英文":"聽音拼字"};
 
 /* ═══ 數學 ═══ */
 function gcd(a,b){return b?gcd(b,a%b):a}
