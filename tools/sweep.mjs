@@ -271,6 +271,9 @@ for (const w of WIDTHS) {
       out.printKinds = document.querySelectorAll('[data-print-kind]').length;
       out.sprintPaperVisible = vis(document.getElementById('sprintPaper'));
       out.ogW = document.querySelector('meta[property="og:image:width"]').content;
+      out.gateZy = [...document.querySelectorAll('.gate-step h3')].map(h => h.querySelectorAll('.zy').length);
+      out.zhuStrings = document.querySelectorAll('.zhu,.start-zhu').length;
+      out.modeZy = [...document.querySelectorAll('.mode-tab b')].map(b => b.querySelectorAll('.zy').length);
       out.signedBefore = window.dailySignin.signedToday();
       if (!out.signedBefore) recordAnswer({ q: 'dedup-test', subj: '數學' }, true, '練習', 3);
       out.signedAfter = window.dailySignin.signedToday();
@@ -285,6 +288,8 @@ for (const w of WIDTHS) {
     if (r.printKinds !== 3 || r.sprintPaperVisible) bad.push('列印入口未合一 ' + JSON.stringify(r));
     if (r.ogW !== '800') bad.push('OG 寬宣告 ' + r.ogW);
     if (!r.signedAfter) bad.push('答題後未自動簽到');
+    if (JSON.stringify(r.gateZy) !== '[5,4,6]' || r.zhuStrings !== 0) bad.push('建檔注音非逐字 ' + JSON.stringify(r.gateZy) + ' 整串 ' + r.zhuStrings);
+    if (!r.modeZy.length || r.modeZy.some(n => n !== 2)) bad.push('闖關計時注音非逐字 ' + JSON.stringify(r.modeZy));
     bad.forEach(x => out.noreact.push('dedup: ' + x));
     await p.evaluate(() => { __showPage('challenge'); document.querySelector('[data-dedup-speed]').click(); });
     await p.waitForTimeout(400);

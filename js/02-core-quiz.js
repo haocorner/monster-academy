@@ -384,6 +384,19 @@ function buildPills(el,items,current,cb,orange){
   });
 }
 var GRADE_ITEMS=[1,2,3,4,5,6].map(function(g){return{v:g,t:g+" 年級"}});
+/* 逐字注音（國字右邊直排，同題目 .zy 樣式）：標題／按鈕用，readings 以空白分隔逐字對應 */
+window.zhuWordHTML=function(text,readings){
+  var rs=String(readings||"").split(/\s+/).filter(Boolean),out="";
+  String(text).split("").forEach(function(ch,i){
+    var rd=rs[i]; if(!rd){out+=ch;return}
+    var tone="",light=false,m=rd.match(/[ˊˇˋ˙]/);
+    if(m){tone=m[0];light=tone==="˙";rd=rd.replace(/[ˊˇˋ˙]/g,"")}
+    var sy=rd.split("").map(function(b){return '<span class="zb'+(b==="ㄧ"?" zi":"")+'">'+b+"</span>"}).join("");
+    if(tone&&!light)sy+='<span class="zt" style="top:'+(rd.length-1)+'em">'+tone+"</span>";
+    out+='<span class="zy"><span class="zc">'+ch+'</span><span class="zp" aria-hidden="true">'+(light?'<span class="zl">˙</span>':"")+'<span class="zs">'+sy+"</span></span></span>";
+  });
+  return out;
+};
 var SUBJ_META={
  "綜合":{ic:"subj-mix",c:"#dd9a2e",z:"ㄗㄨㄥ ㄏㄜˊ"},"國語":{ic:"subj-chinese",c:"#c85a32",z:"ㄍㄨㄛˊ ㄩˇ"},
  "數學":{ic:"subj-math",c:"#4a86b8",z:"ㄕㄨˋ ㄒㄩㄝˊ"},"英文":{ic:"subj-english",c:"#7c6bb3",z:"ㄧㄥ ㄨㄣˊ"},
@@ -398,7 +411,8 @@ function buildSubjectGrid(el,subs,current,grade,cb){
     b.className="subj-tile"+(s===current?" on":"");
     b.style.setProperty("--sc",m.c);
     b.setAttribute("aria-pressed",s===current?"true":"false");
-    b.innerHTML='<span class="subj-glyph" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#ic-'+m.ic+'"/></svg></span><b>'+label+'</b>'+(grade<=2?'<span class="zhu">'+m.z+'</span>':"");
+    var labelZhu={"綜合挑戰":"ㄗㄨㄥ ㄏㄜˊ ㄊㄧㄠˇ ㄓㄢˋ","英文啟蒙":"ㄧㄥ ㄨㄣˊ ㄑㄧˇ ㄇㄥˊ","自然科學":"ㄗˋ ㄖㄢˊ ㄎㄜ ㄒㄩㄝˊ"}[label]||m.z;
+    b.innerHTML='<span class="subj-glyph" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#ic-'+m.ic+'"/></svg></span><b>'+(grade<=2?zhuWordHTML(label,labelZhu):label)+'</b>';
     b.onclick=function(){cb(s)};
     el.appendChild(b);
   });

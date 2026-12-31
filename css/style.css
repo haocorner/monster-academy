@@ -3475,3 +3475,9 @@ html.a2hs-on #wrongPlay{scroll-margin-top:154px}
 .boss-q{line-height:1.6}
 .qtext:has(.mfrac),.type-q:has(.mfrac),.trial-q:has(.mfrac),.sim-q:has(.mfrac),.boss-q:has(.mfrac),.pv-claim:has(.mfrac),.wi-q:has(.mfrac){line-height:2.15}
 .feedback:has(.mfrac),.trial-fb:has(.mfrac),.sim-fb:has(.mfrac),.hint-box:has(.mfrac),.ans-body:has(.mfrac),.wrong-item p:has(.mfrac),#wsPreview .ws-ae-box p:has(.mfrac),.ws-choice:has(.mfrac){line-height:2.05}
+
+/* 2026-12-31 注音逐字在國字右邊（建檔標題／開始學習／闖關計時／科目格），不再整串放標題後 */
+.gate-step h3 .zy .zp{color:#3f626b}
+.gate-start .zy .zp{color:inherit;opacity:.85}
+.mode-tab b .zy .zp,.subj-tile b .zy .zp{color:#3f626b}
+.mode-tab .mode-desc{margin-top:6px}
