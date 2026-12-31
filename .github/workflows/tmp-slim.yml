@@ -1,0 +1,33 @@
+name: tmp-slim
+on: { push: { branches: [claude/slim-test-20261231] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - node tmp-test/cmp.mjs ../base . 1
+          - node tmp-test/cmp.mjs ../base . 2
+          - node tmp-test/cmp.mjs ../base . 3
+          - node tmp-test/cmp.mjs ../base . 4
+          - node tmp-test/restore.mjs ../old1 ../base .
+          - node tmp-test/restore.mjs ../old2 ../base .
+          - node tools/smoke.mjs
+          - node tools/sweep.mjs --only=home,quiz,challenge
+          - node tools/sweep.mjs --only=resource,adventure,parent
+          - cd ../base && node tools/sweep.mjs --only=home,quiz,challenge
+          - cd ../base && node tools/sweep.mjs --only=resource,adventure,parent
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git worktree add -q ../base be4b751; git worktree add -q ../old1 ffa8f6f; git worktree add -q ../old2 105da41
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          for d in base old1 old2; do ln -s "$PWD/node_modules" ../$d/node_modules; done
+      - run: ${{ matrix.run }}
