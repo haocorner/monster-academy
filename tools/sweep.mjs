@@ -274,6 +274,8 @@ for (const w of WIDTHS) {
       out.gateZy = [...document.querySelectorAll('.gate-step h3')].map(h => h.querySelectorAll('.zy').length);
       out.zhuStrings = document.querySelectorAll('.zhu,.start-zhu').length;
       out.modeZy = [...document.querySelectorAll('.mode-tab b')].map(b => b.querySelectorAll('.zy').length);
+      __showPage('challenge');
+      out.modeGeom = [...document.querySelectorAll('.mode-tab')].map(c => { const b=c.querySelector('b').getBoundingClientRect(), r=c.getBoundingClientRect(); return {cardH:Math.round(r.height), titleW:Math.round(b.width), titleH:Math.round(b.height)}; });
       out.signedBefore = window.dailySignin.signedToday();
       if (!out.signedBefore) recordAnswer({ q: 'dedup-test', subj: '數學' }, true, '練習', 3);
       out.signedAfter = window.dailySignin.signedToday();
@@ -290,6 +292,7 @@ for (const w of WIDTHS) {
     if (!r.signedAfter) bad.push('答題後未自動簽到');
     if (JSON.stringify(r.gateZy) !== '[5,4,6]' || r.zhuStrings !== 0) bad.push('建檔注音非逐字 ' + JSON.stringify(r.gateZy) + ' 整串 ' + r.zhuStrings);
     if (!r.modeZy.length || r.modeZy.some(n => n !== 2)) bad.push('闖關計時注音非逐字 ' + JSON.stringify(r.modeZy));
+    if (!r.modeGeom || r.modeGeom.some(g => g.cardH > 220 || g.titleW < g.titleH * 1.2)) bad.push('闖關計時大卡注音直排撐高 ' + JSON.stringify(r.modeGeom));
     bad.forEach(x => out.noreact.push('dedup: ' + x));
     await p.evaluate(() => { __showPage('challenge'); document.querySelector('[data-dedup-speed]').click(); });
     await p.waitForTimeout(400);

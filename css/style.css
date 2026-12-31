@@ -3479,5 +3479,13 @@ html.a2hs-on #wrongPlay{scroll-margin-top:154px}
 /* 2026-12-31 注音逐字在國字右邊（建檔標題／開始學習／闖關計時／科目格），不再整串放標題後 */
 .gate-step h3 .zy .zp{color:#3f626b}
 .gate-start .zy .zp{color:inherit;opacity:.85}
-.mode-tab b .zy .zp,.subj-tile b .zy .zp{color:#3f626b}
+".mode-tab b .zy .zp,.subj-tile b .zy .zp{color:#3f626b}
 .mode-tab .mode-desc{margin-top:6px}
+/* .mode-tab span{display:block} 會把逐字注音 span 全變直排撐高卡片，標題內還原橫排 */
+.mode-tab b{white-space:nowrap}
+.mode-tab b .zy{display:inline-flex}
+.mode-tab b .zy .zc{display:inline}
+.mode-tab b .zy .zp{display:inline-flex}
+.mode-tab b .zy .zs{display:flex}
+.mode-tab b .zy .zb{display:block}
+.mode-tab b .zy .zt{position:absolute}
