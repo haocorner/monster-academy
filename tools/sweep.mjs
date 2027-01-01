@@ -288,7 +288,7 @@ for (const w of WIDTHS) {
     if (!/還想多練/.test(r.trainingTitle) || r.pathVisible) bad.push('學習路徑未收成還想多練');
     if (r.speedSub || r.dedupTabs !== 2 || !r.speedVisible || !r.speedHidden) bad.push('計時速算未合卡 ' + JSON.stringify(r));
     if (r.printKinds !== 3 || r.sprintPaperVisible) bad.push('列印入口未合一 ' + JSON.stringify(r));
-    if (r.ogW !== '800') bad.push('OG 寬宣告 ' + r.ogW);
+    if (r.ogW !== '1200') bad.push('OG 寬宣告 ' + r.ogW);
     if (!r.signedAfter) bad.push('答題後未自動簽到');
     if (JSON.stringify(r.gateZy) !== '[5,4,6]' || r.zhuStrings !== 0) bad.push('建檔注音非逐字 ' + JSON.stringify(r.gateZy) + ' 整串 ' + r.zhuStrings);
     if (!r.modeZy.length || r.modeZy.some(n => n !== 2)) bad.push('闖關計時注音非逐字 ' + JSON.stringify(r.modeZy));

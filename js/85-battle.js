@@ -64,15 +64,19 @@ if(!MONS.length)MONS=[{id:"coral",name:"姊姊"},{id:"tri",name:"三三"}];
 var S=null,timer=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function grade(){return (typeof profile!=="undefined"&&profile&&profile.grade)||3}
+var speedOn=false;
 function showBattle(on){
+  var was=wrap.style.display!=="none";
+  if(on&&!was)speedOn=!!($("speed")&&$("speed").style.display!=="none");
   wrap.style.display=on?"":"none";
   ["modeTabs","chSetup","chPlay","chResult","speed"].forEach(function(id){
     var el=$(id);if(el)el.style.display=on?"none":"";
   });
   var diff=challenge.querySelector("[data-diff-line]");
   if(diff)diff.style.display=on?"none":"";
+  /* 收起時回到原本開著的那一張（計時或速算），不要兩張一起跑出來 */
+  if(!on&&was&&window.__dedupShowSpeed)window.__dedupShowSpeed(speedOn);
   entry.textContent=on?"⚔️ 雙人對戰中（點我收起）":"⚔️ 雙人對戰（同一台手機輪流答）";
-  if(!on)stopTimer();
 }
 entry.addEventListener("click",function(){
   var on=wrap.style.display==="none";
@@ -80,6 +84,10 @@ entry.addEventListener("click",function(){
   if(on&&!S)setup();
   if(on)wrap.scrollIntoView({block:"start"});
 });
+/* 對戰開著時按「計時／速算」：先收起對戰再切換（capture 先跑） */
+panel.addEventListener("click",function(e){
+  if(wrap.style.display!=="none"&&e.target.closest(".dedup-tabs"))showBattle(false);
+},true);
 window.__battleShow=function(){showBattle(true);if(!S)setup()};
 
 function setup(){
@@ -141,16 +149,22 @@ function render(){
   wrap.querySelectorAll("[data-bt-opt]").forEach(function(b){b.addEventListener("click",function(){answer(+b.getAttribute("data-bt-opt"))})});
   $("btQuit").addEventListener("click",function(){stopTimer();S=null;showBattle(false)});
 }
+/* 和練習、闖關一樣走 poolFor＋__progressMix：學校進度為主，還沒教的不出 */
+function fillQueue(){
+  var pool=[];
+  subjectsOf(S.g).forEach(function(s){poolFor(S.g,s).forEach(function(q){
+    if(q.opts&&q.opts.length===4&&!S.used[q.q])pool.push(q)})});
+  pool=shuffle(pool);
+  if(window.__progressMix)pool=window.__progressMix(pool,S.g,"");
+  S.queue=pool.slice(0,60);
+}
 function drawQ(){
-  var subs=subjectsOf(S.g),pool=[];
-  subs.forEach(function(s){(BANK[S.g][s]||[]).forEach(function(r){
-    if(r&&r[1]&&r[1].length===4&&!S.used[r[0]])pool.push({q:r[0],opts:r[1].slice(),ans:r[2],ex:r[3],subj:s,diff:r[4]||2});
-  })});
-  if(!pool.length){S.used={};return drawQ()}
-  var q=pool[Math.floor(Math.random()*pool.length)];
+  if(!S.queue||!S.queue.length)fillQueue();
+  if(!S.queue.length){S.used={};fillQueue()}
+  var q=S.queue.shift();
   S.used[q.q]=1;
   var order=shuffle(q.opts.map(function(o,i){return{o:o,right:i===q.ans}}));
-  q.opts=order.map(function(x){return x.o});
+  q=Object.assign({},q);q.opts=order.map(function(x){return x.o});
   q.ans=order.findIndex(function(x){return x.right});
   return q;
 }
@@ -158,7 +172,7 @@ function start(){
   var btn=$("btStart");if(btn){btn.disabled=true;btn.textContent="題目準備中…"}
   var go=function(){
     S.phase="play";S.turn=Math.random()<0.5?0:1;
-    S.p.forEach(function(p){p.hp=100;p.combo=0;p.right=0});
+    S.p.forEach(function(p){p.hp=100;p.combo=0;p.right=0});S.queue=null;
     nextQ();wrap.scrollIntoView({block:"start"});
   };
   if(window.ensureBankGrade)ensureBankGrade(S.g).then(go).catch(function(){if(btn){btn.disabled=false;btn.textContent="題目載入失敗，再按一次"}});
@@ -170,7 +184,12 @@ function nextQ(){
 }
 function startTimer(){
   stopTimer();
+  var last=Date.now();
   timer=setInterval(function(){
+    /* 切到別頁、收起來或離開 App 時先暫停，不然沒人在玩也一直算答錯、記進錯題本 */
+    var now=Date.now(),gap=now-last;last=now;
+    if(!S||S.phase!=="play"){stopTimer();return}
+    if(document.hidden||gap>1500||!wrap.getClientRects().length){S.qStart+=gap;return}
     S.left=Math.max(0,20-(Date.now()-S.qStart)/1000);
     var bar=$("btTimeBar"),num=$("btTimeNum");
     if(bar)bar.style.width=(S.left/20*100)+"%";

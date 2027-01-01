@@ -11,7 +11,7 @@
 (function(){
 "use strict";
 var API="https://monster-academy.playhere888.workers.dev/api/tts";
-var seq=0,audio=null,aborter=null,actx=null,source=null,statusTimer=null;
+var seq=0,MAX=160,KEEP=300,dbp=null,audioUrl="",audio=null,aborter=null,actx=null,source=null,statusTimer=null;
 window.__edgeFallbackCount=0;
 window.__edgeLastStatus="";
 function cfg(){return window.__voiceCfgGet?window.__voiceCfgGet():{engine:"edge",rate:"normal",edgeVoice:"zh-TW-HsiaoChenNeural"}}
@@ -42,7 +42,7 @@ function unlock(){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(AC){
       if(!actx)actx=new AC();
-      if(actx.state==="suspended")actx.resume();
+      if(actx.state!=="running")actx.resume(); /* iPhone 來電或切 App 後是 interrupted */
       var buf=actx.createBuffer(1,1,22050);
       var s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.start(0);
     }
@@ -57,11 +57,15 @@ function unlock(){
 }
 /* ── 音檔快取（IndexedDB）── */
 function idb(){
-  return new Promise(function(res,rej){
-    var r=indexedDB.open("ma-edge-tts",1);
-    r.onupgradeneeded=function(){r.result.createObjectStore("audio")};
-    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
-  });
+  if(!dbp){
+    dbp=new Promise(function(res,rej){
+      var r=indexedDB.open("ma-edge-tts",1);
+      r.onupgradeneeded=function(){r.result.createObjectStore("audio")};
+      r.onsuccess=function(){r.result.onclose=function(){dbp=null};res(r.result)};r.onerror=function(){rej(r.error)};
+    });
+    dbp.catch(function(){dbp=null});
+  }
+  return dbp;
 }
 function cacheGet(key){
   return idb().then(function(db){return new Promise(function(res){
@@ -69,17 +73,27 @@ function cacheGet(key){
     q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)};
   })}).catch(function(){return null});
 }
+/* 最多留 KEEP 句，滿了就清掉重來，不會一直占手機空間 */
 function cachePut(key,blob){
   idb().then(function(db){
-    db.transaction("audio","readwrite").objectStore("audio").put(blob,key);
+    var st=db.transaction("audio","readwrite").objectStore("audio"),c=st.count();
+    c.onsuccess=function(){if(c.result>=KEEP)st.clear();st.put(blob,key)};
   }).catch(function(){});
 }
 function stopSource(){
   if(source){try{source.onended=null;source.stop()}catch(e){}source=null}
   if(audio){try{audio.pause()}catch(e){}}
+  if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=""}
+}
+/* 聲音通道沒開成功（沒按過畫面、剛講完電話）就當成沒播成，讓後面退回瀏覽器聲音，不要無聲卻顯示播放中 */
+function awake(){
+  if(actx.state==="running")return Promise.resolve();
+  return Promise.race([Promise.resolve(actx.resume()),new Promise(function(r){setTimeout(r,800)})]).then(function(){
+    if(actx.state!=="running"){var e=new Error("聲音沒打開");e.name="NotAllowedError";throw e}
+  });
 }
 function playWebAudio(blob,my){
-  return blob.arrayBuffer().then(function(ab){
+  return awake().then(function(){return blob.arrayBuffer()}).then(function(ab){
     return new Promise(function(res,rej){
       var done=false;
       var ok=function(decoded){
@@ -89,7 +103,6 @@ function playWebAudio(blob,my){
         source=actx.createBufferSource();source.buffer=decoded;
         source.connect(actx.destination);
         source.onended=function(){if(my===seq)res(true)};
-        if(actx.state==="suspended")actx.resume();
         source.start(0);
         setStatus("✅ 神經語音（"+voiceName()+"）播放中");
       };
@@ -105,7 +118,7 @@ function playElement(blob,my){
     if(my!==seq)return rej(new Error("superseded"));
     stopSource();
     if(!audio)audio=new Audio();
-    audio.src=URL.createObjectURL(blob);
+    audioUrl=URL.createObjectURL(blob);audio.src=audioUrl;
     audio.onended=function(){res(true)};
     audio.onerror=function(){rej(new Error("play-error"))};
     var p=audio.play();
@@ -123,25 +136,29 @@ function play(blob,my){
 /* ── Worker 代理合成 ── */
 function synthEdge(text,my){
   var url=API+"?voice="+encodeURIComponent(cfg().edgeVoice||"zh-TW-HsiaoChenNeural")+
-    "&rate="+rateKey()+"&text="+encodeURIComponent(text.slice(0,160));
-  aborter=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=setTimeout(function(){if(aborter)try{aborter.abort()}catch(e){}},10000);
-  return fetch(url,aborter?{signal:aborter.signal}:undefined).then(function(r){
-    clearTimeout(timer);
+    "&rate="+rateKey()+"&text="+encodeURIComponent(text);
+  var mine=aborter=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=setTimeout(function(){if(mine)try{mine.abort()}catch(e){}},10000); /* 只取消自己這一句 */
+  return fetch(url,mine?{signal:mine.signal}:undefined).then(function(r){
     if(my!==seq)throw new Error("superseded");
     if(!r.ok)throw new Error("tts-proxy-"+r.status);
     return r.blob();
   }).then(function(blob){
+    clearTimeout(timer);
     if(!blob||blob.size<=500)throw new Error("empty-audio");
     return blob;
   },function(err){clearTimeout(timer);throw err});
 }
 var origSpeak=(typeof speakText==="function")?speakText:null;
 function speakEdge(text,lang){
-  unlock(); /* 同步解鎖，必須在手勢內、任何 await 之前 */
-  var my=++seq;
+  text=String(text||"");
+  if(window.__fracSay)text=window.__fracSay(text); /* 3/4 唸「4分之3」（81 號檔），要在斜線換成「或」之前 */
   var clean=window.__cleanForSpeech?window.__cleanForSpeech(text,false):text;
   if(!clean)return false;
+  if(clean.length>MAX)return origSpeak(text,lang); /* 神經語音一次最多 160 字，更長的用瀏覽器聲音整段唸完 */
+  window.stopSpeaking(); /* 前一句不管是哪種聲音都先停，才不會疊在一起 */
+  unlock(); /* 同步解鎖，必須在手勢內、任何 await 之前 */
+  var my=++seq;
   setStatus("🔊 神經語音（"+voiceName()+"）合成中…",true);
   var key=cfg().edgeVoice+"|"+ratePct()+"|"+clean;
   cacheGet(key).then(function(hit){
@@ -154,8 +171,9 @@ function speakEdge(text,lang){
     window.__edgeFallbackCount++;
     var why=(err&&err.name==="NotAllowedError")?"iOS 擋下自動播放":
       (err&&err.message)?err.message:"連不上";
-    setStatus("⚠️ 神經語音沒播成（"+why+"），已退回瀏覽器聲音");
-    if(origSpeak)origSpeak(text,lang);
+    /* 先唸再顯示：origSpeak 開頭會呼叫 stopSpeaking，把提示收掉 */
+    var spoke=origSpeak(text,lang);
+    setStatus("⚠️ 神經語音沒播成（"+why+"），"+(spoke?"已退回瀏覽器聲音":"這台裝置也沒有瀏覽器聲音"));
   });
   return true;
 }

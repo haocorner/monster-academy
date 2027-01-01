@@ -66,6 +66,16 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     ok('分頁：首頁不用滑很長', await p.evaluate(() => document.documentElement.scrollHeight < 9000), await p.evaluate(() => document.documentElement.scrollHeight));
     ok('入口插圖比例正確', await p.evaluate(() => [...document.querySelectorAll('.entry img')].every(e => Math.abs(e.clientWidth / e.clientHeight - 2.11) < .05)));
     ok('沒有左右超出畫面', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    // 雙人對戰（2027-01-02）：離開頁面要暫停（以前會一直算答錯、記進錯題本）；收起後不可計時、速算兩張一起出現；分數排成上下
+    await p.click('.nav-in a[href="#challenge"]'); await p.click('#btEntry'); await p.click('#btStart'); await p.waitForSelector('[data-bt-opt]');
+    await p.evaluate(() => { const S = __battle.state(); S.q = { q: '3/4 和 1/4 哪個大？', opts: ['3/4', '1/4', '一樣大', '不能比'], ans: 0, ex: '', subj: '數學' }; const q = document.querySelector('.bt-q'); q.textContent = S.q.q; });
+    await p.waitForTimeout(100); ok('雙人對戰分數排成上下', await p.locator('.bt-q .mfrac').count() === 2);
+    await p.click('.nav-in a[href="#top"]'); await p.waitForTimeout(600);
+    const left = await p.evaluate(() => __battle.state().left); await p.waitForTimeout(2000);
+    ok('離開雙人對戰會暫停', Math.abs(await p.evaluate(() => __battle.state().left) - left) < .3);
+    await p.click('.nav-in a[href="#challenge"]'); await p.click('#btQuit');
+    ok('雙人對戰結束後只出現計時挑戰', await p.isVisible('#chSetup') && !(await p.isVisible('#speed')));
+    await p.click('.nav-in a[href="#top"]'); await p.waitForTimeout(300);
     await p.click('#parentHomeView'); await p.waitForTimeout(400);
     ok('家長看報告免密碼', await p.isVisible('#parentCat-overview') && !(await p.isVisible('#parentSetupCode')));
     await p.click('.pg-btn[data-cat="eye"]');

@@ -60,6 +60,7 @@ run('題庫格式與題數', ['tools/split-bank.mjs', '--check']);
 run('題目主題標記', ['tools/tag-topics.mjs', '--check']);
 run('各科各年級難度', ['tools/test-adapt.mjs']);
 run('學校進度為主', ['tools/test-progress.mjs']);
+run('朗讀聲音切換', ['tools/test-voice.mjs']);
 run('離線快取 sw.js 語法', ['--check', 'sw.js']);
 for (const f of fs.readdirSync('cloud').filter(f => /^test-.*\.mjs$/.test(f)).sort()) run(`雲端後端 ${f}`, [`cloud/${f}`]);
 report('設定與機密', settings());

@@ -821,7 +821,7 @@ function startRecognition(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR||!speakSupported()){renderSpeak();return}
   /* 示範語音還在播時先停掉，iPhone 同時播放和錄音會卡住 */
-  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  try{if(window.stopSpeaking)window.stopSpeaking();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
   var item=currentSpeakItem();
   recognition=new SR();
   recognition.lang="en-US";
