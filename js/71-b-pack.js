@@ -133,7 +133,6 @@ css.textContent=[
 ".bp-step small{display:block;font-size:11px;font-weight:800}",
 ".bp-step.cur{border-color:#e8912d;color:#9a4b16;background:#fff7e8;box-shadow:0 0 0 3px #fbe1c6}",
 ".bp-step.done{border-color:#9fd3bd;color:#1f7a66;background:#eef8f2}",
-".bp-route-note{margin:7px 0 0;text-align:center;font-size:13px;font-weight:800;color:#5f6b66}",
 ".km-stars{display:block;margin-top:2px;font-size:14px;letter-spacing:2px;color:#e6a817}",
 ".km-stars .off{color:#d8ddd9}",
 ".bp-redeem{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);z-index:10020;width:min(92vw,430px);background:#fff7e0;border:2.5px solid #f2c94c;border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px rgba(90,60,0,.24);text-align:center;opacity:0;transition:.3s;color:#5c4300}",
@@ -165,7 +164,6 @@ function renderRoute(){
   var box=document.getElementById("dpDaily");if(!box)return;
   var ss=steps(),cur=currentStep(),r=route();
   var labels={micro:"3 題",wrong:snapshotItems().length+" 題",bonus:"收尾"}; /* 副標已有站名，不重複 */
-  var anyDone=ss.some(function(x){return x.done});
   var label=!cur?"🎉 今日路線完成":(r.started?"▶ 繼續今日路線":"▶ 開始今日路線");
   var sub=!cur?"三站都完成了，今天收尾":("下一站："+cur.name+"・"+labels[cur.id]+"・完成三站就收尾");
   var html=ss.map(function(x,i){

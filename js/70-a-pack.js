@@ -1,7 +1,6 @@
 "use strict";
 /* ═══════════ A 包：首屏減負（2026-12-22）═══════════
-   1. 首頁金句卡加一顆主按鈕「繼續今天任務」：到期錯題→每日任務（含到期複習優先），
-      每日任務完成後接今日微課程，不用先點右下小怪獸再選。
+   1. （已移除）首頁金句卡的主按鈕：2026-12-22 使用者選「首頁留金句，提醒改驚嘆號在右下入口提醒」。
    2. 面板貨幣說明一行：經驗升級・金幣餵食・星星裝扮。
    3. 家長專區第一屏結論：本週最弱科目／單元一句話＋一鍵弱點專練。
    4. 冷啟動喚醒畫面收尾（splash 在 index.html 內嵌，本檔載入完成即淡出移除）。
@@ -16,15 +15,11 @@ if(splash){
 }
 
 function hasMe(){return typeof profile!=="undefined"&&profile&&profile.name&&profile.pet}
-function missionDone(){try{return localStorage.getItem("ma-mission")===dayKeyOf(new Date())}catch(e){return false}}
 function dueCount(){try{return typeof dueReviews==="function"?dueReviews().length:0}catch(e){return 0}}
 function esc2(s){return typeof esc==="function"?esc(s):String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 
 var css=document.createElement("style");
 css.textContent=[
-".mp-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:999px;background:linear-gradient(135deg,#35a07f,#1f6f5f);color:#fff;font:inherit;font-weight:900;font-size:19px;cursor:pointer;box-shadow:0 5px 14px rgba(31,111,95,.32);-webkit-tap-highlight-color:transparent}",
-".mp-main:active{transform:scale(.98)}",
-".mp-main small{font-size:13px;font-weight:800;opacity:.92}",
 "#petPanel .pp-currency{margin:7px 0 0;text-align:center;font-size:12px;font-weight:800;color:#6b7c78;letter-spacing:.02em;white-space:nowrap}",
 ".ps-conclusion{margin-top:10px;background:#f2f8f4;border:1.5px solid #dcebe4;border-radius:16px;padding:12px 14px}",
 ".ps-conclusion p{margin:0;font-size:15.5px;line-height:1.6;color:#2c4a43;font-weight:700}",
@@ -32,54 +27,6 @@ css.textContent=[
 ".ps-conclusion .btn{margin-top:10px;min-height:48px;width:100%;font-size:16px}"
 ].join("\n");
 document.head.appendChild(css);
-
-/* ── 1. 首頁主按鈕 ── */
-function mainLabel(){
-  var st=typeof window.todayMissionState==="function"?window.todayMissionState():null;
-  if(st)return{t:"▶ 繼續今天任務",s:"第 "+Math.min(st.n,st.i+1)+"／"+st.n+" 題"};
-  var due=dueCount();
-  if(!missionDone()){
-    var n=typeof goalTarget==="function"?goalTarget():12;
-    return due?{t:"▶ 繼續今天任務",s:"先複習 "+due+" 題到期錯題"}:{t:"▶ 開始今天任務",s:n+" 題・約 5 分鐘"};
-  }
-  return{t:"▶ 今日微課程",s:"看觀念＋答 3 題"};
-}
-/* 2026-12-22 使用者：「首頁留金句，提醒改驚嘆號在右下入口提醒」→ 金句卡不放主按鈕，
-   任務提醒只在右下小怪獸的驚嘆號（69 號檔），做到一半點小怪獸面板的每日任務就接著做 */
-var MAIN_BTN_OFF=true;
-function addMainBtn(){
-  if(MAIN_BTN_OFF){var s0=document.getElementById("todayMission");var o0=s0&&s0.querySelector(".mp-main");if(o0)o0.remove();return}
-  var sec=document.getElementById("todayMission");
-  if(!sec||sec.hidden||!hasMe())return;
-  var old=sec.querySelector(".mp-main");
-  var lab=mainLabel();
-  if(old){
-    if(old.dataset.label!==lab.t+lab.s){old.dataset.label=lab.t+lab.s;old.innerHTML=esc2(lab.t)+" <small>"+esc2(lab.s)+"</small>"}
-    return;
-  }
-  var hint=sec.querySelector(".mp-what:last-child");
-  if(hint&&/右下角小怪獸/.test(hint.textContent))hint.remove();
-  var b=document.createElement("button");
-  b.type="button";b.className="mp-main";b.dataset.label=lab.t+lab.s;
-  b.innerHTML=esc2(lab.t)+" <small>"+esc2(lab.s)+"</small>";
-  b.addEventListener("click",function(){
-    var st=typeof window.todayMissionState==="function"?window.todayMissionState():null;
-    if(st){var q=document.getElementById("quiz");if(q)q.scrollIntoView({behavior:"smooth"});return}
-    if(!missionDone()){if(typeof startTodayMission==="function")startTodayMission();return}
-    try{
-      var pick=typeof todayMicroPick==="function"?todayMicroPick():null;
-      if(pick&&typeof startMicroLesson==="function"){startMicroLesson(pick.g,pick.s,pick.idx);return}
-    }catch(e){}
-    if(typeof startTodayMission==="function")startTodayMission();
-  });
-  sec.appendChild(b);
-}
-if(typeof renderTodayMission==="function"){
-  var _rtm=renderTodayMission;
-  renderTodayMission=function(){var r=_rtm.apply(this,arguments);try{addMainBtn()}catch(e){}return r};
-}
-window.addEventListener("ma-page",function(){setTimeout(addMainBtn,0)});
-addMainBtn();
 
 /* ── 2. 面板貨幣說明一行 ── */
 (function(){
@@ -148,5 +95,5 @@ if(sumEl&&window.MutationObserver){
   new MutationObserver(function(){addConclusion()}).observe(sumEl,{childList:true});
 }
 addConclusion();
-window.__aPack={addMainBtn:addMainBtn,addConclusion:addConclusion,weekWeak:weekWeak};
+window.__aPack={addConclusion:addConclusion,weekWeak:weekWeak};
 })();

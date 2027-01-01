@@ -149,14 +149,12 @@ css.textContent=[
 ".pet-pill{position:relative}",
 ".pet-pill .ltr-dot{position:absolute;top:-6px;left:-6px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;animation:ltrBob 1.2s ease-in-out infinite}",
 ".pet-pill .ltr-dot svg{width:22px;height:22px}",
-"#ppLetters .ltr-badge{background:#e0607a;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px}",
 "@media print{.ltr-note,.ltr-modal{display:none!important}}"
 ].join("\n");
 document.head.appendChild(css);
 
 /* ═════ 家長端：寫信＋寄件清單 ═════ */
 var cat=$("parentCat-letter");
-var form=null;
 if(cat){
  var box=document.createElement("div");box.className="progress-code ltr-form";box.id="letterFormBox";
  box.innerHTML=
@@ -175,7 +173,6 @@ if(cat){
  var demo=cat.querySelector(".parent-demo-sample");
  cat.appendChild(box);cat.appendChild(listBox);
  if(demo)cat.insertBefore(demo,box);
- form=box;
  var ta=$("letterText"),from=$("letterFrom"),cnt=$("letterCount"),msg=$("letterMsg");
  function upd(){cnt.textContent=ta.value.length+" / "+MAX_TEXT}
  ta.addEventListener("input",upd);

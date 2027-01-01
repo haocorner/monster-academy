@@ -87,7 +87,6 @@ var _buildGate=buildGate;
 buildGate=function(){
   _buildGate.apply(this,arguments);
   if(!profile.pet)return; /* 第一次建檔：隨便選 */
-  var btns=$("gatePets").querySelectorAll(".pet-opt");
   PETS.forEach(function(p){
     var b=$("gatePets").querySelector('[data-pet="'+p.id+'"]');if(!b)return;
     if(owned(p.id)){

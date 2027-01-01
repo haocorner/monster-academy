@@ -546,7 +546,6 @@ function renderAdminLock(){
   var section=$("parents"),lock=$("parentLock");
   if(!section||!lock)return;
   var needsSetup=!LS.parentCodeHash;
-  var locked=!parentUnlocked;
   /* 新定義：專區本身不鎖（唯讀報告直接看）；密碼面板只在要改設定時由 74 號檔叫出 */
   section.classList.remove("locked");
   if(parentUnlocked){window.__parentLockWanted=false;lock.classList.add("hidden")}
