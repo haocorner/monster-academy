@@ -93,6 +93,16 @@ const ov = await call('GET', '/api/admin/overview', admin);
 ok(ov.status === 200 && ov.data.overview.users === 2, '總覽註冊數 2');
 ok(ov.data.overview.answersToday === 20 && ov.data.overview.correctToday === 14, '今日答題 20／答對 14');
 ok(ov.data.overview.questionBank >= 30005, '題庫數 ' + ov.data.overview.questionBank);
+// 題庫數要等於題庫檔的 __bankTotal，不是更新紀錄寫過的舊數字；題庫檔讀不到才用更新紀錄
+const realFetch = globalThis.fetch;
+const siteHtml = '<meta name="ma-version" content="aTEST"><b>題庫新增 5 題補齊（共 50,000 題）</b>';
+globalThis.fetch = async (u) => new Response(String(u).includes('/js/01-question-bank.js') ? 'window.__bankTotal=49932;' : siteHtml);
+const ovBank = await call('GET', '/api/admin/overview', admin);
+ok(ovBank.data.overview.questionBank === 49932, '題庫數以題庫檔為準（49932，不是更新紀錄的 50000）');
+globalThis.fetch = async (u) => String(u).includes('/js/01-question-bank.js') ? new Response('', { status: 404 }) : new Response(siteHtml);
+const ovFallback = await call('GET', '/api/admin/overview', admin);
+ok(ovFallback.data.overview.questionBank === 50000, '題庫檔讀不到時改用更新紀錄');
+globalThis.fetch = realFetch;
 ok(ov.data.friends.acceptedPairs === 1 && ov.data.friends.teamsThisWeek === 1, '好友對與隊伍統計');
 ok(ov.data.system.unresolvedErrors === 1 && ov.data.system.unresolvedMessages === 1, '未處理錯誤/留言各 1');
 
