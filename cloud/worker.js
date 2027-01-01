@@ -16,6 +16,7 @@
 //   GET  /api/parent-link/phones / POST /api/parent-link/disconnect（孩子裝置：看連了幾支、全部中斷）
 //   GET  /api/announcement                              -> 目前公告
 //   POST /api/report    { type, name, message, version } -> 錯誤/留言同步進後台
+//   GET  /api/tts?text=&voice=&rate= -> Edge 神經語音 mp3（代理合成＋Cache API 快取，失敗前端退回瀏覽器 TTS）
 //
 // 進度碼相容：code 就是前端 encodeProgress() 產生的 "MA1." + base64 字串，
 // 原樣存、原樣回，前端拿回去直接 restoreProgress(code) 即可。
@@ -1754,8 +1755,132 @@ async function ensureSchema(env){
   try { await env.DB.prepare("ALTER TABLE site_reports ADD COLUMN image TEXT NOT NULL DEFAULT ''").run(); } catch (e) { /* 已存在 */ }
   schemaReady=true;
 }
+
+// ── Edge 神經語音代理（2027-01-01）──
+// 使用者真機直連 speech.platform.bing.com WSS 失敗、退回瀏覽器 Google 小姐腔，
+// 改由 Worker 代連合成（非官方用法、全免費），音檔用 Cache API 快取，
+// 同一句第二次直接回快取、不再連微軟。前端失敗自動退回瀏覽器 TTS。
+const TTS_VOICES = ["zh-TW-HsiaoChenNeural", "zh-TW-HsiaoYuNeural", "zh-TW-YunJheNeural"];
+const TTS_RATES = { slow: "-25%", normal: "-8%", fast: "+15%" };
+const EDGE_TTS_TOKEN = "6A5DB6D4EAFF4E9FB37E23D68491D6F4";
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function escXml(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function synthEdgeAudio(text, voice, ratePct) {
+  let ticks = Date.now() / 1000 + 11644473600;
+  ticks -= ticks % 300;
+  ticks *= 1e7;
+  const gec = (await sha256Hex(ticks.toFixed(0) + EDGE_TTS_TOKEN)).toUpperCase();
+  const connId = crypto.randomUUID().replace(/-/g, "");
+  const url =
+    "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1" +
+    "?TrustedClientToken=" + EDGE_TTS_TOKEN +
+    "&ConnectionId=" + connId +
+    "&Sec-MS-GEC=" + gec +
+    "&Sec-MS-GEC-Version=1-143.0.3650.75";
+  const resp = await fetch(url, {
+    headers: {
+      Upgrade: "websocket",
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+      Origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
+    },
+  });
+  const ws = resp.webSocket;
+  if (!ws) throw new Error("edge-ws-upgrade-failed-" + resp.status);
+  ws.accept();
+  return await new Promise((resolve, reject) => {
+    const chunks = [];
+    let done = false;
+    const timer = setTimeout(() => finish(new Error("edge-tts-timeout")), 10000);
+    function finish(err, buf) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { ws.close(); } catch {}
+      if (err) reject(err); else resolve(buf);
+    }
+    ws.addEventListener("message", (e) => {
+      if (typeof e.data === "string") {
+        if (e.data.includes("turn.end")) {
+          const total = chunks.reduce((n, c) => n + c.byteLength, 0);
+          if (total <= 500) return finish(new Error("edge-tts-empty-audio"));
+          const out = new Uint8Array(total);
+          let off = 0;
+          for (const c of chunks) { out.set(new Uint8Array(c), off); off += c.byteLength; }
+          finish(null, out);
+        }
+      } else {
+        const b = new Uint8Array(e.data);
+        if (b.byteLength < 2) return;
+        const hlen = (b[0] << 8) | b[1];
+        if (2 + hlen < b.byteLength) chunks.push(b.slice(2 + hlen).buffer);
+      }
+    });
+    ws.addEventListener("error", () => finish(new Error("edge-ws-error")));
+    ws.addEventListener("close", () => { if (!done) finish(new Error("edge-ws-closed")); });
+    const ts = new Date().toISOString();
+    ws.send(
+      "X-Timestamp:" + ts + "\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n" +
+      '{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}'
+    );
+    const ssml =
+      "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-TW'>" +
+      "<voice name='" + voice + "'><prosody pitch='+0Hz' rate='" + ratePct + "' volume='+0%'>" +
+      escXml(text) + "</prosody></voice></speak>";
+    ws.send(
+      "X-RequestId:" + connId + "\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:" + ts + "Z\r\nPath:ssml\r\n\r\n" + ssml
+    );
+  });
+}
+
+async function handleTts(request, origin, url, ctx) {
+  // 有 Origin 就必須是本站；無 Origin（直接開啟/健康檢查）放行，但有長度與白名單上限防濫用
+  if (request.headers.get("Origin") && !origin) return fail(null, 403, "不允許的來源");
+  const text = (url.searchParams.get("text") || "").trim().slice(0, 160);
+  const voice = url.searchParams.get("voice") || TTS_VOICES[0];
+  const rateKey = url.searchParams.get("rate") || "normal";
+  if (!text) return fail(origin, 400, "缺少朗讀文字");
+  if (!TTS_VOICES.includes(voice)) return fail(origin, 400, "不支援的聲音");
+  if (!TTS_RATES[rateKey]) return fail(origin, 400, "不支援的語速");
+  const cacheKey = new Request(
+    "https://tts-cache.monster-academy/" + (await sha256Hex(voice + "|" + rateKey + "|" + text))
+  );
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) {
+    const h = new Headers(hit.headers);
+    for (const [k, v] of Object.entries(corsHeaders(origin))) h.set(k, v);
+    h.set("X-TTS-Cache", "hit");
+    return new Response(hit.body, { status: 200, headers: h });
+  }
+  let audio;
+  try {
+    audio = await synthEdgeAudio(text, voice, TTS_RATES[rateKey]);
+  } catch (e) {
+    console.error("tts synth failed:", e && e.message ? e.message : e);
+    return fail(origin, 502, "神經語音合成失敗");
+  }
+  const headers = {
+    "Content-Type": "audio/mpeg",
+    "Cache-Control": "public, max-age=604800, immutable",
+    "X-TTS-Cache": "miss",
+    ...corsHeaders(origin),
+  };
+  const resp = new Response(audio, { status: 200, headers });
+  if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+  return resp;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = allowedOrigin(request);
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -1766,7 +1891,7 @@ export default {
     }
 
     try {
-      if (path.startsWith("/api/") || path === "/admin") await ensureSchema(env);
+      if ((path.startsWith("/api/") && path !== "/api/tts") || path === "/admin") await ensureSchema(env);
       if (path === "/admin" && request.method === "GET") return adminPage();
       if (path === "/" && request.method === "GET") {
         return json(origin, 200, { ok: true, service: "monster-academy-cloud" });
@@ -1812,6 +1937,7 @@ export default {
       if (path === "/api/parent-link/progress" && request.method === "PUT") return await handleParentLinkPut(request, env, origin);
       if (path === "/api/parent-link/progress" && request.method === "GET") return await handleParentLinkGet(request, env, origin);
       if (path === "/api/parent-link/redeem" && request.method === "POST") return await handleParentLinkRedeem(request, env, origin);
+      if (path === "/api/tts" && request.method === "GET") return await handleTts(request, origin, url, ctx);
       if (path === "/api/announcement" && request.method === "GET") return await handlePublicAnnouncement(request, env, origin);
       if (path === "/api/report" && request.method === "POST") return await handlePublicReport(request, env, origin);
       if (path === "/api/mode-hit" && request.method === "POST") return await handleModeHit(request, env, origin);

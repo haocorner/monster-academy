@@ -62,7 +62,7 @@ th{background:#e7f6ec}
 <tr><td>Brevo</td><td>寄送忘記密碼重設信</td><td>家長 Email</td></tr>
 <tr><td>sendm8</td><td>家長留言與錯誤回報轉交站長</td><td>留言文字、附圖、錯誤訊息</td></tr>
 <tr><td>hits.sh</td><td>訪客計數</td><td>計數請求（不含姓名與進度）</td></tr>
-<tr><td>Microsoft Edge 語音合成（speech.platform.bing.com）</td><td>中文朗讀神經語音（曉臻／曉雨），可在家長專區設定改用瀏覽器聲音</td><td>要朗讀的文字、一般連線資訊（IP、瀏覽器）；音檔快取存在這台裝置</td></tr>
+<tr><td>Microsoft Edge 語音合成（經本站 Cloudflare Worker 代理連 speech.platform.bing.com）</td><td>中文朗讀神經語音（曉臻／曉雨／雲哲），可在家長專區「設定」改用瀏覽器聲音</td><td>要朗讀的文字（經 Worker 轉送合成，Worker 以快取保存合成音檔供同一句重播、不存朗讀文字清單）、一般連線資訊（IP、瀏覽器）；音檔也快取存在這台裝置</td></tr>
 <tr><td>Google Fonts</td><td>網頁字體載入</td><td>一般連線資訊（IP、瀏覽器）</td></tr>
 </table>
 <p>各服務的資料處理方式依其自身隱私政策。外部連結（如教科書版本查詢）連往第三方網站，其內容與隱私政策由該站負責。</p>

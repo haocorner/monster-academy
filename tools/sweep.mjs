@@ -368,21 +368,29 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
-// 家長卡設定防回歸（2027-01-01，86 號檔）：第三顆⚙️設定、面板含中英下拉/語速/試聽、原兩顆不動
+// 家長卡設定防回歸（2027-01-01，86 號檔）：首頁⚙️設定直跳家長專區「設定」分類（eye），
+// 朗讀面板在該分類內（含中英下拉/語速/試聽）、不在首頁展開、原兩顆不動；
+// Edge 改打 Worker 代理 /api/tts，代理連不上（sweep 擋外部）必須退回瀏覽器 TTS
 {
   const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'parent-settings' };
   const { p, ctx } = await freshPage(browser, w, snap, tag);
   try {
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(async () => {
       const btn = document.getElementById('parentHomeSettings');
-      const before = document.getElementById('parentSettingsPanel')?.hidden;
-      btn?.click();
       const panel = document.getElementById('parentSettingsPanel');
+      const inEyeBefore = !!panel?.closest('#parentCat-eye');
+      const onHomeBefore = !!panel?.closest('#parentHomeCard');
+      btn?.click();
+      await new Promise(r2 => setTimeout(r2, 600));
       const slow = panel?.querySelector('.voice-rate[data-rate="slow"]');
       slow?.click();
       const saved = JSON.parse(localStorage.getItem('ma-voice-v1') || '{}');
+      const eye = document.getElementById('parentCat-eye');
       return {
-        btn: !!btn, before, after: panel?.hidden,
+        btn: !!btn, inEyeBefore, onHomeBefore,
+        parentPage: document.body.classList.contains('parent-page'),
+        eyeVisible: !!eye && !eye.classList.contains('cat-off'),
+        panelVisible: !!panel && panel.getClientRects().length > 0,
         connect: !!document.getElementById('parentHomeConnect'),
         view: !!document.getElementById('parentHomeView'),
         zh: !!document.getElementById('homeVoiceZhSel'),
@@ -394,23 +402,26 @@ for (const w of WIDTHS) {
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         engine: document.getElementById('homeVoiceEngine')?.value,
         edgeVoices: document.getElementById('homeEdgeVoiceSel')?.options.length,
+        proxyApi: window.__edgeVoice?.api || '',
       };
     });
     const bad = [];
-    if (!r.btn || r.before !== true || r.after !== false) bad.push('設定按鈕/面板開關異常 ' + JSON.stringify(r));
+    if (!r.btn || !r.inEyeBefore || r.onHomeBefore) bad.push('朗讀面板不在家長專區設定分類 ' + JSON.stringify(r));
+    if (!r.parentPage || !r.eyeVisible || !r.panelVisible) bad.push('按設定未直跳家長專區設定 ' + JSON.stringify(r));
     if (!r.connect || !r.view) bad.push('原兩顆按鈕不見了');
     if (!r.zh || !r.en || r.rates !== 3 || !r.tryZh || !r.tryEn) bad.push('設定內容缺 ' + JSON.stringify(r));
-    if (r.savedRate !== 'slow' || r.cfgRate !== 'slow') bad.push('語速未即時存檔 ' + JSON.stringify(r));
+    if (r.savedRate !== 'slow' || r.cfgRate !== 'slow') bad.push('語速未即時存檔（免密碼豁免失效？） ' + JSON.stringify(r));
     if (r.overflow) bad.push('設定面板水平溢出');
     if (r.engine !== 'edge' || r.edgeVoices !== 3) bad.push('Edge 語音選項缺 ' + JSON.stringify(r));
-    // Edge 連不上（sweep 擋外部）必須自動退回瀏覽器 TTS，不可壞朗讀
+    if (!r.proxyApi.endsWith('/api/tts')) bad.push('Edge 未改打 Worker 代理 ' + JSON.stringify(r));
+    // 代理連不上（sweep 擋外部）必須自動退回瀏覽器 TTS，不可壞朗讀
     const fb = await p.evaluate(async () => {
       const before = window.__edgeFallbackCount || 0;
       document.getElementById('homeVoiceTryZh')?.click();
-      await new Promise(r2 => setTimeout(r2, 9000));
+      await new Promise(r2 => setTimeout(r2, 6000));
       return { before, after: window.__edgeFallbackCount || 0 };
     });
-    if (!(fb.after > fb.before)) bad.push('Edge 失敗未退回瀏覽器 TTS ' + JSON.stringify(fb));
+    if (!(fb.after > fb.before)) bad.push('代理失敗未退回瀏覽器 TTS ' + JSON.stringify(fb));
     bad.forEach(x => out.noreact.push('parent-settings: ' + x));
   } catch (e) { out.errors.push(`[${w}] parent-settings 掃描失敗: ${e.message.split('\n')[0]}`); }
   await ctx.close();

@@ -52,6 +52,7 @@ function isSensitive(t){
   if(!t||!t.closest)return false;
   if(t.closest("#parentLock"))return false;
   if(t.closest(".pdesc-more,.lt-text"))return false; /* 展開說明、看信的全文只是看，不用密碼 */
+  if(t.closest("#parentSettingsPanel"))return false; /* 朗讀聲音是這台裝置的偏好，免密碼、家長手機也能調自己這台 */
   if(t.closest("#parentInviteBox .invite-redeem"))return false; /* 家長輸入邀請碼免密碼 */
   if(t.closest("#parentCat-reward,#parentCat-letter"))return true;
   if(t.closest("#parentCat-eye")){
