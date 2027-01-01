@@ -1,5 +1,6 @@
 import {open,ok,end,close} from './lib.mjs';
 const W=/undefined|NaN|\[object|null 題|Infinity/;
+let fracSeen=0;
 const one=async g=>{
   const {p,ctx}=await open(g);const T=`${g} 年級 `;const txt=()=>p.evaluate(()=>document.body.innerText);
   const step=async(n,f)=>{const e0=p.errs.length;try{const r=await f();const t=await txt();const m=t.match(W);ok(T+n,r!==false&&!m&&p.errs.length===e0,[r===false?'結果不對':'',m?t.slice(Math.max(0,m.index-40),m.index+40).replace(/\n/g,' '):'',...p.errs.slice(e0)].join(' | '))}catch(e){ok(T+n,false,e.message.split('\n').slice(0,2).join(' '))}await close(p)};
