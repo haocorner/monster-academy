@@ -1,0 +1,8 @@
+(node:4739) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ webkit 登入
+✓ webkit 整個瀏覽器關掉重開，不用再輸入密碼
+✓ webkit 登出後要重新輸入
+✓ chromium 登入
+✓ chromium 整個瀏覽器關掉重開，不用再輸入密碼
+✓ chromium 登出後要重新輸入
