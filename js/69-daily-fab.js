@@ -140,7 +140,10 @@ css.textContent=
 ".pet-sub-grid .btn small{color:#5b7a72!important}"+
 ".pet-sub-grid .btn .btn-ic svg{width:32px;height:32px}"+
 ".pet-sub-grid .btn small{display:block;font-size:12.5px;margin-top:3px}"+
-".pet-sub-grid #ppFeed{grid-column:1/-1;flex-direction:row;gap:12px;min-height:72px}"+
+".pet-sub-grid #ppFeed{grid-column:1/-1;flex-direction:row;gap:12px;min-height:72px;-webkit-user-select:none;user-select:none}"+
+".pet-sub .dp-say.fed{color:#1c5a50;font-size:17px}"+
+".pet-sub .dp-say.short{color:#b8452a;font-size:17px}"+
+".levelup.over-sub,.reward-modal.over-sub{z-index:970}"+
 ".daily-panel{position:fixed;inset:0;z-index:950;background:rgba(30,45,40,.45);display:flex;align-items:flex-end;justify-content:center}"+
 ".daily-panel[hidden]{display:none}"+
 ".dp-card{background:#fff;width:min(430px,100%);max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.25)}"+
@@ -188,18 +191,44 @@ else petPanel.insertBefore(dailyBox,petPanel.querySelector(".pp-head"));
   myPet.type="button";myPet.className="btn solid-o";myPet.id="ppMyPet";
   myPet.innerHTML='<span class="btn-ic" aria-hidden="true">🐾</span><span>我的寵物<small>餵食・商店<br>衣櫥・怪獸們</small></span>';
   if(actions){actions.appendChild(myPet);var fr=document.getElementById("ppFriends");if(fr){actions.appendChild(fr);var fsm=fr.querySelector("small");if(fsm)fsm.innerHTML="互相監督・週挑戰<br>送星星"}}
+  var SUB_SAY="餵點心、買裝扮、換衣服、領養新怪獸都在這裡。";
   var sub=document.createElement("div");sub.className="pet-sub";sub.id="petSubPanel";sub.hidden=true;
   sub.setAttribute("role","dialog");sub.setAttribute("aria-modal","true");sub.setAttribute("aria-label","我的寵物");
-  sub.innerHTML='<div class="pet-sub-card"><div class="dp-head"><h3>🐾 我的寵物</h3><button type="button" class="dp-close" data-pet-sub-close aria-label="關閉">×</button></div><p class="dp-say">餵點心、買裝扮、換衣服、領養新怪獸都在這裡。</p><div class="pet-sub-grid"></div><button type="button" class="dp-back" data-pet-sub-back>← 回小怪獸面板</button></div>';
+  sub.innerHTML='<div class="pet-sub-card"><div class="dp-head"><h3>🐾 我的寵物</h3><button type="button" class="dp-close" data-pet-sub-close aria-label="關閉">×</button></div><p class="dp-say" role="status">'+SUB_SAY+'</p><div class="pet-sub-grid"></div><button type="button" class="dp-back" data-pet-sub-back>← 回小怪獸面板</button></div>';
   document.body.appendChild(sub);
   var subGrid=sub.querySelector(".pet-sub-grid");
   ["ppFeed","ppShop","ppWardrobe","ppRoster"].forEach(function(id){var el=document.getElementById(id);if(el)subGrid.appendChild(el)});
-  function closeSub(){sub.hidden=true}
-  myPet.addEventListener("click",function(){petPanel.classList.add("hidden");sub.hidden=false});
+  var say=sub.querySelector(".dp-say"),fedNow=0,popAt=0;
+  var pops=["levelup","rewardModal"].map(function(id){return document.getElementById(id)}).filter(Boolean);
+  function closeSub(){sub.hidden=true;pops.forEach(function(m){m.classList.remove("over-sub")})}
+  function setSay(text,cls){say.textContent=text;say.className="dp-say"+(cls?" "+cls:"")}
+  myPet.addEventListener("click",function(){
+    fedNow=0;say.style.minHeight="";setSay(SUB_SAY+"你有 "+petState.coins+" 金幣。");
+    petPanel.classList.add("hidden");sub.hidden=false;
+  });
+  /* 餵點心不關視窗，可以連續按：提示浮在視窗後面看不到，所以結果寫在視窗裡。
+     實際扣金幣、加經驗在 03 號檔，按鈕自己的 click 先跑完才輪到這裡。 */
+  var fedBefore=0;
+  subGrid.addEventListener("click",function(){fedBefore=petState.fed},true);
+  function afterFeed(){
+    say.style.minHeight=say.offsetHeight+"px";
+    if(petState.fed>fedBefore){fedNow++;setSay("好吃！餵了 "+fedNow+" 次，還有 "+petState.coins+" 金幣。","fed")}
+    else if(petState.coins<10)setSay("還有 "+petState.coins+" 金幣，不夠餵點心。先答對幾題賺金幣吧！","short");
+    pops.forEach(function(m){
+      if(!m.classList.contains("hidden")&&!m.classList.contains("over-sub")){m.classList.add("over-sub");popAt=Date.now()}
+    });
+  }
+  /* 連按時剛好升級，下一下不要誤按到升級卡的按鈕 */
+  pops.forEach(function(m){m.addEventListener("click",function(e){
+    if(m.classList.contains("over-sub")&&Date.now()-popAt<700){e.stopPropagation();e.preventDefault();return}
+    setTimeout(function(){if(m.classList.contains("hidden"))m.classList.remove("over-sub")},0);
+  },true)});
   sub.addEventListener("click",function(e){
     if(e.target===sub||e.target.closest("[data-pet-sub-close]")){closeSub();return}
     if(e.target.closest("[data-pet-sub-back]")){closeSub();petPanel.classList.remove("hidden");return}
-    var hit=e.target.closest("#ppFeed,#ppShop,#ppWardrobe,#ppRoster");
+    var feed=e.target.closest("#ppFeed");
+    if(feed){if(feed.blur)feed.blur();afterFeed();return}
+    var hit=e.target.closest("#ppShop,#ppWardrobe,#ppRoster");
     if(hit){if(hit.blur)hit.blur();setTimeout(closeSub,0)}
   });
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sub.hidden)closeSub()});
