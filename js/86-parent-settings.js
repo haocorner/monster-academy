@@ -48,7 +48,8 @@ function build(){
       '<button type="button" class="btn solid" id="homeVoiceTryEn" style="padding:10px 20px;font-size:15px">🔊 試聽英文</button>'+
       '<button type="button" class="btn ghost" id="homeVoiceStop" style="padding:10px 20px;font-size:15px">⏹ 停止</button>'+
     "</div>"+
-    '<p style="margin:10px 0 0;color:var(--muted);font-weight:700;font-size:13px">中文朗讀走神經語音代理合成（曉臻／曉雨／雲哲），連不上時自動退回瀏覽器聲音，朗讀不會中斷；選了馬上生效，存這台裝置。</p>';
+    '<p id="homeVoiceStatus" role="status" style="margin:10px 0 0;font-weight:800;font-size:15px;color:var(--green)">按試聽中文，這裡會顯示現在播的是哪種聲音。</p>'+
+    '<p style="margin:6px 0 0;color:var(--muted);font-weight:700;font-size:13px">中文朗讀走神經語音代理合成（曉臻／曉雨／雲哲），連不上時自動退回瀏覽器聲音並在上面寫明原因，朗讀不會中斷；選了馬上生效，存這台裝置。</p>';
   /* 面板放進家長專區「設定」分類（eye），排在分類標題之後、其他設定之前 */
   var eye=el("parentCat-eye");
   if(eye){

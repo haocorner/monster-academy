@@ -403,6 +403,8 @@ for (const w of WIDTHS) {
         engine: document.getElementById('homeVoiceEngine')?.value,
         edgeVoices: document.getElementById('homeEdgeVoiceSel')?.options.length,
         proxyApi: window.__edgeVoice?.api || '',
+        statusLine: !!document.getElementById('homeVoiceStatus'),
+        unlockFn: typeof window.__edgeVoice?.unlock === 'function',
       };
     });
     const bad = [];
@@ -414,14 +416,16 @@ for (const w of WIDTHS) {
     if (r.overflow) bad.push('設定面板水平溢出');
     if (r.engine !== 'edge' || r.edgeVoices !== 3) bad.push('Edge 語音選項缺 ' + JSON.stringify(r));
     if (!r.proxyApi.endsWith('/api/tts')) bad.push('Edge 未改打 Worker 代理 ' + JSON.stringify(r));
+    if (!r.statusLine || !r.unlockFn) bad.push('朗讀狀態列/ iOS 解鎖缺 ' + JSON.stringify(r));
     // 代理連不上（sweep 擋外部）必須自動退回瀏覽器 TTS，不可壞朗讀
     const fb = await p.evaluate(async () => {
       const before = window.__edgeFallbackCount || 0;
       document.getElementById('homeVoiceTryZh')?.click();
       await new Promise(r2 => setTimeout(r2, 6000));
-      return { before, after: window.__edgeFallbackCount || 0 };
+      return { before, after: window.__edgeFallbackCount || 0, status: window.__edgeLastStatus || '', line: document.getElementById('homeVoiceStatus')?.textContent || '' };
     });
     if (!(fb.after > fb.before)) bad.push('代理失敗未退回瀏覽器 TTS ' + JSON.stringify(fb));
+    if (!fb.status.includes('退回瀏覽器聲音') || !fb.line.includes('退回')) bad.push('退回未在畫面明確提示 ' + JSON.stringify(fb));
     bad.forEach(x => out.noreact.push('parent-settings: ' + x));
   } catch (e) { out.errors.push(`[${w}] parent-settings 掃描失敗: ${e.message.split('\n')[0]}`); }
   await ctx.close();
