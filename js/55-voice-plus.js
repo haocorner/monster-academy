@@ -1,4 +1,4 @@
-/* 55：語音優化（2026-12-20）
+/* 55：語音優化（2026-12-20；2027-01-01 改善機械音：自然音色評分挑選＋句間停頓＋語速音高微調）
    中文朗讀優先台灣腔（避開 zh-CN）、語音清單預載（iPhone 第一次常是空的）、
    語速三段（慢／正常／快）＋英文／中文聲音選擇＋停止朗讀，設定存裝置 ma-voice-v1；
    英文示範逐字高亮（boundary 事件＋語速估時雙軌，iOS 不送 boundary 也能跟）；
@@ -26,38 +26,57 @@ if(synth&&synth.addEventListener)synth.addEventListener("voiceschanged",function
   loadVoices();buildVoiceSelects();
 });
 
-/* ── 挑聲音：使用者選的優先；中文優先台灣腔、英文優先自然女聲 ── */
-var ZH_PREF=["Mei-Jia","美佳","Yating","雅婷","Google 國語（臺灣）","Google 國語 (臺灣)",
-  "Microsoft HsiaoChen","Microsoft Yating","Microsoft HanHan"];
-var EN_PREF=["Google US English","Samantha","Microsoft Aria","Microsoft Jenny",
-  "Karen","Daniel","Google UK English Female"];
+/* ── 挑聲音：自然音色評分（2027-01-01 改善機械音）──
+   優先 Microsoft/Google 的 Natural/Neural/Online 自然音色與 Apple Premium/Enhanced，
+   台灣腔優先、避開 zh-CN；eSpeak/Eloquence/Compact 等機械音重罰、排最後。
+   使用者在設定列自己選的聲音仍最優先（尊重選擇）。 */
+function voiceScore(v,lang){
+  var name=String(v&&v.name||""),vl=String(v&&v.lang||""),en=/^en/i.test(lang||""),sc=0;
+  if(/natural|neural/i.test(name))sc+=70;
+  if(/online/i.test(name))sc+=35;
+  if(/premium|enhanced/i.test(name))sc+=45;
+  if(/^google/i.test(name))sc+=40;
+  if(/^microsoft/i.test(name))sc+=22;
+  if(/espeak|festival|eloquence/i.test(name))sc-=120;
+  if(/compact/i.test(name))sc-=70;
+  if(/desktop/i.test(name))sc-=25;
+  if(v&&v.localService===false)sc+=12; /* 雲端自然音色通常不機械 */
+  if(en){
+    if(/en[-_]US/i.test(vl))sc+=30;else if(/^en/i.test(vl))sc+=12;else sc-=80;
+    if(/aria|jenny|ava|allison|samantha|susan|google us english/i.test(name))sc+=28;
+    if(/zira|david|mark/i.test(name))sc-=12; /* 舊 SAPI 音色偏機械 */
+  }else{
+    if(/zh[-_]TW/i.test(vl))sc+=45;
+    else if(/zh[-_]Hant/i.test(vl))sc+=38;
+    else if(/zh[-_]HK/i.test(vl))sc+=2;
+    else if(/zh[-_]CN/i.test(vl))sc-=55;
+    else if(/^zh/i.test(vl))sc+=8;else sc-=80;
+    if(/hsiaochen|hsiaoyu|yating|mei-?jia|美佳|雅婷|曉臻|曉雨/i.test(name))sc+=30;
+    if(/huihui|kangkang|yaoyao/i.test(name))sc-=18; /* 舊大陸 SAPI 音色 */
+  }
+  return sc;
+}
+window.__voiceScore=voiceScore;
 function byName(name){for(var i=0;i<voices.length;i++)if(voices[i].name===name)return voices[i];return null}
 function pickVoice(lang){
   loadVoices();if(!voices.length)return null;
   var en=/^en/i.test(lang||"");
   var chosen=byName(en?cfg.enVoice:cfg.zhVoice);
   if(chosen)return chosen;
-  var pref=en?EN_PREF:ZH_PREF,i,j;
-  for(i=0;i<pref.length;i++)for(j=0;j<voices.length;j++)
-    if(voices[j].name.indexOf(pref[i])>=0)return voices[j];
-  if(en){
-    var ens=voices.filter(function(v){return /^en[-_]/i.test(v.lang||"")});
-    return ens.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||ens[0]||null;
-  }
-  var tw=voices.filter(function(v){return /zh[-_](TW|Hant)/i.test(v.lang||"")});
-  if(tw.length)return tw[0];
-  var zh=voices.filter(function(v){return /^zh/i.test(v.lang||"")});
-  var notCN=zh.filter(function(v){return !/zh[-_]CN/i.test(v.lang||"")});
-  return notCN[0]||zh[0]||null;
+  var pool=voices.filter(function(v){
+    return en?/^en/i.test(v.lang||""):/^zh/i.test(v.lang||"")});
+  if(!pool.length)return null;
+  pool.sort(function(a,b){return voiceScore(b,lang)-voiceScore(a,lang)});
+  return pool[0];
 }
 window.__pickVoice=pickVoice;
 
-/* ── 長中文分句：照標點切、合併成不超過約 50 字的段落 ── */
+/* ── 長中文分句：照標點切、合併成不超過約 18 字的段落，句間留停頓比較像真人 ── */
 function splitZh(text){
   var parts=String(text).match(/[^。！？；：，、…]+[。！？；：，、…]?/g)||[String(text)];
   var out=[],cur="";
   parts.forEach(function(p){
-    if(cur&&cur.length+p.length>50){out.push(cur);cur=p}else cur+=p;
+    if(cur&&cur.length+p.length>18){out.push(cur);cur=p}else cur+=p;
   });
   if(cur)out.push(cur);
   return out.length?out:[String(text)];
@@ -109,48 +128,77 @@ function startKeepalive(){
 }
 function stopKeepalive(){if(keepTimer){clearInterval(keepTimer);keepTimer=0}}
 window.stopSpeaking=function(){
+  if(typeof speakSeq!=="undefined")speakSeq++;
   clearHighlight();stopKeepalive();
   if(synth)try{synth.cancel()}catch(e){}
 };
 
 /* ── 朗讀主函式（包裝 05/43 的 speakText）── */
+function cleanForSpeech(text,en){
+  var t=String(text||"")
+    .replace(/[★☆▶►●○■□▲△◆◇♥♡⚔️⏹🐢✨🎯🔊📢]/gu," ")
+    .replace(/\.{3,}|…+/g,"，")
+    .replace(/([。！？；：，、,.!?;:])\1+/g,"$1")
+    .replace(/\s+/g," ").trim();
+  if(!en)t=t.replace(/[／/]/g,"或").replace(/[～~]/g,"到")
+    .replace(/\(([^)]{1,12})\)/g,"，$1，").replace(/（([^）]{1,12})）/g,"，$1，");
+  return t;
+}
+window.__cleanForSpeech=cleanForSpeech;
+var speakSeq=0;
 function speakPlus(text,lang,slow){
   if(!synth)return false;
   text=String(text||"").trim();if(!text)return false;
   lang=lang||"zh-TW";
   var en=/^en/i.test(lang);
   if(!en&&window.__fracSay)text=window.__fracSay(text); /* 3/4 唸「4分之3」（81 號檔） */
+  text=cleanForSpeech(text,en);if(!text)return false;
   try{
     window.stopSpeaking();
+    var seq=++speakSeq;
     var low=(typeof currentGrade==="number"&&currentGrade<=2);
-    var base=en?(slow?0.62:(low?0.8:0.88)):(low?0.9:0.95);
-    var rate=Math.min(1.6,Math.max(0.4,base*rateFactor()));
-    var voice=pickVoice(lang);
+    /* 語速略放慢、音高回 1（舊版英文 1.05 偏尖細機械感） */
+    var base=en?(slow?0.6:(low?0.8:0.85)):(low?0.86:0.92);
+    var rate=Math.min(1.5,Math.max(0.4,base*rateFactor()));
     var chunks=en?[text]:splitZh(text);
     var spans=en?setupHighlight(text):null;
     var scheduled=false;
-    chunks.forEach(function(chunk,ci){
+    function speakChunk(ci){
+      if(seq!==speakSeq)return; /* 已被新朗讀/停止取代 */
+      if(ci>=chunks.length){stopKeepalive();return}
+      var chunk=chunks[ci];
       var u=new SpeechSynthesisUtterance(chunk);
-      u.lang=en?"en-US":"zh-TW";u.rate=rate;u.pitch=en?1.05:1;
+      u.lang=en?"en-US":"zh-TW";u.rate=rate;u.pitch=1;u.volume=1;
+      var voice=pickVoice(lang);
       if(voice)try{u.voice=voice}catch(e){}
       if(en&&spans){
         u.onboundary=function(e){
           if(typeof e.charIndex!=="number")return;
           var upto=text.slice(0,e.charIndex).trim();
           var idx=upto?upto.split(/\s+/).length-1:0;
-          /* boundary 有送就以它為準，取消估時 */
           hlTimers.forEach(clearTimeout);hlTimers=[];
           highlightAt(spans,Math.min(idx,spans.length-1));
         };
         u.onstart=function(){if(!scheduled){scheduled=true;scheduleHighlight(spans,rate)}};
-        u.onend=function(){hlTimers.push(setTimeout(clearHighlight,350))};
       }
-      if(ci===chunks.length-1){
-        var prevEnd=u.onend;
-        u.onend=function(e){stopKeepalive();if(prevEnd)prevEnd(e)};
-      }
+      u.onend=function(){
+        if(en&&spans)hlTimers.push(setTimeout(clearHighlight,350));
+        if(ci>=chunks.length-1){stopKeepalive();return}
+        /* 句間停頓：句號長一點、逗號短一點，像真人換氣 */
+        var pause=/[。！？]$/.test(chunk)?240:/[，、；：]$/.test(chunk)?130:90;
+        setTimeout(function(){speakChunk(ci+1)},pause);
+      };
+      u.onerror=function(){stopKeepalive()};
       synth.speak(u);
-    });
+    }
+    /* 語音清單還沒載入（iPhone/Chrome 第一次常空）→ 等一下再唸，才挑得到自然音色 */
+    loadVoices();
+    if(!voices.length){
+      var waited=false;
+      var go=function(){if(!waited){waited=true;speakChunk(0)}};
+      if(synth.addEventListener)synth.addEventListener("voiceschanged",go,{once:true});
+      setTimeout(go,350);
+    }else speakChunk(0);
     if(!en&&text.length>60)startKeepalive();
     return true;
   }catch(e){return false}
@@ -195,9 +243,10 @@ function buildVoiceSelects(){
     if(list.length<2){if(wrap)wrap.style.display="none";return}
     if(wrap)wrap.style.display="";
     var cur=pair[1]==="en"?cfg.enVoice:cfg.zhVoice;
-    sel.innerHTML='<option value="">自動挑最好的</option>'+list.map(function(v){
+    list.sort(function(a,b){return voiceScore(b,pair[1]==="en"?"en-US":"zh-TW")-voiceScore(a,pair[1]==="en"?"en-US":"zh-TW")});
+    sel.innerHTML='<option value="">自動挑最好的</option>'+list.map(function(v,i){
       return '<option value="'+v.name.replace(/"/g,"&quot;")+'"'+
-        (v.name===cur?" selected":"")+">"+v.name+"（"+v.lang+"）</option>";
+        (v.name===cur?" selected":"")+">"+(i===0?"推薦・":"")+v.name+"（"+v.lang+"）</option>";
     }).join("");
   });
 }

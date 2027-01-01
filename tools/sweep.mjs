@@ -343,6 +343,31 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
+// 語音機械音防回歸（2027-01-01，55 號檔）：自然音色分數必須贏機械音、
+// 台灣腔贏 zh-CN、清理後不唸符號；真機聲音清單因裝置而異，只驗評分邏輯
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'voice' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    const r = await p.evaluate(() => ({
+      natural: __voiceScore({ name: 'Microsoft HsiaoChen Online (Natural)', lang: 'zh-TW', localService: false }, 'zh-TW'),
+      google: __voiceScore({ name: 'Google 國語（臺灣）', lang: 'zh-TW', localService: false }, 'zh-TW'),
+      meijia: __voiceScore({ name: 'Mei-Jia', lang: 'zh-TW', localService: true }, 'zh-TW'),
+      cn: __voiceScore({ name: 'Microsoft Huihui Desktop', lang: 'zh-CN', localService: true }, 'zh-TW'),
+      espeak: __voiceScore({ name: 'eSpeak Mandarin', lang: 'zh', localService: true }, 'zh-TW'),
+      enNatural: __voiceScore({ name: 'Microsoft Aria Online (Natural)', lang: 'en-US', localService: false }, 'en-US'),
+      enOld: __voiceScore({ name: 'Microsoft Zira Desktop', lang: 'en-US', localService: true }, 'en-US'),
+      clean: __cleanForSpeech('★太棒了！！', false),
+    }));
+    const bad = [];
+    if (!(r.natural > r.google && r.google > r.meijia && r.meijia > r.cn && r.cn > r.espeak)) bad.push('中文音色排序錯 ' + JSON.stringify(r));
+    if (!(r.enNatural > r.enOld)) bad.push('英文音色排序錯 ' + JSON.stringify(r));
+    if (/★|！！/.test(r.clean)) bad.push('朗讀清理未去符號 ' + r.clean);
+    bad.forEach(x => out.noreact.push('voice: ' + x));
+  } catch (e) { out.errors.push(`[${w}] voice 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+}
+
 // 出題檢查：數學學習單（02 號檔出題器）與依單元出卷大量產題，答案不可負數／undefined／NaN；學習單算式要等於答案
 {
   const ctx = await browser.newContext(); await ctx.route(u => !u.href.startsWith(url), r => r.abort());

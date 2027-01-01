@@ -269,9 +269,9 @@ if(cv){
   });
   $("traceSpeak").addEventListener("click",function(){
     try{
-      var u=new SpeechSynthesisUtterance(traceItem());
-      u.lang=(tKind==="英文")?"en-US":"zh-TW";u.rate=window.speechRate?window.speechRate(u.lang):0.9;
-      speechSynthesis.cancel();speechSynthesis.speak(u);
+      /* 走 55 號自然音色朗讀，不自己挑第一個（機械音）聲音 */
+      if(typeof speakText!=="function"||!speakText(traceItem(),(tKind==="英文")?"en-US":"zh-TW"))
+        throw new Error("no speech");
     }catch(err){$("traceMsg").textContent="這台裝置不支援唸讀，請家長唸給孩子聽。"}
   });
   drawGuide();traceUI();
