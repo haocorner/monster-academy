@@ -1230,14 +1230,21 @@ async function siteMeta() {
     });
     if (!r.ok) throw new Error("site " + r.status);
     const html = await r.text();
-    // 更新紀錄第一筆就是最新題數，寫法有「題庫新增 N 題（共 M 題）」與舊的
-    // 「題庫擴充 …：M 題」；優先抓「共 M 題」，避免抓到新增題數或舊紀錄。
+    // 題數以題庫檔的 __bankTotal 為準（tools/split-bank.mjs 每次重算）。
+    // 更新紀錄只記得寫過「共 M 題」的那幾次，之後增刪就對不上，只當備援。
+    let total = 0;
+    try {
+      const b = await fetch(DEFAULT_SITE_URL + "/js/01-question-bank.js?admin-meta=" + Date.now(), {
+        headers: { "Cache-Control": "no-cache" },
+      });
+      if (b.ok) total = Number((/__bankTotal\s*=\s*(\d+)/.exec(await b.text()) || [])[1] || 0);
+    } catch (e) { /* 讀不到就用下面的備援 */ }
     const bank = /題庫(?:新增|擴充)[^<]*?共\s*([\d,]+)\s*題/.exec(html) ||
       /題庫擴充[^<]*?([\d,]+)\s*題/.exec(html);
     const ver = /name="ma-version" content="([^"]+)"/.exec(html) ||
       /js\/01b?-question-bank[^"]*\?v=([A-Za-z0-9_-]+)/.exec(html);
     return {
-      questionBank: bank ? Number(bank[1].replace(/,/g, "")) : QUESTION_BANK_FALLBACK,
+      questionBank: total || (bank ? Number(bank[1].replace(/,/g, "")) : QUESTION_BANK_FALLBACK),
       siteVersion: ver ? ver[1] : "未知",
       siteOk: true,
     };
