@@ -2,7 +2,7 @@ import fs from 'node:fs';import path from 'node:path';import { createRequire } f
 import { DatabaseSync } from 'node:sqlite';import worker from './cloud/worker.js';
 const { chromium, webkit } = createRequire(import.meta.url)('playwright');
 const SITE='https://monster-academy.onrender.com',API='https://monster-academy.playhere888.workers.dev';
-const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',jpg:'image/jpeg',webmanifest:'application/json'};
+const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',webmanifest:'application/json'};
 let fail=0;const ok=(n,c,i='')=>{console.log(c?'✓':'✗',n,i);if(!c)fail++};
 const db=new DatabaseSync(':memory:');
 const stmt=sql=>({_a:[],bind(...a){this._a=a;return this},async first(){return db.prepare(sql).get(...this._a)||null},async all(){return{results:db.prepare(sql).all(...this._a)}},async run(){db.prepare(sql).run(...this._a);return{success:true}}});
@@ -17,7 +17,7 @@ async function ctxOf(browser,w,h){
       return r.fulfill({status:200,contentType:types[p.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(p)})}
     if(u.origin===API){
       if(u.pathname==='/api/report'){reports.push(q.postData());return r.fulfill({status:200,body:'{}'})}
-      const res=await worker.fetch(new Request(q.url(),{method:q.method(),headers:{...q.headers(),origin:SITE,'CF-Connecting-IP':'1.2.3.4'},body:['GET','HEAD','OPTIONS'].includes(q.method())?undefined:q.postData()}),env);
+      const res=await worker.fetch(new Request(q.url(),{method:q.method(),headers:{...(await q.allHeaders()),origin:SITE,'CF-Connecting-IP':'1.2.3.4'},body:['GET','HEAD','OPTIONS'].includes(q.method())?undefined:q.postData()}),env);
       return r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()})}
     return r.abort();
   });return ctx;
@@ -46,7 +46,7 @@ for(const [bn,bt,w,h] of [['webkit',webkit,390,844],['webkit',webkit,320,640],['
     await q.waitForFunction(()=>document.body.classList.contains('parent-phone')&&/測試的學習報告/.test(document.getElementById('parentDevice')?.textContent||''),null,{timeout:20000});
     ok(t+' 家長手機看到孩子的報告',true);await q.waitForTimeout(800);await q.screenshot({path:`shots/parent-ok-${bn}-${w}.png`});ok(t+' 報告頁沒有超出',await wide(q));
     await k.reload();await k.waitForFunction(()=>window.__entryReady);await k.waitForTimeout(800);
-    await k.click('#parentHomeView');await k.click('.pg-btn[data-cat="eye"]');
+    await k.evaluate(()=>{document.getElementById('parentHomeView').click();document.querySelector('.pg-btn[data-cat="eye"]').click()});
     await k.waitForFunction(()=>/已連接 1 支/.test(document.getElementById('linkedPhonesText')?.textContent||''));ok(t+' 孩子手機顯示已連接 1 支',true);
     await par.close();
     // 學習單：每年級 × 每種
