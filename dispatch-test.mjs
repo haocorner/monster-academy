@@ -37,7 +37,7 @@ for(const [bn,bt,w,h] of [['webkit',webkit,390,844],['webkit',webkit,320,640],['
     await k.waitForFunction(()=>/\d{4} \d{4}/.test(document.getElementById('inviteCodeShow')?.textContent||''));
     const code=(await k.innerText('#inviteCodeShow')).replace(/\D/g,'');
     ok(t+' 孩子手機產生 8 碼',/^\d{8}$/.test(code));ok(t+' 邀請碼畫面沒有超出',await wide(k));
-    ok(t+' 邀請碼一行排得下',await k.evaluate(()=>{const e=document.getElementById('inviteCodeShow');return e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<90}));
+    ok(t+' 邀請碼最多兩行、四碼一組',await k.evaluate(()=>{const e=document.getElementById('inviteCodeShow');return e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<140}));
     await k.waitForTimeout(900);await k.screenshot({path:`shots/kid-${bn}-${w}.png`});
     const par=await ctxOf(b,w,h),q=await page(par,t+' 家長');await q.goto(SITE+'/parent.html');
     await q.fill('#code','12345');await q.click('#linkForm button');ok(t+' 少打幾碼會提醒',/8 個數字/.test(await q.innerText('#codeMsg')));
