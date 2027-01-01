@@ -43,7 +43,10 @@ function report(msg,src){
 }
 window.addEventListener("error",function(e){
   if(e.target&&e.target!==window)return; /* 檔案載入失敗由首頁既有提示處理，不重複回報 */
-  report(e.message,String(e.filename||"").split("/").pop()+":"+(e.lineno||0));
+  var file=String(e.filename||"").split("/").pop();
+  /* App 內建瀏覽器或外掛塞進來的程式，不是網站的檔案；有檔名的照樣回報 */
+  if(!file&&/webkit\.messageHandlers/.test(e.message||""))return;
+  report(e.message,file+":"+(e.lineno||0));
 });
 window.addEventListener("unhandledrejection",function(e){
   var r=e.reason;report("Promise："+((r&&r.message)||r||"未知"),"unhandledrejection");
