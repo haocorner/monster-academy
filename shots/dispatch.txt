@@ -1,0 +1,34 @@
+(node:5204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ [webkit 390] 孩子手機產生 8 碼 
+✓ [webkit 390] 邀請碼畫面沒有超出 
+✓ [webkit 390] 邀請碼一行排得下 
+✓ [webkit 390] 少打幾碼會提醒 
+✓ [webkit 390] 輸入頁沒有超出 
+✓ [webkit 390] 家長手機看到孩子的報告 
+✓ [webkit 390] 報告頁沒有超出 
+✗ [webkit 390] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [webkit 390] 後台登入發 30 天 cookie 
+✗ [webkit 390] 後台流程中斷 page.waitForSelector: Timeout 9000ms exceeded. Call log:   - waiting for locator('#dash:not(.hide)') to be visible 
+✓ [webkit 320] 孩子手機產生 8 碼 
+✓ [webkit 320] 邀請碼畫面沒有超出 
+✗ [webkit 320] 邀請碼一行排得下 
+✓ [webkit 320] 少打幾碼會提醒 
+✓ [webkit 320] 輸入頁沒有超出 
+✓ [webkit 320] 家長手機看到孩子的報告 
+✓ [webkit 320] 報告頁沒有超出 
+✗ [webkit 320] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [webkit 320] 後台登入發 30 天 cookie 
+✗ [webkit 320] 後台流程中斷 page.waitForSelector: Timeout 9000ms exceeded. Call log:   - waiting for locator('#dash:not(.hide)') to be visible 
+✓ [chromium 390] 孩子手機產生 8 碼 
+✓ [chromium 390] 邀請碼畫面沒有超出 
+✓ [chromium 390] 邀請碼一行排得下 
+✓ [chromium 390] 少打幾碼會提醒 
+✓ [chromium 390] 輸入頁沒有超出 
+✓ [chromium 390] 家長手機看到孩子的報告 
+✓ [chromium 390] 報告頁沒有超出 
+✗ [chromium 390] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [chromium 390] 後台登入發 30 天 cookie 
+✓ [chromium 390] 關掉重開不用再輸入密碼 
+✓ [chromium 390] 登出後要重新輸入 
+沒過 6 項
