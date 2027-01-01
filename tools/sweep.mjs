@@ -388,6 +388,27 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
+// 錯誤回報假警報過濾防回歸（2027-01-01）：App 注入 webkit.messageHandlers／無檔名 :1 不回報不佔額度，真錯誤照回
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'errfilter' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    const r = await p.evaluate(() => ({
+      injected: window.__isInjectedError && window.__isInjectedError("TypeError: window.webkit.messageHandlers is undefined", ":1"),
+      injectedPromise: window.__isInjectedError && window.__isInjectedError("Promise：webkit.messageHandlers", "unhandledrejection"),
+      real: window.__isInjectedError && window.__isInjectedError("TypeError: x is not a function", "02-core-quiz.js:123"),
+      realNoFile: window.__isInjectedError && window.__isInjectedError("TypeError: boom", ":1"),
+    }));
+    const bad = [];
+    if (r.injected !== true) bad.push('webkit.messageHandlers 未過濾');
+    if (r.injectedPromise !== true) bad.push('Promise 注入錯誤未過濾');
+    if (r.real !== false) bad.push('真錯誤被誤擋');
+    if (r.realNoFile !== false) bad.push('無檔名真錯誤被誤擋');
+    bad.forEach(x => out.noreact.push('errfilter: ' + x));
+  } catch (e) { out.errors.push(`[${w}] errfilter 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+}
+
 // 出題檢查：數學學習單（02 號檔出題器）與依單元出卷大量產題，答案不可負數／undefined／NaN；學習單算式要等於答案
 {
   const ctx = await browser.newContext(); await ctx.route(u => !u.href.startsWith(url), r => r.abort());

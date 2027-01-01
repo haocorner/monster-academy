@@ -14,7 +14,17 @@ function clean(s){
     try{var x=new URL(u);return x.origin+x.pathname}catch(e){return "[網址]"}
   }).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[信箱]").slice(0,300);
 }
+/* App 內建瀏覽器注入腳本的假警報：本站不用 webkit.messageHandlers，
+   出現必為 Threads/IG 等 App 注入；無檔名位置（:1）同理。不回報、不佔每日 3 次額度。 */
+function isInjected(msg,src){
+  msg=String(msg||"");src=String(src||"");
+  if(/webkit\.messageHandlers/.test(msg))return true;
+  if(/^:\d+$/.test(src)&&/messageHandlers|WKWebView|__fb|instagram|threads/i.test(msg))return true;
+  return false;
+}
+window.__isInjectedError=isInjected;
 function report(msg,src){
+  if(isInjected(msg,src))return;
   msg=clean(msg);if(!msg||/ResizeObserver loop|Script error\.?$/i.test(msg))return;
   if(location.hostname==="localhost"||location.hostname==="127.0.0.1")return;
   var now=Date.now(),st={day:"",n:0,last:0,seen:{}};
