@@ -246,6 +246,8 @@ function renderCloud(){
     "<input id=\"cloudEmail\" type=\"email\" autocomplete=\"username\" value=\""+esc2(s.email||"")+"\"></div>"+
     "<div class=\"admin-field\"><label for=\"cloudPass\">密碼（至少 8 碼）</label>"+
     "<input id=\"cloudPass\" type=\"password\" autocomplete=\"current-password\"></div></div>"+
+    "<label style=\"display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:700;line-height:1.6\">"+
+    "<input id=\"cloudConsent\" type=\"checkbox\" style=\"margin-top:4px\"> <span>我是家長（或監護人），同意怪獸學院依<a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">隱私權政策</a>，把孩子的學習進度存到雲端同步。註冊新帳號前請先勾選。</span></label>"+
     "<div class=\"qactions\" style=\"margin-top:12px\">"+
     "<button class=\"btn solid\" id=\"cloudLogin\" type=\"button\">登入</button>"+
     "<button class=\"btn ghost\" id=\"cloudRegister\" type=\"button\">註冊新帳號</button>"+
@@ -267,6 +269,7 @@ function renderCloud(){
   }
   function auth(path,label){
     var st=readForm(),pass=el("cloudPass").value;
+    if(label==="註冊"&&!(el("cloudConsent")&&el("cloudConsent").checked)){status("請先勾選家長同意確認，才能註冊新帳號。");return}
     if(!st.api){status("請先填入站長部署的雲端網址。");return}
     /* 說清楚哪裡不對：缺 Email、Email 格式、密碼還差幾碼 */
     if(!st.email){status("請先填家長 Email。");return}
