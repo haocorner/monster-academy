@@ -202,7 +202,7 @@ addGen("S-5-4",function(){var d=R(2,9);return Q("線對稱圖形上一點到對�
 addGen("S-5-6",function(){var n=R(3,8);return P([Q(n+" 角柱有 ____ 個面。",n+2),Q(n+" 角錐有 ____ 個頂點。",n+1),Q(n+" 角柱有 ____ 條邊。",3*n)])});
 addGen("S-5-7",function(){var n=R(3,8);return P([Q(n+" 角錐有 ____ 條邊。",2*n),Q(n+" 角柱有 ____ 個頂點。",2*n)])});
 addGen("N-3-13",function(){var k=R(2,6);return P([Q(k+" 個長方形共有 ____ 個直角。",4*k),Q(k+" 個三角形板共有 ____ 個角。",3*k)])});
-addGen("S-3-1",function(){var k=R(2,5);return Q("一張正方形紙有 4 個角，剪掉一個角（直直剪）後剩 ____ 個角。",5)});
+addGen("S-3-1",function(){return Q("一張正方形紙有 4 個角，剪掉一個角（直直剪）後剩 ____ 個角。",5)});
 addGen("S-2-2",function(){var k=R(2,4);return Q(k+" 個長方形共有 ____ 個角。",4*k)});
 /* 2026-12-28 期末考範圍題型太少的單元 */
 addGen("N-5-4",function(){

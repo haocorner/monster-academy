@@ -14,7 +14,7 @@ function _R(rng,a,b){return a+Math.floor((rng?rng():Math.random())*(b-a+1))}
 function _P(rng,arr){return arr[Math.floor((rng?rng():Math.random())*arr.length)]}
 function makeMath(g,diff,rng){
   diff=diff||2;
-  var a,b,c,d,t;
+  var a,b,c,t;
   function Q(q,ans,ex,hint){return{q:q,ans:ans,ex:ex,hint:hint}}
   if(g===1){
     t=_R(rng,0,diff===1?3:6);
@@ -337,7 +337,6 @@ function updateDiffLines(g){
   if(gd&&typeof gateSel!=="undefined"&&gateSel.grade)gd.innerHTML=diffLineHTML(g);
   var sd=$("modeStageDesc");if(sd)sd.textContent="每關 "+diffOf(g).stage+" 題，一關一關往前衝";
   var td=$("modeTimedDesc");if(td)td.textContent=diffOf(g).timed+" 秒答越多越好";
-  var dd=$("modeDailyDesc");if(dd)dd.textContent="每天 "+diffOf(g).daily+" 題新挑戰";
   var st=$("speedTitleText");if(st)st.textContent=diffOf(g).speed+" 秒速算挑戰";
   var sdesc=$("speedDesc");if(sdesc)sdesc.textContent=diffOf(g).speed+
     " 秒能答對幾題？題目是 "+g+" 年級難度，答對加分、答錯不扣分，衝就對了。";
@@ -1159,36 +1158,14 @@ $("wsDownload").addEventListener("click",function(){
 });
 
 /* ═══════════ 導覽列目前位置 ═══════════ */
-/* 主選單平常只顯示 5 項；按「更多」展開，選完或點到別處就收回 */
-(function(){
-  var box=$("navIn"),nav=box.parentNode,toggle=$("navToggle"),text=$("navToggleText");
-  if(!toggle){box.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(!a.hasAttribute("data-parent-nav")){box.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});a.classList.add("on")}})});return}
-  function setOpen(open){
-    var before;
-    if(open)before=nav.offsetHeight;
-    box.classList.toggle("nav-collapsed",!open);
-    /* 展開的部分蓋在內容上，不把頁面往下推 */
-    nav.style.marginBottom=open?(before-nav.offsetHeight)+"px":"";
-    toggle.setAttribute("aria-expanded",open?"true":"false");
-    var current=box.querySelector("a.nav-more.on");
-    text.textContent=current?"更多・目前在"+current.textContent.trim():"更多";
-  }
-  function isOpen(){return !box.classList.contains("nav-collapsed")}
-  toggle.addEventListener("click",function(){setOpen(!isOpen())});
-  box.querySelectorAll("a").forEach(function(a){
-    a.addEventListener("click",function(){
-      /* 家長專區另開一頁，回來時仍停在原本的位置 */
-      if(!a.hasAttribute("data-parent-nav")){
-        box.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});
-        a.classList.add("on");
-      }
-      setOpen(false);
-    });
+/* 按了選單就標示目前位置；家長專區另開一頁，回來時仍停在原本的位置 */
+$("navIn").querySelectorAll("a").forEach(function(a){
+  a.addEventListener("click",function(){
+    if(a.hasAttribute("data-parent-nav"))return;
+    $("navIn").querySelectorAll("a").forEach(function(x){x.classList.remove("on")});
+    a.classList.add("on");
   });
-  document.addEventListener("click",function(e){if(isOpen()&&!box.contains(e.target))setOpen(false)});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&isOpen()){setOpen(false);toggle.focus()}});
-  window.addEventListener("resize",function(){if(isOpen())setOpen(false)});
-})();
+});
 
 /* 競賽模擬／考前衝刺平常收合；點按鈕或從選單、首頁連結進來就自動打開 */
 (function(){

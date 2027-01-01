@@ -959,11 +959,6 @@ function worldUnlocked(s,g){
   /* 前一個地點完成第 1 段就開放，不會卡在單一弱科 */
   return worldSegDone(list[i-1],g)>=1;
 }
-/* 舊版成就「收集碎片」沿用：回傳 stars 欄位給 plusMetrics */
-function worldProgress(subject){
-  var d=worldSegDone(subject);
-  return{stars:worldFragOf(d),passed:d,unlockedStage:Math.min(3,d+1)};
-}
 function worldScrollTop(){
   var box=$("worldBox");
   if(box&&box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1023,7 +1018,7 @@ function worldBoardHTML(list,g,next,frag,total,pct){
         +'<span class="wd-step">'+(i+1)+'</span></div>';
       return;
     }
-    var s=c.s,M=WORLD_META[s],d=worldSegDone(s,g),u=worldUnlocked(s,g),idx=list.indexOf(s);
+    var s=c.s,M=WORLD_META[s],d=worldSegDone(s,g),u=worldUnlocked(s,g);
     var cls=d>=3?"done":!u?"locked":s===next?"next":"";
     var status=d>=3?"完成 ✓":!u?"🔒 未開放":d?"第 "+(d+1)+" 段":"出發 ▶";
     html+='<button type="button" class="wd-cell place '+cls+'" style="'+style+';--cell:'+M.color+'" data-world="'+esc(s)+'" aria-label="'+esc(M.place)+'，'+esc(status)+'">'

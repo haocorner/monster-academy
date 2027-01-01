@@ -2,7 +2,6 @@
 (function(){
 var section=document.getElementById("parents"),tabs=document.getElementById("parentTabs");
 if(!section||!tabs||document.getElementById("parentSummary"))return;
-function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var css=document.createElement("style");css.textContent=[
 ".parent-summary{display:none;margin:12px 0 14px;background:#ffffff;border:1.5px solid #e2ece7;border-radius:24px;padding:16px;box-shadow:0 4px 16px rgba(31,111,95,.07)}",

@@ -66,51 +66,7 @@ if(typeof recordSpeak==="function"){
     window.__lastSpeakMiss=[];
   };
 }
-/* 最佳英文語音＋慢速示範 */
-function bestEnVoice(){
-  if(!("speechSynthesis" in window))return null;
-  var vs=window.speechSynthesis.getVoices()||[];
-  var pref=["Google US English","Samantha","Microsoft Aria","Microsoft Jenny",
-    "Karen","Daniel","Google UK English Female"];
-  for(var i=0;i<pref.length;i++)
-    for(var j=0;j<vs.length;j++)if(vs[j].name.indexOf(pref[i])>=0)return vs[j];
-  var en=vs.filter(function(v){return /^en[-_]/i.test(v.lang||"")});
-  return en.filter(function(v){return /en[-_]US/i.test(v.lang)})[0]||en[0]||null;
-}
-window.speakEnSlow=function(text){
-  if(!("speechSynthesis" in window))return false;
-  try{
-    window.speechSynthesis.cancel();
-    var words=String(text).trim().split(/\s+/);
-    /* 先逐字慢唸（句子才拆），再整句正常唸一次 */
-    if(words.length>1&&words.length<=8){
-      var u1=new SpeechSynthesisUtterance(words.join(" … "));
-      u1.lang="en-US";u1.rate=0.55;u1.voice=bestEnVoice();
-      window.speechSynthesis.speak(u1);
-    }
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US";u.rate=words.length>1?0.8:0.7;u.voice=bestEnVoice();
-    window.speechSynthesis.speak(u);
-    return true;
-  }catch(e){return false}
-};
-if(typeof speakText==="function"){
-  var _speak=speakText;
-  speakText=function(text,lang){
-    if(/^en/i.test(lang||"")&&("speechSynthesis" in window)){
-      try{
-        window.speechSynthesis.cancel();
-        var u=new SpeechSynthesisUtterance(text);
-        u.lang="en-US";u.voice=bestEnVoice();
-        u.rate=(typeof currentGrade==="number"&&currentGrade<=2)?0.8:0.88;
-        u.pitch=1.05;
-        window.speechSynthesis.speak(u);
-        return true;
-      }catch(e){}
-    }
-    return _speak(text,lang);
-  };
-}
+/* 慢速示範（朗讀本身在 55 號檔） */
 function addSlowBtn(){
   var listen=el("speakListen");
   if(!listen||el("speakSlow"))return;

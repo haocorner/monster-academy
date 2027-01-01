@@ -187,7 +187,6 @@ var overview=$("parentCat-overview");
 if(overview){
  /* 方案卡放在練習報告與積分總覽之後，家長一進來先看到孩子的狀況 */
  var a2=$("a2hsOpen"),after=a2?a2.closest(".panel"):null;
- var head=overview.querySelector(".parent-cat-head");
  if(after&&after.parentNode===overview)overview.insertBefore(plan,after);
  else overview.appendChild(plan);
 }

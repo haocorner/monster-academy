@@ -117,7 +117,7 @@ const ovM = await call('GET', '/api/admin/overview', admin);
 const qMode = (ovM.data.modes || []).find((m) => m.mode === 'quiz');
 const miMode = (ovM.data.modes || []).find((m) => m.mode === 'micro');
 ok(qMode && qMode.today === 2 && qMode.week === 2 && qMode.total === 2, '後台模式統計 quiz 今日/7日/累計=2');
-ok(miMode && miMode.total === 1 && ovM.data.modes.length === 16, '後台模式統計 16 個模式齊全');
+ok(miMode && miMode.total === 1 && ovM.data.modes.length === 17, '後台模式統計 17 個模式齊全');
 const modeRows = db.prepare('SELECT * FROM mode_daily').all();
 ok(modeRows.length === 2 && modeRows.every((r) => Object.keys(r).sort().join() === 'count,day,mode'), 'mode_daily 只存 day/mode/count');
 
