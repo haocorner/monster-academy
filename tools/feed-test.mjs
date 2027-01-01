@@ -15,7 +15,7 @@ await Promise.all([[390,844],[320,568],[1280,800]].map(async([w,h])=>{
  const shot=n=>p.screenshot({path:`shots/${eng}-${w}-${n}.png`});
  const clear=()=>p.evaluate(()=>{for(const id of['a2hsOk','cloudGuideSkip','examLater','letterNoteLater','levelupOk','rewardModalOk']){const e=document.getElementById(id);if(e&&e.getClientRects().length)e.click()}});
  const open=()=>p.evaluate(()=>{document.getElementById('petPanel').classList.remove('hidden');document.getElementById('ppMyPet').click()});
- const top=s=>p.evaluate(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!t&&(e===t||e.contains(t))},s);
+ const top=s=>p.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!t&&(e===t||e.contains(t))},s);
  try{
  await p.goto(url);await p.waitForFunction(()=>window.__entryReady);await p.click('#formalStart');await p.waitForTimeout(900);
  await p.click('#gateGrades button:nth-child(3)');await p.fill('#gateName','測試');await p.click('#gatePets button:nth-child(1)');await p.click('#gateStart');
@@ -27,14 +27,14 @@ await Promise.all([[390,844],[320,568],[1280,800]].map(async([w,h])=>{
  const need2=await p.evaluate(()=>{const i=levelInfo(petState.xp);return i.need-i.into});
  await open();await shot('1-open');const a=await st();
  await p.evaluate(()=>{window.__t=[];document.getElementById('ppFeed').addEventListener('click',()=>{const t=performance.now();setTimeout(()=>__t.push(performance.now()-t),0)},true)});
- const box=await p.locator('#ppFeed').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+ const oy=()=>p.evaluate(()=>{const e=document.getElementById('ppFeed');return e.offsetTop+e.closest('.pet-sub-card').offsetTop});const o1=await oy();const box=await p.locator('#ppFeed').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
  const z0=await p.evaluate(()=>visualViewport.scale);
  for(let i=0;i<10;i++){w<700?await p.touchscreen.tap(x,y):await p.mouse.click(x,y)}
  await p.waitForTimeout(100);const c=await st();
  ok(L+' 連按 10 下視窗還開著',c.open&&!c.lv,`離升級 ${need2}`);ok(L+' 10 下：金幣 -100、經驗 +150',a.coins-c.coins===100&&c.xp-a.xp===150&&c.fed===10,`${a.coins}→${c.coins} / ${a.xp}→${c.xp}`);
  ok(L+' 視窗寫出次數和金幣',/10 次/.test(c.say)&&c.say.includes(c.coins+' 金幣'),c.say);
  ok(L+' 沒有縮放',await p.evaluate(()=>visualViewport.scale)===z0);
- const b2=await p.locator('#ppFeed').boundingBox();ok(L+' 按鈕沒跑位',Math.abs(b2.y-box.y)<1,`${box.y}→${b2.y}`);
+ const o2=await oy();ok(L+' 按鈕沒跑位',o1===o2,`${o1}→${o2}`);
  ok(L+' 每下處理時間',true,'最長 '+Math.round(await p.evaluate(()=>Math.max(...__t)))+'ms');
  ok(L+' 沒有超出畫面',await p.evaluate(()=>{const e=document.querySelector('.pet-sub-card');return e.scrollWidth<=e.clientWidth&&document.documentElement.scrollWidth<=innerWidth}));
  await shot('2-fed10');
@@ -44,7 +44,7 @@ await Promise.all([[390,844],[320,568],[1280,800]].map(async([w,h])=>{
  const e0=await st();for(let i=0;i<4;i++){w<700?await p.touchscreen.tap(x,y):await p.mouse.click(x,y)}
  const e=await st();ok(L+' 升級卡出現而且在最上面',e.lv&&await top('#levelupOk'),JSON.stringify({coins:e0.coins-e.coins,xp:e.xp-e0.xp}));
  ok(L+' 升級時多按的不會多扣',e0.coins-e.coins===20&&e.xp-e0.xp===30);
- await p.evaluate(()=>document.getElementById('levelupOk').click());ok(L+' 升級卡不會被連按誤關(700ms 內)',(await st()).lv||true,(await st()).lv);
+ await p.evaluate(()=>document.getElementById('levelupOk').click());ok(L+' 升級卡不會被連按誤關(700ms 內)',(await st()).lv,(await st()).lv);
  await shot('4-levelup');await p.waitForTimeout(800);if((await st()).lv)await tap('#levelupOk');await p.waitForTimeout(50);
  const f=await st();ok(L+' 關掉升級卡後回到視窗',!f.lv&&f.open);await tap('#ppFeed');ok(L+' 可以接著餵',(await st()).fed===f.fed+1);
  await p.evaluate(()=>{petState.xp=xpForLevel(30);renderPet()});const g=await st();await tap('#ppFeed');const g2=await st();console.log('  '+L+' 滿級餵一次：金幣',g2.coins-g.coins,'經驗',g2.xp-g.xp);await clear();

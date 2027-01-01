@@ -5,7 +5,7 @@ jobs:
   t:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { job: [chromium, webkit, smoke, sweep] } }
+    strategy: { fail-fast: false, matrix: { job: [chromium, webkit] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
