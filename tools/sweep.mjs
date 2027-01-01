@@ -368,6 +368,54 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
+// 家長卡設定防回歸（2027-01-01，86 號檔）：第三顆⚙️設定、面板含中英下拉/語速/試聽、原兩顆不動
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'parent-settings' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    const r = await p.evaluate(() => {
+      const btn = document.getElementById('parentHomeSettings');
+      const before = document.getElementById('parentSettingsPanel')?.hidden;
+      btn?.click();
+      const panel = document.getElementById('parentSettingsPanel');
+      const slow = panel?.querySelector('.voice-rate[data-rate="slow"]');
+      slow?.click();
+      const saved = JSON.parse(localStorage.getItem('ma-voice-v1') || '{}');
+      return {
+        btn: !!btn, before, after: panel?.hidden,
+        connect: !!document.getElementById('parentHomeConnect'),
+        view: !!document.getElementById('parentHomeView'),
+        zh: !!document.getElementById('homeVoiceZhSel'),
+        en: !!document.getElementById('homeVoiceEnSel'),
+        rates: panel ? panel.querySelectorAll('.voice-rate').length : 0,
+        tryZh: !!document.getElementById('homeVoiceTryZh'),
+        tryEn: !!document.getElementById('homeVoiceTryEn'),
+        savedRate: saved.rate, cfgRate: window.__voiceCfgGet?.().rate,
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        engine: document.getElementById('homeVoiceEngine')?.value,
+        edgeVoices: document.getElementById('homeEdgeVoiceSel')?.options.length,
+      };
+    });
+    const bad = [];
+    if (!r.btn || r.before !== true || r.after !== false) bad.push('設定按鈕/面板開關異常 ' + JSON.stringify(r));
+    if (!r.connect || !r.view) bad.push('原兩顆按鈕不見了');
+    if (!r.zh || !r.en || r.rates !== 3 || !r.tryZh || !r.tryEn) bad.push('設定內容缺 ' + JSON.stringify(r));
+    if (r.savedRate !== 'slow' || r.cfgRate !== 'slow') bad.push('語速未即時存檔 ' + JSON.stringify(r));
+    if (r.overflow) bad.push('設定面板水平溢出');
+    if (r.engine !== 'edge' || r.edgeVoices !== 3) bad.push('Edge 語音選項缺 ' + JSON.stringify(r));
+    // Edge 連不上（sweep 擋外部）必須自動退回瀏覽器 TTS，不可壞朗讀
+    const fb = await p.evaluate(async () => {
+      const before = window.__edgeFallbackCount || 0;
+      document.getElementById('homeVoiceTryZh')?.click();
+      await new Promise(r2 => setTimeout(r2, 9000));
+      return { before, after: window.__edgeFallbackCount || 0 };
+    });
+    if (!(fb.after > fb.before)) bad.push('Edge 失敗未退回瀏覽器 TTS ' + JSON.stringify(fb));
+    bad.forEach(x => out.noreact.push('parent-settings: ' + x));
+  } catch (e) { out.errors.push(`[${w}] parent-settings 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+}
+
 // 隱私合規防回歸（2027-01-01）：頁尾隱私入口、privacy.html 內容、註冊家長同意勾選
 {
   const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'privacy' };

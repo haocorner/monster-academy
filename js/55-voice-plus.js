@@ -11,10 +11,10 @@ function el(id){return document.getElementById(id)}
 var synth=("speechSynthesis" in window)?window.speechSynthesis:null;
 
 /* ── 設定 ── */
-var KEY="ma-voice-v1",cfg={rate:"normal",enVoice:"",zhVoice:""};
+var KEY="ma-voice-v1",cfg={rate:"normal",enVoice:"",zhVoice:"",engine:"edge",edgeVoice:"zh-TW-HsiaoChenNeural"};
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");
   if(saved&&typeof saved==="object"){cfg.rate=saved.rate||"normal";
-    cfg.enVoice=saved.enVoice||"";cfg.zhVoice=saved.zhVoice||""}}catch(e){}
+    cfg.enVoice=saved.enVoice||"";cfg.zhVoice=saved.zhVoice||"";cfg.engine=saved.engine||"edge";cfg.edgeVoice=saved.edgeVoice||"zh-TW-HsiaoChenNeural"}}catch(e){}
 function saveCfg(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
 function rateFactor(){return cfg.rate==="slow"?0.75:cfg.rate==="fast"?1.2:1}
 
@@ -233,14 +233,14 @@ if(typeof scoreSpeak==="function"&&typeof window.__scoreSpeak2==="function"){
 
 /* ── 設定列 UI（跟讀區）── */
 function buildVoiceSelects(){
-  [["voiceEnSel","en"],["voiceZhSel","zh"]].forEach(function(pair){
+  [["voiceEnSel","en"],["voiceZhSel","zh"],["homeVoiceEnSel","en"],["homeVoiceZhSel","zh"]].forEach(function(pair){
     var sel=el(pair[0]);if(!sel)return;
     loadVoices();
     var list=voices.filter(function(v){
       return pair[1]==="en"?/^en[-_]/i.test(v.lang||""):/^zh/i.test(v.lang||"");
     });
     var wrap=sel.parentNode;
-    if(list.length<2){if(wrap)wrap.style.display="none";return}
+    if(list.length<2&&pair[0].indexOf("home")!==0){if(wrap)wrap.style.display="none";return}
     if(wrap)wrap.style.display="";
     var cur=pair[1]==="en"?cfg.enVoice:cfg.zhVoice;
     list.sort(function(a,b){return voiceScore(b,pair[1]==="en"?"en-US":"zh-TW")-voiceScore(a,pair[1]==="en"?"en-US":"zh-TW")});
@@ -250,6 +250,19 @@ function buildVoiceSelects(){
     }).join("");
   });
 }
+window.__voiceCfgGet=function(){return {rate:cfg.rate,enVoice:cfg.enVoice,zhVoice:cfg.zhVoice,engine:cfg.engine,edgeVoice:cfg.edgeVoice}};
+window.__voiceCfgSet=function(part){
+  if(!part)return;
+  if(part.rate)cfg.rate=part.rate;
+  if("enVoice" in part)cfg.enVoice=part.enVoice||"";
+  if("zhVoice" in part)cfg.zhVoice=part.zhVoice||"";
+  if(part.engine)cfg.engine=part.engine;
+  if(part.edgeVoice)cfg.edgeVoice=part.edgeVoice;
+  saveCfg();buildVoiceSelects();
+  document.querySelectorAll(".voice-rate").forEach(function(x){
+    x.classList.toggle("on",x.dataset.rate===cfg.rate)});
+};
+window.__buildVoiceSelects=buildVoiceSelects;
 function buildUI(){
   var listen=el("speakListen");
   if(!listen||el("voiceBar"))return;
