@@ -75,3 +75,26 @@ if (CHECK) {
 }
 if (html !== orig) fs.writeFileSync('index.html', html);
 console.log(`組版完成：程式 ${appVer}、題庫 ${bankVer}、自動更新紀錄 ${items.length} 則${html === orig ? '（沒有變動）' : ''}`);
+
+// ── 4. 分享封面還原（一次性）──
+// 連接器只能推文字檔、二進位 JPEG 會損壞，所以平常版封面以 og-cover.jpg.b64 文字檔進 repo，
+// CI 組版時在這裡還原成 og-cover.jpg 並提交推送；還原完成後 b64 與本段會被移除。
+if (!CHECK && process.env.GITHUB_ACTIONS && fs.existsSync('og-cover.jpg.b64')) {
+  try {
+    const { execFileSync } = await import('node:child_process');
+    const img = Buffer.from(fs.readFileSync('og-cover.jpg.b64', 'utf8'), 'base64');
+    const cur = fs.existsSync('og-cover.jpg') ? fs.readFileSync('og-cover.jpg') : null;
+    if (!cur || !cur.equals(img)) {
+      fs.writeFileSync('og-cover.jpg', img);
+      const git = (...a) => execFileSync('git', a, { stdio: 'pipe' }).toString();
+      git('config', 'user.name', 'github-actions[bot]');
+      git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+      git('add', 'og-cover.jpg');
+      git('commit', '-m', '換回平常版分享封面 og-cover.jpg（1200×630）');
+      git('push', 'origin', 'HEAD:main');
+      console.log('分享封面已還原並推送：' + img.length + ' bytes');
+    }
+  } catch (e) {
+    console.log('分享封面還原失敗（下次組版再試）：' + (e.stderr ? e.stderr.toString().slice(-300) : e.message));
+  }
+}
