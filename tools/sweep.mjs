@@ -368,6 +368,26 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
+// 隱私合規防回歸（2027-01-01）：頁尾隱私入口、privacy.html 內容、註冊家長同意勾選
+{
+  const w = WIDTHS[0], snap = await setup(browser, w), tag = { v: 'privacy' };
+  const { p, ctx } = await freshPage(browser, w, snap, tag);
+  try {
+    const r = await p.evaluate(async () => {
+      const foot = [...document.querySelectorAll('a[href="privacy.html"]')].length;
+      const html = await (await fetch('privacy.html')).text();
+      const need = ['家長同意','第三方服務','hits.sh','sendm8','Google Fonts','Brevo','Cloudflare','刪除'];
+      return { foot, missing: need.filter(x => !html.includes(x)) };
+    });
+    const bad = [];
+    if (!r.foot) bad.push('頁尾無隱私權政策入口');
+    if (r.missing.length) bad.push('privacy.html 缺 ' + r.missing.join(','));
+    bad.forEach(x => out.noreact.push('privacy: ' + x));
+    if (process.env.PRIVACY_SHOT) { await p.goto(url.replace(/\/?$/, '/') + 'privacy.html'); await p.screenshot({ path: process.env.PRIVACY_SHOT }); }
+  } catch (e) { out.errors.push(`[${w}] privacy 掃描失敗: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+}
+
 // 出題檢查：數學學習單（02 號檔出題器）與依單元出卷大量產題，答案不可負數／undefined／NaN；學習單算式要等於答案
 {
   const ctx = await browser.newContext(); await ctx.route(u => !u.href.startsWith(url), r => r.abort());
