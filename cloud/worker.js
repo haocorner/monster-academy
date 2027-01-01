@@ -1891,30 +1891,163 @@ function secMsGecV2(unixTs,token){
   return _hex(csBytes)+"-"+_hex(digest);
 }
 
+// Workers fetch() 的 WebSocket upgrade 送到微軟會被擋（401/200），
+// 改用 cloudflare:sockets 原始 TLS 自己寫 RFC6455 握手與 frame（readest 同作法）。
+function _concatBytes(a, b) {
+  const m = new Uint8Array(a.byteLength + b.byteLength);
+  m.set(a, 0); m.set(b, a.byteLength);
+  return m;
+}
+function _encodeFrame(opcode, payload) {
+  const len = payload.byteLength;
+  const ext = len < 126 ? 0 : len < 65536 ? 2 : 8;
+  const frame = new Uint8Array(2 + ext + 4 + len);
+  const view = new DataView(frame.buffer);
+  frame[0] = 0x80 | opcode;
+  if (ext === 0) frame[1] = 0x80 | len;
+  else if (ext === 2) { frame[1] = 0x80 | 126; view.setUint16(2, len); }
+  else { frame[1] = 0x80 | 127; view.setBigUint64(2, BigInt(len)); }
+  const mask = crypto.getRandomValues(new Uint8Array(4));
+  frame.set(mask, 2 + ext);
+  for (let i = 0; i < len; i++) frame[2 + ext + 4 + i] = payload[i] ^ mask[i % 4];
+  return frame;
+}
+async function _connectRawWs(urlStr, headers) {
+  const { connect } = await import("cloudflare:sockets");
+  const target = new URL(urlStr);
+  const socket = connect({ hostname: target.hostname, port: 443 }, { secureTransport: "on" });
+  const reader = socket.readable.getReader();
+  const writer = socket.writable.getWriter();
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const lines = [
+    "GET " + target.pathname + target.search + " HTTP/1.1",
+    "Host: " + target.hostname,
+    "Upgrade: websocket",
+    "Connection: Upgrade",
+    "Sec-WebSocket-Key: " + key,
+    "Sec-WebSocket-Version: 13",
+    ...Object.entries(headers).map(([n, v]) => n + ": " + v),
+  ];
+  await writer.write(encoder.encode(lines.join("\r\n") + "\r\n\r\n"));
+  let buffer = new Uint8Array(0);
+  let headerEnd = -1;
+  while (headerEnd < 0) {
+    const { value, done } = await reader.read();
+    if (done) throw new Error("edge-ws-closed-during-handshake");
+    buffer = _concatBytes(buffer, value);
+    headerEnd = decoder.decode(buffer).indexOf("\r\n\r\n");
+    if (buffer.byteLength > 16384) throw new Error("edge-ws-handshake-too-large");
+  }
+  const status = Number(decoder.decode(buffer).split("\r\n")[0].split(" ")[1]);
+  if (status !== 101) {
+    try { await socket.close(); } catch {}
+    throw new Error("edge-ws-upgrade-failed-" + status);
+  }
+  buffer = buffer.slice(headerEnd + 4);
+  const listeners = { message: [], close: [], error: [] };
+  let closed = false;
+  const emit = (type, ev) => { for (const fn of listeners[type]) fn(ev); };
+  const write = (frame) => { writer.write(frame).catch((e) => { if (!closed) emit("error", e); }); };
+  const finish = () => {
+    if (closed) return;
+    closed = true;
+    socket.close().catch(() => {});
+    emit("close");
+  };
+  let fragments = null, fragmentOpcode = 0;
+  const drain = () => {
+    while (buffer.byteLength >= 2) {
+      const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+      const fin = (buffer[0] & 0x80) !== 0;
+      const opcode = buffer[0] & 0x0f;
+      let length = buffer[1] & 0x7f;
+      let offset = 2;
+      if (length === 126) {
+        if (buffer.byteLength < 4) return;
+        length = view.getUint16(2); offset = 4;
+      } else if (length === 127) {
+        if (buffer.byteLength < 10) return;
+        length = Number(view.getBigUint64(2)); offset = 10;
+      }
+      if (buffer.byteLength < offset + length) return;
+      const payload = buffer.slice(offset, offset + length);
+      buffer = buffer.slice(offset + length);
+      if (opcode === 0x8) return finish();
+      if (opcode === 0x9) { write(_encodeFrame(0xa, payload)); continue; }
+      if (opcode === 0xa) continue;
+      if (opcode !== 0) fragmentOpcode = opcode;
+      fragments = fragments ? _concatBytes(fragments, payload) : payload;
+      if (!fin) continue;
+      const message = fragments;
+      fragments = null;
+      emit("message", { data: fragmentOpcode === 0x1 ? decoder.decode(message) : message.buffer });
+    }
+  };
+  return {
+    accept() {
+      (async () => {
+        try {
+          drain();
+          while (!closed) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer = _concatBytes(buffer, value);
+            drain();
+          }
+          finish();
+        } catch (e) {
+          if (closed) return;
+          closed = true;
+          socket.close().catch(() => {});
+          emit("error", e);
+        }
+      })();
+    },
+    send(data) { write(_encodeFrame(0x1, encoder.encode(data))); },
+    close() { finish(); },
+    addEventListener(type, fn) { listeners[type].push(fn); },
+  };
+}
+
 async function synthEdgeAudio(text, voice, ratePct) {
   const gec = secMsGecV2(undefined, EDGE_TTS_TOKEN);
   const connId = crypto.randomUUID().replace(/-/g, "");
-  const url =
+  const headers = {
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Accept-Language": "en-US,en;q=0.9",
+    Pragma: "no-cache",
+    "Cache-Control": "no-cache",
+    Origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
+    Cookie: "muid=" + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase() + ";",
+  };
+  // Edge Read Aloud 已搬到 api.msedgeservices.com；舊 bing 端點多區 401/403，留作備援
+  const endpoints = [
+    "https://api.msedgeservices.com/tts/cognitiveservices/websocket/v1" +
+      "?ConnectionId=" + connId +
+      "&Ocp-Apim-Subscription-Key=" + EDGE_TTS_TOKEN +
+      "&Sec-MS-GEC=" + gec +
+      "&Sec-MS-GEC-Version=2-143.0.3650.75",
     "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1" +
-    "?TrustedClientToken=" + EDGE_TTS_TOKEN +
-    "&ConnectionId=" + connId +
-    "&Sec-MS-GEC=" + gec +
-    "&Sec-MS-GEC-Version=2-143.0.3650.75";
-  const resp = await fetch(url, {
-    headers: {
-      Upgrade: "websocket",
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
-      Origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
-      Pragma: "no-cache",
-      "Cache-Control": "no-cache",
-      "Accept-Language": "en-US,en;q=0.9",
-      Cookie: "muid=" + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase() + ";",
-    },
-  });
-  const ws = resp.webSocket;
-  if (!ws) throw new Error("edge-ws-upgrade-failed-" + resp.status);
-  ws.accept();
+      "?TrustedClientToken=" + EDGE_TTS_TOKEN +
+      "&ConnectionId=" + connId +
+      "&Sec-MS-GEC=" + gec +
+      "&Sec-MS-GEC-Version=2-143.0.3650.75",
+  ];
+  let lastErr = null;
+  for (const url of endpoints) {
+    try {
+      return await synthViaWs(url, headers, connId, text, voice, ratePct);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("edge-tts-failed");
+}
+
+async function synthViaWs(url, headers, connId, text, voice, ratePct) {
+  const ws = await _connectRawWs(url, headers);
   return await new Promise((resolve, reject) => {
     const chunks = [];
     let done = false;
@@ -1943,8 +2076,9 @@ async function synthEdgeAudio(text, voice, ratePct) {
         if (2 + hlen < b.byteLength) chunks.push(b.slice(2 + hlen).buffer);
       }
     });
-    ws.addEventListener("error", () => finish(new Error("edge-ws-error")));
+    ws.addEventListener("error", (e) => finish(new Error("edge-ws-error:" + (e && e.message ? e.message : ""))));
     ws.addEventListener("close", () => { if (!done) finish(new Error("edge-ws-closed")); });
+    ws.accept();
     const ts = new Date().toISOString();
     ws.send(
       "X-Timestamp:" + ts + "\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n" +
