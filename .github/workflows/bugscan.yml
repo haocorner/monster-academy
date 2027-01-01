@@ -1,0 +1,36 @@
+name: bugscan
+on:
+  push:
+    branches: ['claude/bugscan-test-20270102']
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: smoke, c: node tools/smoke.mjs}
+          - {n: smoke-webkit, c: node t/smoke-webkit.mjs}
+          - {n: voice-chromium, c: node t/voice.mjs chromium}
+          - {n: voice-webkit, c: node t/voice.mjs webkit}
+          - {n: flow-chromium, c: node t/flow.mjs chromium}
+          - {n: flow-webkit, c: node t/flow.mjs webkit}
+          - {n: g1-390, c: G=1 node t/sweep-g.mjs --widths=390}
+          - {n: g2-390, c: G=2 node t/sweep-g.mjs --widths=390}
+          - {n: g3-390, c: node tools/sweep.mjs --widths=390}
+          - {n: g3-320, c: node tools/sweep.mjs --widths=320}
+          - {n: g4-768, c: G=4 node t/sweep-g.mjs --widths=768}
+          - {n: g5-390, c: G=5 node t/sweep-g.mjs --widths=390}
+          - {n: g6-1280, c: G=6 node t/sweep-g.mjs --widths=1280}
+    name: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps ${{ contains(matrix.n,'webkit') && 'webkit' || 'chromium' }} > /dev/null
+      - run: ${{ matrix.c }}
