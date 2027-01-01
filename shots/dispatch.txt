@@ -1,34 +1,46 @@
-(node:5204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:4535) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 ✓ [webkit 390] 孩子手機產生 8 碼 
 ✓ [webkit 390] 邀請碼畫面沒有超出 
-✓ [webkit 390] 邀請碼一行排得下 
+✓ [webkit 390] 邀請碼最多兩行、四碼一組 
 ✓ [webkit 390] 少打幾碼會提醒 
 ✓ [webkit 390] 輸入頁沒有超出 
 ✓ [webkit 390] 家長手機看到孩子的報告 
 ✓ [webkit 390] 報告頁沒有超出 
-✗ [webkit 390] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [webkit 390] 孩子手機顯示已連接 1 支 
+✓ [webkit 390] 學習單 5 種 × 6 年級都產得出來 [["math",1,12,453],["math",2,15,535],["math",3,20,636],["math",4,20,663],["math",5,20,735],["math",6,24,836],["idiom",1,15,400],["idiom",2,15,417],["idiom",3,15,436],["idiom",4,15,439],["idiom",5,15,484],["idiom",6,15,456],["chinese",1,12,229],["chinese",2,12,258],["chinese",3,12,230],["chinese",4,12,242],["chinese",5,12,230],["chinese",6,12,242],["english",1,12,352],["english",2,12,402],["english",3,12,433],["english",4,12,476],["english",5,12,402],["english",6,12,442],["unit",1,15,614],["unit",2,15,663],["unit",3,15,678],["unit",4,15,789],["unit",5,15,738],["unit",6,15,613]]
+✓ [webkit 390] 沒有檔名的 messageHandlers 不回報 
+✓ [webkit 390] 網站自己檔案的同一句照樣回報 
+✓ [webkit 390] 其他沒有檔名的錯誤照樣回報 
 ✓ [webkit 390] 後台登入發 30 天 cookie 
 ✗ [webkit 390] 後台流程中斷 page.waitForSelector: Timeout 9000ms exceeded. Call log:   - waiting for locator('#dash:not(.hide)') to be visible 
 ✓ [webkit 320] 孩子手機產生 8 碼 
 ✓ [webkit 320] 邀請碼畫面沒有超出 
-✗ [webkit 320] 邀請碼一行排得下 
+✓ [webkit 320] 邀請碼最多兩行、四碼一組 
 ✓ [webkit 320] 少打幾碼會提醒 
 ✓ [webkit 320] 輸入頁沒有超出 
 ✓ [webkit 320] 家長手機看到孩子的報告 
 ✓ [webkit 320] 報告頁沒有超出 
-✗ [webkit 320] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [webkit 320] 孩子手機顯示已連接 1 支 
+✓ [webkit 320] 學習單 5 種 × 6 年級都產得出來 [["math",1,12,440],["math",2,15,533],["math",3,20,641],["math",4,20,660],["math",5,20,717],["math",6,24,785],["idiom",1,15,398],["idiom",2,15,398],["idiom",3,15,444],["idiom",4,15,446],["idiom",5,15,505],["idiom",6,15,457],["chinese",1,12,229],["chinese",2,12,216],["chinese",3,12,249],["chinese",4,12,242],["chinese",5,12,239],["chinese",6,12,258],["english",1,12,374],["english",2,12,390],["english",3,12,432],["english",4,12,449],["english",5,12,451],["english",6,12,431],["unit",1,15,598],["unit",2,15,661],["unit",3,15,678],["unit",4,15,739],["unit",5,15,756],["unit",6,15,610]]
+✓ [webkit 320] 沒有檔名的 messageHandlers 不回報 
+✓ [webkit 320] 網站自己檔案的同一句照樣回報 
+✓ [webkit 320] 其他沒有檔名的錯誤照樣回報 
 ✓ [webkit 320] 後台登入發 30 天 cookie 
 ✗ [webkit 320] 後台流程中斷 page.waitForSelector: Timeout 9000ms exceeded. Call log:   - waiting for locator('#dash:not(.hide)') to be visible 
 ✓ [chromium 390] 孩子手機產生 8 碼 
 ✓ [chromium 390] 邀請碼畫面沒有超出 
-✓ [chromium 390] 邀請碼一行排得下 
+✓ [chromium 390] 邀請碼最多兩行、四碼一組 
 ✓ [chromium 390] 少打幾碼會提醒 
 ✓ [chromium 390] 輸入頁沒有超出 
 ✓ [chromium 390] 家長手機看到孩子的報告 
 ✓ [chromium 390] 報告頁沒有超出 
-✗ [chromium 390] 流程中斷 page.click: Timeout 9000ms exceeded. Call log:   - waiting for locator('#parentHomeView')     - locator resolved to <a href="?parent=1" class="btn ghost" id="parentHomeView">在這支手機看報告</a>
+✓ [chromium 390] 孩子手機顯示已連接 1 支 
+✓ [chromium 390] 學習單 5 種 × 6 年級都產得出來 [["math",1,12,454],["math",2,15,511],["math",3,20,627],["math",4,20,693],["math",5,20,698],["math",6,24,855],["idiom",1,15,408],["idiom",2,15,400],["idiom",3,15,447],["idiom",4,15,435],["idiom",5,15,465],["idiom",6,15,459],["chinese",1,12,247],["chinese",2,12,220],["chinese",3,12,222],["chinese",4,12,263],["chinese",5,12,251],["chinese",6,12,255],["english",1,12,384],["english",2,12,410],["english",3,12,383],["english",4,12,451],["english",5,12,413],["english",6,12,425],["unit",1,15,617],["unit",2,15,650],["unit",3,15,754],["unit",4,15,739],["unit",5,15,756],["unit",6,15,585]]
+✓ [chromium 390] 沒有檔名的 messageHandlers 不回報 
+✓ [chromium 390] 網站自己檔案的同一句照樣回報 
+✓ [chromium 390] 其他沒有檔名的錯誤照樣回報 
 ✓ [chromium 390] 後台登入發 30 天 cookie 
 ✓ [chromium 390] 關掉重開不用再輸入密碼 
 ✓ [chromium 390] 登出後要重新輸入 
-沒過 6 項
+沒過 2 項
