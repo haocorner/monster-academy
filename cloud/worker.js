@@ -1866,7 +1866,7 @@ async function handleTts(request, origin, url, ctx) {
     audio = await synthEdgeAudio(text, voice, TTS_RATES[rateKey]);
   } catch (e) {
     console.error("tts synth failed:", e && e.message ? e.message : e);
-    return fail(origin, 502, "神經語音合成失敗");
+    return fail(origin, 502, "神經語音合成失敗：" + (e && e.message ? e.message : "unknown"));
   }
   const headers = {
     "Content-Type": "audio/mpeg",
