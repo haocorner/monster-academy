@@ -281,15 +281,11 @@ function buildUI(){
   var actions=listen.closest(".qactions")||listen.parentNode;
   actions.parentNode.insertBefore(bar,actions.nextSibling);
   bar.querySelectorAll(".voice-rate").forEach(function(b){
-    b.onclick=function(){
-      cfg.rate=b.dataset.rate;saveCfg();
-      bar.querySelectorAll(".voice-rate").forEach(function(x){
-        x.classList.toggle("on",x===b)});
-    };
+    b.onclick=function(){window.__voiceCfgSet({rate:b.dataset.rate})}; /* 家長專區的語速按鈕一起換 */
   });
   el("voiceStop").onclick=function(){window.stopSpeaking()};
-  el("voiceEnSel").onchange=function(){cfg.enVoice=this.value;saveCfg()};
-  el("voiceZhSel").onchange=function(){cfg.zhVoice=this.value;saveCfg()};
+  el("voiceEnSel").onchange=function(){window.__voiceCfgSet({enVoice:this.value})};
+  el("voiceZhSel").onchange=function(){window.__voiceCfgSet({zhVoice:this.value})};
   buildVoiceSelects();
 }
 if(document.readyState==="loading")

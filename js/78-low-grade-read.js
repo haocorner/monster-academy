@@ -9,7 +9,7 @@
 var KEY="ma-auto-read";
 function $(id){return document.getElementById(id)}
 function on(){try{return localStorage.getItem(KEY)!=="0"}catch(e){return true}}
-function stop(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function stop(){try{if(window.stopSpeaking)window.stopSpeaking();else if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}} /* 神經語音（87 號檔）也要停 */
 function label(){return on()?"自動唸題：開":"自動唸題：關"}
 function sync(){
   document.querySelectorAll("[data-auto-read]").forEach(function(b){b.textContent=label();b.setAttribute("aria-pressed",on())});

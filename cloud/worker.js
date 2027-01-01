@@ -2094,9 +2094,20 @@ async function synthViaWs(url, headers, connId, text, voice, ratePct) {
   });
 }
 
+// 每個來源每分鐘最多合成 TTS_PER_MINUTE 句（快取命中不算）。只記在這個 Worker 執行個體的記憶體，
+// 不寫資料庫、不留 IP；超過就回 429，前端會改用瀏覽器聲音。一間教室同一個 IP 也夠用。
+const TTS_PER_MINUTE = 120;
+const ttsHits = new Map();
+function ttsAllowed(ip, now) {
+  if (ttsHits.size > 5000) ttsHits.clear();
+  const h = ttsHits.get(ip);
+  if (!h || now - h.t >= 60000) { ttsHits.set(ip, { t: now, n: 1 }); return true; }
+  return ++h.n <= TTS_PER_MINUTE;
+}
+
 async function handleTts(request, origin, url, ctx) {
-  // 有 Origin 就必須是本站；無 Origin（直接開啟/健康檢查）放行，但有長度與白名單上限防濫用
-  if (request.headers.get("Origin") && !origin) return fail(null, 403, "不允許的來源");
+  // 只給本站用（和其他端點一樣要有本站 Origin）；瀏覽器跨站 fetch 一定會帶 Origin
+  if (!origin) return fail(null, 403, "不允許的來源");
   const text = (url.searchParams.get("text") || "").trim().slice(0, 160);
   const voice = url.searchParams.get("voice") || TTS_VOICES[0];
   const rateKey = url.searchParams.get("rate") || "normal";
@@ -2113,6 +2124,9 @@ async function handleTts(request, origin, url, ctx) {
     for (const [k, v] of Object.entries(corsHeaders(origin))) h.set(k, v);
     h.set("X-TTS-Cache", "hit");
     return new Response(hit.body, { status: 200, headers: h });
+  }
+  if (!ttsAllowed(inviteSource(request.headers.get("CF-Connecting-IP") || "unknown"), Date.now())) {
+    return fail(origin, 429, "朗讀太頻繁，請稍後再試");
   }
   let audio;
   try {
