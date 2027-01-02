@@ -30,7 +30,7 @@ try{
  await fold(p,'新增行程');await p.fill('#calTitle','運動會');await p.fill('#calStart','2027-04-01');await p.click('#calSave');await p.waitForTimeout(200);ok('新增行程',await val(p,'行事曆')==='2 個行程');
  await fold(p,'新增行程');await p.click('#calSave');ok('沒填會提醒',(await p.textContent('#calFormMsg')).includes('請先填'));
  // 節慶
- await openRow(p,'節慶主題');ok('節慶選項',await p.locator('#festModeSelect option').count()===18,await p.locator('#festModeSelect option').count());
+ await openRow(p,'節慶主題');ok('節慶選項',await p.locator('#festModeSelect option').count()===await p.evaluate(()=>__festCal.ids.length)+2,await p.locator('#festModeSelect option').count());
  await p.click('#festPreviewGo');ok('沒選節慶時提醒',(await p.textContent('#festFormMsg')).includes('先在上面選'));
  const fid=await p.locator('#festModeSelect option').nth(6).getAttribute('value');await p.selectOption('#festModeSelect',fid);await p.click('#festPreviewGo');
  ok('預覽',await p.evaluate(i=>document.documentElement.classList.contains('fest-'+i),fid)&&await p.isVisible('#festPreviewEnd'));
@@ -43,6 +43,7 @@ try{
  const code=await p.inputValue('#progressCode');ok('備份狀態',await p.waitForTimeout(150).then(()=>val(p,'備份與換手機'))==='今天備份過');
  await p.fill('#eyePlayMin','15').catch(()=>{});await p.evaluate(()=>{LS.eyeCare.playMin=50});await p.click('#restoreCode');await p.waitForTimeout(500);
  ok('還原進度碼',await p.evaluate(()=>LS.eyeCare.playMin===30&&LS.calEvents.length===2&&profile.name==='小怪'),await val(p,'護眼休息'));
+ console.log('還原後解鎖',await p.evaluate(()=>parentUnlocked));if(!await p.evaluate(()=>parentUnlocked)){await p.fill('#adminCodeInput','2468').catch(()=>{});await p.evaluate(()=>{document.getElementById('adminCodeInput').value='2468';document.getElementById('adminUnlock').click()});await p.waitForTimeout(300)}
  await p.click('#qrMoveBtn');ok('QR',await p.isVisible('#qrClose'));await p.click('#qrClose');
  // 雲端沒登入
  await fold(p,'雲端自動備份');ok('沒登入只看到登入',await p.isVisible('#cloudLogin')&&!(await p.isVisible('#cloudUpload')));

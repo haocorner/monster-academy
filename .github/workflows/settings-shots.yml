@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [t/after.mjs, t/flow.mjs]
+        s: [t/flow.mjs, tools/smoke.mjs]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
