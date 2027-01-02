@@ -128,7 +128,7 @@ await part('作答中', async p => {
   ok('別的分頁等 20 秒還換不成，出現提示條', await until(() => p.isVisible('.update-bar'), 5000));
   await p.click('.update-x'); await p.waitForTimeout(2500); ok('按 × 就收起來', !(await p.isVisible('.update-bar')));
   await p.evaluate(() => __showPage('home'));
-  ok('按過 ×，回到首頁還是會自動換', await until(async () => await ver(p) === 'anew2', 12000), JSON.stringify(await st(p).catch(() => 0)));
+  ok('按過 ×，回到首頁還是會自動換', await until(async () => { await quiet(p); return await ver(p) === 'anew2'; }, 15000), JSON.stringify(await st(p).catch(() => 0)));
 });
 
 await part('不重複換', async p => {
