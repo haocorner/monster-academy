@@ -1,8 +1,7 @@
 /* 86：首頁家長專區卡第三顆「⚙️ 設定」按鈕（2027-01-01）
-   使用者指定：按設定直接跳到家長專區「設定」分類（護眼・備份・密碼那格），
-   朗讀設定面板就放在該分類裡，不在首頁展開。
-   面板內容：朗讀聲音選擇（中文／英文下拉，推薦標示沿用 55 號評分排序）、
-   語速慢／正常／快、中文＋英文試聽。設定走 55 號同一套 ma-voice-v1，即時生效。
+   按設定直接跳到家長專區「設定」分類；朗讀設定是其中一列（排列在 88 號檔）。
+   2027-01-02：原本「朗讀方式／Edge 聲音／中文聲音」三個選單合成一個「中文聲音」，
+   存檔仍是 55 號同一套 ma-voice-v1（engine、edgeVoice、zhVoice），舊設定照用。
    既有「連接爸媽手機」「在這支手機看報告」不動。 */
 (function(){
 "use strict";
@@ -22,59 +21,39 @@ function build(){
   var panel=document.createElement("div");
   panel.id="parentSettingsPanel";panel.className="progress-code";
   panel.innerHTML=
-    '<h4 style="margin:0 0 10px;color:var(--green);font-size:17px">⚙️ 朗讀設定</h4>'+
-    '<label style="display:block;font-weight:700;margin-bottom:10px">中文朗讀方式 '+
-      '<select id="homeVoiceEngine" aria-label="中文朗讀方式" style="display:block;width:100%;max-width:100%;margin-top:6px;font-size:15px;padding:10px;border-radius:10px">'+
-      '<option value="edge"'+(cfg().engine!=="browser"?" selected":"")+'>推薦・Edge 神經語音（自然真人感）</option>'+
-      '<option value="browser"'+(cfg().engine==="browser"?" selected":"")+'>瀏覽器聲音</option></select></label>'+
-    '<label style="display:block;font-weight:700;margin-bottom:10px">Edge 聲音 '+
-      '<select id="homeEdgeVoiceSel" aria-label="Edge 聲音" style="display:block;width:100%;max-width:100%;margin-top:6px;font-size:15px;padding:10px;border-radius:10px">'+
-      [["zh-TW-HsiaoChenNeural","推薦・曉臻（女聲）"],["zh-TW-HsiaoYuNeural","曉雨（女聲）"],["zh-TW-YunJheNeural","雲哲（男聲）"]].map(function(v){
-        return '<option value="'+v[0]+'"'+(cfg().edgeVoice===v[0]?" selected":"")+">"+v[1]+"</option>"}).join("")+
-      '</select></label>'+
-    '<label style="display:block;font-weight:700;margin-bottom:10px">中文聲音 '+
-      '<select id="homeVoiceZhSel" aria-label="中文聲音" style="display:block;width:100%;max-width:100%;margin-top:6px;font-size:15px;padding:10px;border-radius:10px"></select></label>'+
-    '<label style="display:block;font-weight:700;margin-bottom:10px">英文聲音 '+
-      '<select id="homeVoiceEnSel" aria-label="英文聲音" style="display:block;width:100%;max-width:100%;margin-top:6px;font-size:15px;padding:10px;border-radius:10px"></select></label>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+
-      '<span style="font-weight:700">語速</span>'+
+    '<div class="admin-grid">'+
+    '<div class="admin-field"><label for="homeVoiceZhSel">中文聲音</label><select id="homeVoiceZhSel"></select></div>'+
+    '<div class="admin-field"><label for="homeVoiceEnSel">英文聲音</label><select id="homeVoiceEnSel"></select></div></div>'+
+    '<div class="set-rate" role="group" aria-label="朗讀語速"><span>語速</span>'+
       [["slow","慢"],["normal","正常"],["fast","快"]].map(function(r){
         return '<button type="button" class="voice-rate'+(cfg().rate===r[0]?" on":"")+
-          '" data-rate="'+r[0]+'" style="padding:8px 18px;font-size:15px;border:2px solid #cfe6d8;border-radius:999px">'+r[1]+"</button>";
+          '" data-rate="'+r[0]+'">'+r[1]+"</button>";
       }).join("")+
     "</div>"+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-      '<button type="button" class="btn solid" id="homeVoiceTryZh" style="padding:10px 20px;font-size:15px">🔊 試聽中文</button>'+
-      '<button type="button" class="btn solid" id="homeVoiceTryEn" style="padding:10px 20px;font-size:15px">🔊 試聽英文</button>'+
-      '<button type="button" class="btn ghost" id="homeVoiceStop" style="padding:10px 20px;font-size:15px">⏹ 停止</button>'+
+    '<div class="qactions">'+
+      '<button type="button" class="btn solid" id="homeVoiceTryZh">試聽中文</button>'+
+      '<button type="button" class="btn solid" id="homeVoiceTryEn">試聽英文</button>'+
+      '<button type="button" class="btn ghost" id="homeVoiceStop">停止</button>'+
     "</div>"+
-    '<p id="homeVoiceStatus" role="status" style="margin:10px 0 0;font-weight:800;font-size:15px;color:var(--green)">按試聽中文，這裡會顯示現在播的是哪種聲音。</p>'+
-    '<p style="margin:6px 0 0;color:var(--muted);font-weight:700;font-size:13px">中文朗讀走神經語音代理合成（曉臻／曉雨／雲哲），連不上時自動退回瀏覽器聲音並在上面寫明原因，朗讀不會中斷；選了馬上生效，存這台裝置。</p>';
-  /* 面板放進家長專區「設定」分類（eye），排在分類標題之後、其他設定之前 */
+    '<p id="homeVoiceStatus" class="type-note" role="status">選了馬上生效，只影響這台裝置。沒有網路時會自動改用手機內建的聲音。</p>';
+  /* 放進家長專區「設定」，位置在 88 號檔 */
   var eye=el("parentCat-eye");
-  if(eye){
-    var head=eye.querySelector(".parent-cat-head");
-    if(head&&head.nextSibling)eye.insertBefore(panel,head.nextSibling);
-    else eye.appendChild(panel);
-  }else{
-    panel.hidden=true;
-    btns.parentNode.parentNode.appendChild(panel);
-  }
+  if(eye)eye.appendChild(panel);
 
   b.onclick=function(){
     if(window.__openParentPage){
       window.__openParentPage("eye");
       if(window.__buildVoiceSelects)window.__buildVoiceSelects();
-      setTimeout(function(){
-        panel.scrollIntoView({behavior:"smooth",block:"start"});
-      },80);
     }else{
       location.search="?parent=eye";
     }
   };
-  el("homeVoiceEngine").onchange=function(){set({engine:this.value})};
-  el("homeEdgeVoiceSel").onchange=function(){set({edgeVoice:this.value})};
-  el("homeVoiceZhSel").onchange=function(){set({zhVoice:this.value})};
+  /* 中文聲音合成一個選單：edge:代號＝神經語音，web:名稱＝手機內建（web: 空的＝自動挑） */
+  el("homeVoiceZhSel").onchange=function(){
+    var v=this.value;
+    if(v.indexOf("edge:")===0)set({engine:"edge",edgeVoice:v.slice(5)});
+    else set({engine:"browser",zhVoice:v.slice(4)});
+  };
   el("homeVoiceEnSel").onchange=function(){set({enVoice:this.value})};
   panel.querySelectorAll(".voice-rate").forEach(function(x){
     x.onclick=function(){set({rate:x.dataset.rate})};

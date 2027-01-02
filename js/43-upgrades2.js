@@ -230,38 +230,33 @@ function renderCloud(){
   var box=document.createElement("div");
   box.id="cloudSyncBox";
   box.innerHTML=
-    "<h4 style=\"color:var(--green);font-size:19px;margin:14px 0 6px\">☁️ 雲端跨裝置同步（家長帳號）</h4>"+
-    "<p class=\"visit-note\">免費方案（Cloudflare Workers＋D1）。家長註冊帳號後，進度可上傳雲端，換手機登入下載就回來；<b>不註冊也能照常在裝置上玩</b>，進度碼搬移照舊可用。進度含孩子名字與學習紀錄，註冊上傳即表示家長同意存到雲端。</p>"+
-    "<div style=\"background:#eef8f0;border:1px solid #bfe3c8;border-radius:14px;padding:12px 14px;margin:10px 0;color:#24513a;line-height:1.7\">"+
-    "<b>📌 註冊小提醒（花 10 秒，進度更安心）</b><br>"+
-    "・建議用<b>常用 Email</b> 註冊，比較不會忘記<br>"+
-    "・密碼請<b>記下來或截圖保存</b>；忘記了可用下方「忘記密碼」寄重設連結到 Email<br>"+
-    "・請用<b>收得到信的常用 Email</b>，重設信才寄得到<br>"+
-    "・註冊完成後，馬上按「<b>上傳進度</b>」備份一次<br>"+
-    "・再打開下方「<b>自動同步</b>」，之後就自動幫你備份</div>"+
+    /* 沒登入只看到登入和註冊，登入後只看到備份按鈕（2027-01-02）；雲端網址有預設值，不用給家長看 */
+    "<input id=\"cloudApi\" type=\"hidden\" value=\""+esc2(s.api||"")+"\">"+
+    "<div class=\"cloud-out\">"+
+    "<p class=\"visit-note\">用 Email 註冊後，進度會自動存到雲端，換手機登入就回來。免費，不註冊也能照常玩。</p>"+
     "<div class=\"admin-grid\">"+
-    "<div class=\"admin-field\"><label for=\"cloudApi\">雲端網址（已預設，不用改）</label>"+
-    "<input id=\"cloudApi\" type=\"url\" placeholder=\"雲端網址（家長專區設定）\" value=\""+esc2(s.api||"")+"\"></div>"+
-    "<div class=\"admin-field\"><label for=\"cloudEmail\">家長 Email</label>"+
+    "<div class=\"admin-field\"><label for=\"cloudEmail\">家長 Email（要收得到信）</label>"+
     "<input id=\"cloudEmail\" type=\"email\" autocomplete=\"username\" value=\""+esc2(s.email||"")+"\"></div>"+
     "<div class=\"admin-field\"><label for=\"cloudPass\">密碼（至少 8 碼）</label>"+
     "<input id=\"cloudPass\" type=\"password\" autocomplete=\"current-password\"></div></div>"+
-    "<label style=\"display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:700;line-height:1.6\">"+
-    "<input id=\"cloudConsent\" type=\"checkbox\" style=\"margin-top:4px\"> <span>我是家長（或監護人），同意怪獸學院依<a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">隱私權政策</a>，把孩子的學習進度存到雲端同步。註冊新帳號前請先勾選。</span></label>"+
-    "<div class=\"qactions\" style=\"margin-top:12px\">"+
+    "<label class=\"set-check\"><input id=\"cloudConsent\" type=\"checkbox\"> <span>第一次註冊請勾選：我是家長（或監護人），同意怪獸學院依<a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">隱私權政策</a>，把孩子的名字和學習進度存到雲端。</span></label>"+
+    "<div class=\"qactions\">"+
     "<button class=\"btn solid\" id=\"cloudLogin\" type=\"button\">登入</button>"+
     "<button class=\"btn ghost\" id=\"cloudRegister\" type=\"button\">註冊新帳號</button>"+
-    "<button class=\"btn ghost\" id=\"cloudUpload\" type=\"button\">上傳進度</button>"+
+    "<button class=\"btn ghost\" id=\"cloudForgot\" type=\"button\">忘記密碼</button></div></div>"+
+    "<div class=\"cloud-in\">"+
+    "<label class=\"set-check\"><input id=\"cloudAuto\" type=\"checkbox\" "+(s.auto?"checked":"")+"> <span>自動同步（有新進度時每 5 分鐘上傳一次）</span></label>"+
+    "<div class=\"qactions\">"+
+    "<button class=\"btn solid\" id=\"cloudUpload\" type=\"button\">上傳進度</button>"+
     "<button class=\"btn ghost\" id=\"cloudDownload\" type=\"button\">下載進度</button>"+
-    "<button class=\"btn ghost\" id=\"cloudLogout\" type=\"button\">登出</button>"+
-    "<button class=\"btn ghost\" id=\"cloudForgot\" type=\"button\">忘記密碼</button></div>"+
-    "<label style=\"display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700\">"+
-    "<input id=\"cloudAuto\" type=\"checkbox\" "+(s.auto?"checked":"")+"> 自動同步（登入後每 5 分鐘有變更就上傳）</label>"+
+    "<button class=\"btn ghost\" id=\"cloudLogout\" type=\"button\">登出</button></div></div>"+
     "<p class=\"cloud-status\" id=\"cloudSyncStatus\" role=\"status\">"+
     (s.token?("已登入："+esc2(s.email||"")+(s.lastSync?"・上次同步 "+new Date(s.lastSync).toLocaleString("zh-TW"):"")):"尚未登入")+"</p>";
   host.appendChild(box);
   if(s.token&&s.conflict)setTimeout(function(){markConflict(s.conflict)},0);
-  function status(t){el("cloudSyncStatus").textContent=t}
+  function syncUI(){box.classList.toggle("is-in",!!cloudState().token);if(window.__settingsRefresh)window.__settingsRefresh()}
+  function status(t){el("cloudSyncStatus").textContent=t;syncUI()}
+  syncUI();
   function readForm(){
     var st=cloudState();
     st.api=el("cloudApi").value.trim();st.email=el("cloudEmail").value.trim();
@@ -282,7 +277,7 @@ function renderCloud(){
         delete s2.cloudAt;delete s2.lastSync;delete s2.lastCode;delete s2.conflict;
         cloudSaveState(s2);el("cloudPass").value="";
         status(label==="註冊"
-          ?("註冊完成！已登入："+s2.email+"。請馬上按「上傳進度」備份一次，再打開下方「自動同步」。")
+          ?("註冊完成！已登入："+s2.email+"。請馬上按「上傳進度」備份一次，再打開「自動同步」。")
           :("已登入："+s2.email+"，可以上傳或下載進度了。"));
       }).catch(function(e){status(label+"失敗："+e.message)});
   }

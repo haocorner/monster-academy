@@ -232,6 +232,17 @@ if(typeof scoreSpeak==="function"&&typeof window.__scoreSpeak2==="function"){
 }
 
 /* ── 設定列 UI（跟讀區）── */
+/* 家長專區的中文聲音：神經語音和手機內建放同一個選單（86 號檔處理選擇） */
+var EDGE_ZH=[["zh-TW-HsiaoChenNeural","曉臻（女聲，推薦）"],["zh-TW-HsiaoYuNeural","曉雨（女聲）"],["zh-TW-YunJheNeural","雲哲（男聲）"]];
+function zhMerged(sel,list){
+  var edge=cfg.engine!=="browser",now=edge?"edge:"+cfg.edgeVoice:"web:"+cfg.zhVoice;
+  function opt(v,t){v=String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");t=String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");return '<option value="'+v+'">'+t+"</option>"}
+  sel.innerHTML='<optgroup label="像真人的聲音（要網路）">'+EDGE_ZH.map(function(v){return opt("edge:"+v[0],v[1])}).join("")+
+    '</optgroup><optgroup label="手機內建的聲音">'+opt("web:","自動挑最好的")+
+    list.map(function(v){return opt("web:"+v.name,v.name)}).join("")+"</optgroup>";
+  sel.value=now;
+  if(sel.selectedIndex<0)sel.value=edge?"edge:"+EDGE_ZH[0][0]:"web:"; /* 存的聲音這台沒有 */
+}
 function buildVoiceSelects(){
   [["voiceEnSel","en"],["voiceZhSel","zh"],["homeVoiceEnSel","en"],["homeVoiceZhSel","zh"]].forEach(function(pair){
     var sel=el(pair[0]);if(!sel)return;
@@ -244,6 +255,7 @@ function buildVoiceSelects(){
     if(wrap)wrap.style.display="";
     var cur=pair[1]==="en"?cfg.enVoice:cfg.zhVoice;
     list.sort(function(a,b){return voiceScore(b,pair[1]==="en"?"en-US":"zh-TW")-voiceScore(a,pair[1]==="en"?"en-US":"zh-TW")});
+    if(pair[0]==="homeVoiceZhSel"){zhMerged(sel,list);return}
     sel.innerHTML='<option value="">自動挑最好的</option>'+list.map(function(v,i){
       return '<option value="'+v.name.replace(/"/g,"&quot;")+'"'+
         (v.name===cur?" selected":"")+">"+(i===0?"推薦・":"")+v.name+"（"+v.lang+"）</option>";

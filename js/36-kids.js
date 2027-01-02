@@ -128,15 +128,11 @@ function renderEntry(){
     return '<button type="button" class="kid-row" data-id="'+esc(k.id)+'">'+art(k.petId)+'<span class="kid-name">'+kidLine(k)+'</span><span class="kid-go">接著玩</span></button>'}).join("");
 }
 
-/* ── 家長專區 → 設定 → 孩子檔案（放在刪除帳號前面） ── */
+/* ── 家長專區 → 設定 → 孩子檔案（位置在 88 號檔） ── */
 var pbox=document.getElementById("parentCat-eye"),pcard=null;
 if(pbox){
-  var head=document.createElement("div");head.className="parent-sub-head";
-  head.innerHTML="<h3>孩子檔案</h3><p>兄弟姊妹共用一台裝置，各自的進度分開存。</p>";
   pcard=document.createElement("div");pcard.className="panel kids-parent";pcard.id="kidsParent";
-  var del=document.getElementById("delAccount"),delHead=del&&del.previousElementSibling;
-  var before=(delHead&&delHead.classList.contains("parent-sub-head"))?delHead:del;
-  pbox.insertBefore(head,before||null);pbox.insertBefore(pcard,before||null);
+  pbox.appendChild(pcard);
   pcard.addEventListener("click",function(e){
     var b=e.target.closest("[data-kp]");if(!b)return;
     var k=b.getAttribute("data-kp"),id=b.getAttribute("data-id");
@@ -153,9 +149,9 @@ function renderParent(){
       +'<button type="button" class="btn ghost" data-kp="go" data-id="'+esc(k.id)+'">切換</button>'
       +'<button type="button" class="btn ghost kid-del" data-kp="del" data-id="'+esc(k.id)+'">刪除</button></span></div>'});
   h+="</div>";
-  if(!s.kids.length)h+='<p class="kids-empty">目前只有一位小朋友。按「新增一位小朋友」會先存好現在的進度，再回到開頭畫面建立新的；孩子也可以在小怪獸面板按「換小朋友」切換。</p>';
+  if(!s.kids.length)h+='<p class="kids-empty">兄弟姊妹共用這台時，各自的怪獸和進度分開存。新增時會先存好現在的進度。</p>';
   h+='<button type="button" class="btn ghost kids-add" data-kp="add">'+iconSVG("name-tag","btn-ic")+'新增一位小朋友</button>'
-    +'<p class="kids-note">進度碼、刪除帳號只對「使用中」的小朋友；家長密碼、護眼和行事曆設定大家共用。</p>';
+    +'<p class="kids-note">備份和刪除只對「使用中」的小朋友；家長密碼、護眼和行事曆大家共用。</p>';
   pcard.innerHTML=h;
 }
 function renderAll(){renderEntry();renderParent();if(!modal.classList.contains("hidden"))renderModal()}

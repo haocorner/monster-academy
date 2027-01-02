@@ -58,7 +58,7 @@ var ITEMS=[
  ["detail","ic-target","學習","明細・月報・弱點"],
  ["reward","ic-trophy","獎勵","規則與兌換"],
  ["letter","ic-doc","敲敲話","寫信給孩子"],
- ["eye","ic-clock","設定","護眼・備份・密碼"],
+ ["eye","ic-clock","設定","護眼・朗讀・備份"],
  ["msg","ic-books","說明","指南・更新・留言"]
 ];
 var grid=document.createElement("div");grid.className="parent-grid";grid.id="parentGrid";

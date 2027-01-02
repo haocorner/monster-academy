@@ -312,53 +312,29 @@ window.__festDailyQuestions=function(g){
 };
 /* ── 家長後台：節慶主題設定 ── */
 function festRenderAdmin(){
-  var grid=document.getElementById("festAdminGrid");
-  if(!grid)return;
+  var sel=document.getElementById("festModeSelect");
+  if(!sel)return;
   var y=new Date().getFullYear();
   var cal={};
   window.__festCal.yearCalendar(y).forEach(function(x){cal[x.id]=x});
   var order=window.__festCal.yearCalendar(y).map(function(x){return x.id});
-  grid.innerHTML=order.map(function(id){
-    var f=FEST[id],c=cal[id];
-    var range=c?(c.start.getTime()===c.end.getTime()?festFmt(c.day)
-      :festFmt(c.start)+" – "+festFmt(c.end)):"";
-    return '<button class="fest-admin-btn'+(festCurrent===id?" on":"")
-      +'" type="button" data-fest-preview="'+id+'">'
-      +'<span class="sw"><i style="background:'+f.a+'"></i><i style="background:'+f.b
-      +'"></i><i style="background:'+f.c+'"></i></span>'
-      +esc(f.name)+"<small>今年 "+esc(range)+"・點我預覽</small></button>";
-  }).join("");
-  grid.querySelectorAll("[data-fest-preview]").forEach(function(b){
-    b.onclick=function(){
-      applyFest(b.dataset.festPreview,{preview:true});
-      var msg=document.getElementById("festFormMsg");
-      if(msg)msg.textContent="正在預覽「"+FEST[b.dataset.festPreview].name
-        +"」主題，捲到頁面最上方看版面；按「結束預覽」回到自動排程。";
-      toast("預覽"+FEST[b.dataset.festPreview].name+"主題中");
-    };
-  });
-  var sel=document.getElementById("festModeSelect");
-  if(sel){
-    /* 選單補上各節慶強制選項（只建一次） */
-    if(!sel.dataset.built){
-      order.forEach(function(id){
-        var o=document.createElement("option");
-        o.value=id;o.textContent="固定顯示："+FEST[id].name+"主題";
-        sel.appendChild(o);
-      });
-      sel.dataset.built="1";
-    }
-    sel.value=festOverride||"";
+  /* 一個選單同時管固定顯示和預覽（2027-01-02 取代 16 顆預覽按鈕），只建一次 */
+  if(!sel.dataset.built){
+    order.forEach(function(id){
+      var c=cal[id],o=document.createElement("option");
+      o.value=id;o.textContent="一直顯示"+FEST[id].name+(c?"（今年 "+(c.start.getTime()===c.end.getTime()?festFmt(c.day)
+        :festFmt(c.start)+" – "+festFmt(c.end))+"）":"");
+      sel.appendChild(o);
+    });
+    sel.dataset.built="1";
   }
+  sel.value=festPreview||festOverride||"";
   var status=document.getElementById("festStatus");
   if(status){
-    var todayId=window.__festCal.activeOn(new Date());
     var next=window.__festCal.nextFestival(new Date());
-    status.innerHTML="目前顯示：<b>"+(festCurrent?FEST[festCurrent].name+"主題":"平常版")+"</b>"
-      +(festPreview?"（家長預覽中）":festOverride==="none"?"（家長設定平常版）"
-        :festOverride?"（家長固定顯示）":"（自動依行事曆）")
-      +"・今天行事曆：<b>"+(todayId?FEST[todayId].name:"平常日")+"</b>"
-      +(next&&FEST[next.id]?"・下一個節慶：<b>"+FEST[next.id].name+"</b>（"+festFmt(next.day)+"）":"");
+    status.innerHTML="現在是 <b>"+(festCurrent?FEST[festCurrent].name+"主題":"平常版")+"</b>"
+      +(festPreview?"（預覽中）":"")
+      +(next&&FEST[next.id]?"，下一個節慶是 "+FEST[next.id].name+"（"+festFmt(next.day)+"）":"");
   }
   var endBtn=document.getElementById("festPreviewEnd");
   if(endBtn)endBtn.classList.toggle("hidden",!festPreview);
@@ -371,10 +347,17 @@ function festRenderAdmin(){
     applyFest(festAutoId());
     var msg=document.getElementById("festFormMsg");
     if(msg)msg.textContent=festOverride==="none"
-      ?"已設定為平常版，節慶期間也不會換裝；想恢復自動，選「自動依台灣行事曆」再套用。"
+      ?"已設定為平常版，節慶期間也不會換裝；想恢復自動，選「自動」再套用。"
       :festOverride?"已固定顯示「"+FEST[festOverride].name+"」主題，直到家長改回自動為止。"
-      :"已回到自動依台灣行事曆，節慶到了會自動換裝，過後自動回平常版。";
+      :"已改成自動，節慶到了會自動換裝，過後自動回平常版。";
     toast("節慶主題設定已套用");
+  };
+  var go=document.getElementById("festPreviewGo");
+  if(go)go.onclick=function(){
+    var id=document.getElementById("festModeSelect").value,msg=document.getElementById("festFormMsg");
+    if(!FEST[id]){msg.textContent="先在上面選一個節慶，再按預覽。";return}
+    applyFest(id,{preview:true});
+    msg.textContent="正在預覽「"+FEST[id].name+"」，按「回到怪獸學院」就看得到首頁的樣子；看完按「結束預覽」。";
   };
   var end=document.getElementById("festPreviewEnd");
   if(end)end.onclick=function(){applyFest(festAutoId())};

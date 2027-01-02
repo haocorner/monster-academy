@@ -23,17 +23,12 @@ var link=location.origin+location.pathname.replace(/[^/]*$/,"")+"parent.html";
 var box=document.createElement("div");
 box.className="progress-code";box.id="parentLinkBox";
 box.innerHTML=
- '<h4 style="color:var(--green);font-size:19px;margin:0 0 6px">🔗 家長專區連結</h4>'+
- '<p class="visit-note">家長手機打開這個連結，可以加入主畫面，圖示名稱是「家長專區」，和孩子版分開。第一次用要輸入孩子手機產生的邀請碼。</p>'+
- '<p style="word-break:break-all;font-weight:900;color:var(--green);background:var(--mint,#e7f6ec);border-radius:14px;padding:12px 14px;margin:10px 0" id="parentLinkText">'+link+'</p>'+
- '<div class="qactions" style="display:flex;gap:8px;flex-wrap:wrap">'+
- '<button class="btn solid" id="parentLinkCopy" type="button">複製家長連結</button>'+
- '<button class="btn solid-o" id="parentLinkShare" type="button">分享到 LINE／訊息</button></div>'+
- '<p class="visit-note" style="margin-top:12px">有註冊家長帳號的，也可以在兩支手機登入同一個帳號，用下面的「雲端跨裝置同步」。</p>';
-/* 連結卡放「設定」最上方、不進摺疊（2026-12-22 修：原本被精簡程式收進摺疊卡找不到） */
-var head=host.querySelector(".parent-cat-head");
-if(head&&head.parentNode===host)host.insertBefore(box,head.nextSibling);
-else host.insertBefore(box,host.firstChild);
+ '<p class="visit-note" style="margin:0 0 8px">已經連接過的家長手機，用這個連結可以再打開家長專區，也能加入主畫面。</p>'+
+ '<p class="set-link" id="parentLinkText">'+link+'</p>'+
+ '<div class="qactions">'+
+ '<button class="btn ghost" id="parentLinkCopy" type="button">複製家長連結</button>'+
+ '<button class="btn ghost" id="parentLinkShare" type="button">分享家長連結</button></div>';
+host.appendChild(box); /* 位置在 88 號檔 */
 
 var copyBtn=document.getElementById("parentLinkCopy");
 copyBtn.addEventListener("click",function(){
