@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [t/dbg.mjs]
+        s: [t/refresh.mjs, tools/smoke.mjs]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
