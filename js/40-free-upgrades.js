@@ -87,7 +87,7 @@ var pcEl=document.getElementById("progressCode"),tipEl=document.getElementById("
 var codeBox=(tipEl&&tipEl.parentNode)||(pcEl&&pcEl.closest&&pcEl.closest(".progress-code"))||document.querySelector(".progress-code");
 if(codeBox&&!document.getElementById("qrMoveBtn")){
   var row=document.createElement("div");row.className="qactions qr-row";
-  row.innerHTML='<button class="btn ghost" type="button" id="qrMoveBtn">顯示 QR code（換裝置掃描開站）</button>';
+  row.innerHTML='<button class="btn ghost" type="button" id="qrMoveBtn">顯示網站 QR code</button>';
   var tip=document.getElementById("backupTip");
   codeBox.insertBefore(row,tip&&tip.parentNode===codeBox?tip.nextSibling:null);
   document.getElementById("qrMoveBtn").onclick=showQR;

@@ -7,7 +7,7 @@ const openRow=async(p,n)=>{if(!await row(p,n).evaluate(e=>e.open))await row(p,n)
 const fold=async(p,t)=>{const f=p.locator('.pfold-sm',{has:p.locator(`> summary b:text-is("${t}")`)});if(!await f.evaluate(e=>e.open))await f.locator('> summary').click()};
 try{
  // 舊設定照用
- let {ctx,p}=await open(b,url,{seed:{'ma-voice-v1':JSON.stringify({rate:'slow',enVoice:'',zhVoice:'',engine:'edge',edgeVoice:'zh-TW-YunJheNeural'}),'ma-cal-events':JSON.stringify([{id:'a',title:'數學小考',kind:'考試日',start:'2027-03-02',end:'',note:''}]),'ma-fest-override':'none'}});
+ let {ctx,p}=await open(b,url,{seed:{'ma-voice-v1':JSON.stringify({rate:'slow',enVoice:'',zhVoice:'',engine:'edge',edgeVoice:'zh-TW-YunJheNeural'})},pre:()=>{LS.calEvents=[{id:'a',title:'數學小考',kind:'考試日',start:'2027-03-02',end:'',note:''}];festSaveOverride('none')}});
  const nav=()=>p.evaluate(()=>{const g=document.querySelector('.nav-in a[href="#top"]');g&&g.click()});await nav();
  await p.evaluate(()=>document.getElementById('parentHomeSettings').click());await p.waitForTimeout(600);
  ok('按首頁設定看到清單',await p.isVisible('#settingsList')&&!(await p.isVisible('#parentSummary')));

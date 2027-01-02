@@ -3275,14 +3275,20 @@ body.parent-page[data-parent-cat=eye]:not(.parent-demo) .parent-summary,body.par
 .set-title{margin:18px 4px 8px;font-size:15px;font-weight:800;color:#5b6872}
 .set-title:first-child{margin-top:4px}
 .set-card{background:#fff;border:1px solid #e1e7ec;border-radius:16px;overflow:hidden}
-body.parent-page #parents .set-row{margin:0;border:0;border-radius:0;box-shadow:none}
-body.parent-page #parents .set-row+.set-row{border-top:1px solid #e9eef1}
-body.parent-page #parents .set-row>summary{min-height:56px;padding:10px 40px 10px 14px;border-bottom:0}
+body.parent-page #parents .set-card>.set-row{margin:0;border:0;border-radius:0;box-shadow:none}
+body.parent-page #parents .set-card>.set-row+.set-row{border-top:1px solid #e9eef1}
+body.parent-page #parents .set-card>.set-row>summary{min-height:56px;padding:10px 40px 10px 14px;border-bottom:0}
 .set-row>summary svg{width:26px;height:26px;flex:none}
-.set-row>summary small{margin-left:auto;text-align:right;font-size:14.5px;color:#5b6872}
-body.parent-page #parents .set-body{margin:0;padding:2px 14px 16px}
-body.parent-page #parents .set-body>*{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.pfold.set-row>summary small{margin-left:auto;text-align:right;font-size:14.5px;color:#5b6872}
+body.parent-page #parents .set-card>.set-row>.set-body{margin:0;padding:2px 14px 16px}
+body.parent-page #parents .set-card .set-body>:not(.pfold){border:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:0}
 body.parent-page #parents .set-body .pfold-sm{margin:12px 0 0;border:1px solid #e1e7ec;border-radius:12px;box-shadow:none;background:#fff}
+body.parent-page #parents .set-body .pfold-sm>.set-sub{margin:0;padding:12px 14px 14px}
+.set-body p{font-size:14px;line-height:1.6}
+.set-body .set-sub>:first-child,.set-sub>*>:first-child{margin-top:0!important}
+.set-body input[type=email],.set-body input[type=password],.set-body textarea{width:100%;box-sizing:border-box}
+.set-body .admin-check{display:flex;align-items:center;gap:10px;margin:0}
+.set-body .qactions+p{margin-top:12px!important}
 .set-body h4[hidden]{display:none!important}
 .set-rate{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700}
 .set-rate .voice-rate{flex:1;min-height:44px;border:1.5px solid #cfd8de;border-radius:10px}
