@@ -1,0 +1,50 @@
+怪獸學院全站掃描（本機，寬度 390/320）
+
+✓ 程式錯誤：0
+
+✓ 檔案載不到：0
+
+✗ 版面（吃字／超出畫面）：29
+  [390] resource:worksheet 吃字(截斷): span.mf-s in #wsPreview 5>1 "/"
+  [390] resource:worksheet 吃字(上下截): span.mf-s in #wsPreview 16>1 "/"
+  [390] parent:detail 吃字(截斷): small in #parentCat-detail 168>139 "每一題的對錯、答案與解析"
+  [390] parent:reward 吃字(上下截): p.pdesc-clamp in #parentCat-reward 157>45 "設定多個獎勵規則：孩子達成條件時會跳慶祝，獎勵會記成「待兌換"
+  [390] parent:letter 吃字(截斷): div.lt-text in #letterList 1768>328 "歡迎加入怪獸學院！我是姊姊，以後陪你一起複習功課。 ・每天 "
+  [390] parent:msg 吃字(截斷): p in #updateLog 1428>280 "設定改成一列一項，右邊直接看得到目前狀態，要改再點開。中文聲"
+  [390] parent:msg 吃字(截斷): p in #updateLog 1274>280 "打開或切回怪獸學院時會檢查有沒有新版，先在背後下載好，等小朋"
+  [390] parent:msg 吃字(截斷): p in #updateLog 1814>280 "朗讀：數學的分數會唸成「4分之3」；作答、切到別的 App、"
+  [390] parent:msg 吃字(截斷): p in #updateLog 714>280 "按餵點心時「我的寵物」視窗不會再關掉，視窗裡會寫餵了幾次、還"
+  [390] parent:msg 吃字(截斷): p in #updateLog 364>280 "清掉沒在用的舊樣式和舊程式，畫面、玩法和進度都不變。"
+  [390] parent:msg 吃字(上下截): p.visit-note.pdesc-clamp in #visitStatsBox 112>45 "全站數字由免費計數服務 hits.sh 統計：每台裝置每天只"
+  [320] resource:worksheet 吃字(截斷): span.mf-s in #wsPreview 5>1 "/"
+  [320] resource:worksheet 吃字(上下截): span.mf-s in #wsPreview 16>1 "/"
+  [320] parent:overview 短按鈕文字擠成多行: span in #parentReport 2 行 "累計練習題數"
+  [320] parent:overview 短按鈕文字擠成多行: span in #parentReport 2 行 "已學會的錯題"
+  [320] parent:reward 吃字(上下截): p.pdesc-clamp in #parentCat-reward 202>45 "設定多個獎勵規則：孩子達成條件時會跳慶祝，獎勵會記成「待兌換"
+  [320] parent:letter 吃字(截斷): div.lt-text in #letterList 1768>258 "歡迎加入怪獸學院！我是姊姊，以後陪你一起複習功課。 ・每天 "
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "1 年級"
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "2 年級"
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "3 年級"
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "4 年級"
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "5 年級"
+  [320] parent:msg 文字溢出框: div.bank-grade in #bankMatrix 38>29 "6 年級"
+  [320] parent:msg 吃字(截斷): p in #updateLog 1428>210 "設定改成一列一項，右邊直接看得到目前狀態，要改再點開。中文聲"
+  [320] parent:msg 吃字(截斷): p in #updateLog 1274>210 "打開或切回怪獸學院時會檢查有沒有新版，先在背後下載好，等小朋"
+  [320] parent:msg 吃字(截斷): p in #updateLog 1814>210 "朗讀：數學的分數會唸成「4分之3」；作答、切到別的 App、"
+  [320] parent:msg 吃字(截斷): p in #updateLog 714>210 "按餵點心時「我的寵物」視窗不會再關掉，視窗裡會寫餵了幾次、還"
+  [320] parent:msg 吃字(截斷): p in #updateLog 364>210 "清掉沒在用的舊樣式和舊程式，畫面、玩法和進度都不變。"
+  [320] parent:msg 吃字(上下截): p.visit-note.pdesc-clamp in #visitStatsBox 157>45 "全站數字由免費計數服務 hits.sh 統計：每台裝置每天只"
+
+✓ 圖片圖示異常：0
+
+✓ 按鍵被蓋住：0
+
+✓ 按鍵沒反應：0
+
+✓ 出題／算式：0
+
+點過按鍵 90 個；為了不改動存檔而略過：quiz:trace: 清除重描、resource:worksheet: 📝 列印模擬考卷、resource:worksheet: 列印、parent:overview: 說明 指南・更新・留言、parent:detail: 說明 指南・更新・留言、parent:detail: 下載月報（可列印）、parent:reward: 說明 指南・更新・留言、parent:letter: 說明 指南・更新・留言、parent:letter: 寄出信件、parent:letter: 刪除、parent:eye: 說明 指南・更新・留言、parent:eye: 存成備份檔／分享、parent:eye: 從備份檔還原、parent:eye: 還原進度、parent:eye: 登入、parent:eye: 註冊新帳號、parent:eye: 好同學 登入雲端才能用、parent:eye: 刪除帳號、parent:msg: 說明 指南・更新・留言
+產題 16020 題，有算式 12651 題
+
+共 29 個問題
+exit 1
