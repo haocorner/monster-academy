@@ -1,0 +1,26 @@
+name: autoupd
+on:
+  push:
+    branches: ['claude/auto-update-test-20270102']
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [new, main]
+        n: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps webkit > /dev/null
+          [ "${{ matrix.v }}" = main ] && git checkout origin/main -- js sw.js index.html css || true
+          sed -i "s/p.on('pageerror'/p.on('requestfailed', r => { if (r.url().startsWith(url)) console.log('FAILREQ', r.url(), r.failure()?.errorText); }); p.on('framenavigated', f => console.log('NAV', f.url())); p.on('pageerror'/" t/smoke-webkit.mjs tools/smoke.mjs
+      - run: for i in 1 2 3; do echo "round $i"; node t/smoke-webkit.mjs || echo "ROUNDFAIL"; done
