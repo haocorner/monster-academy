@@ -1,0 +1,5 @@
+eye eye,eye,false,parentCat-eye 
+detail detail,detail,true,parentCat-detail 
+letter letter,letter,true,parentCat-letter 
+overview overview,overview,true,parentCat-overview 
+exit 0
