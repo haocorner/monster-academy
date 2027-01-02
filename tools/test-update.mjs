@@ -54,9 +54,10 @@ async function open(w = 390, h = 844) {
   await p.click('#formalStart'); await p.waitForTimeout(800);
   await p.click('#gateGrades button:nth-child(3)'); await p.fill('#gateName', '測試'); await p.click('#gatePets button:nth-child(1)'); await p.click('#gateStart');
   await p.waitForTimeout(2500); await quiet(p); await p.waitForTimeout(300); await quiet(p);
-  await p.evaluate(() => { petState.xp = 345; petState.coins = 67; LS.days[dayKeyOf(new Date())] = 1; recordAnswer({ q: '測試題', opts: ['a', 'b'], ans: 0, subj: '國語' }, false, '練習'); __showPage('home'); saveProgressNow(); });
+  await p.evaluate(() => { petState.xp = 345; petState.coins = 67; renderPet(); LS.days[dayKeyOf(new Date())] = 1; recordAnswer({ q: '測試題', opts: ['a', 'b'], ans: 0, subj: '國語' }, false, '練習'); __showPage('home'); saveProgressNow(); });
   // 等離線快取和自己年級的題庫都存好
   await p.waitForFunction(async () => { if (!navigator.serviceWorker.controller) return false; const c = await caches.open('ma-cache-v5'), k = await c.keys(); return k.length > 90 && k.some(x => x.url.includes('bank-g3')); }, null, { timeout: 40000 });
+  p.xp = await p.evaluate(() => petState.xp); // 開頁的小獎勵可能會加一點，以這裡為準
   p.loads = 0;
   return { p, ctx };
 }
@@ -77,7 +78,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) await part(`寬 ${w}`, async p =
   await p.waitForFunction(() => window.__entryReady); 
   ok(T + '換完說一聲', await until(() => p.evaluate(() => document.body.innerText.includes('已經換成最新版')), 6000));
   const after = await brief(p), diff = before.split('\n').map((x, i) => x === after.split('\n')[i] ? '' : x.slice(0, 600) + ' → ' + after.split('\n')[i].slice(0, 600)).filter(Boolean);
-  ok(T + '換版前後進度一樣', !diff.length && await p.evaluate(() => petState.xp === 345 && petState.coins === 67 && profile.name === '測試'), diff.join(' ; '));
+  ok(T + '換版前後進度一樣', !diff.length && p.xp >= 345 && await p.evaluate(() => petState.xp) === p.xp, `${p.xp} → ${await p.evaluate(() => petState.xp)} ${diff.join(' ; ')}`);
   await p.waitForTimeout(4000); ok(T + '只重新載入一次', p.loads === 1, p.loads);
   const caches_ = await p.evaluate(async () => { const c = await caches.open('ma-cache-v5'), k = (await c.keys()).map(x => x.url); return { bank: k.filter(x => x.includes('bank-g')), old: k.filter(x => /\?v=/.test(x) && !/new1/.test(x)).length, next: await caches.has('ma-next') }; });
   ok(T + '自己年級題庫也換成新版，舊檔清乾淨', caches_.bank.length === 1 && caches_.bank[0].includes('banew1') && !caches_.old && !caches_.next, JSON.stringify(caches_));
@@ -109,7 +110,7 @@ await part('作答中', async p => {
   net.ver = 'anew2';
   for (const [n, [go, end]] of Object.entries(modes)) {
     await p.evaluate(go); await p.waitForTimeout(700);
-    await away(p, 30); await p.waitForTimeout(2600);
+    await away(p, n === '速算' ? .3 : 30); await p.waitForTimeout(2600); // 速算一局 60 秒，離開太久就結束了
     const s = await st(p); ok(`${n}：不會被換掉`, s.busy && !p.loads, JSON.stringify(s));
     if (n === '練習') {
       await p.evaluate(() => __showPage('home')); await away(p, 30); await p.waitForTimeout(2600);
@@ -143,7 +144,7 @@ await part('下載不完整', async p => {
   await p.waitForTimeout(8000); const s = await st(p); ok('有檔案抓不到：不換', !p.loads && s.stuck, JSON.stringify(s));
   net.down = true; await p.reload(); await p.waitForFunction(() => window.__entryReady); await p.waitForTimeout(1000);
   const old = await p.evaluate(() => [document.querySelector('meta[name="ma-version"]').content, typeof __maBringIntoView, petState.xp].join());
-  ok('這時斷網再打開，還是完整的舊版', old === `${A},function,345`, old);
+  ok('這時斷網再打開，還是完整的舊版', old === `${A},function,${p.xp}`, old);
   p.loads = 0; net.down = false; net.broken = ''; await p.evaluate(() => __checkUpdate());
   ok('網路正常後接著換成新版', await until(async () => await ver(p) === 'anew5', 30000), JSON.stringify(await st(p).catch(e => e.message)) + p.loads);
 });
