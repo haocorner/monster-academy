@@ -1,7 +1,7 @@
 name: settings-shots
 on:
   push:
-    branches: [t/after.mjs, t/flow.mjs]
+    branches: ['claude/settings-test-20270102']
 permissions:
   contents: write
 jobs:
