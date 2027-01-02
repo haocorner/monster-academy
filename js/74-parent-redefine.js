@@ -111,7 +111,7 @@ if(host&&!$("parentInviteBox")){
    '<p class="visit-note" id="inviteStatus" role="status" style="margin-top:10px">'+
    (linked?"":st.childToken?"這支手機會把進度傳給用邀請碼連接的家長手機。":"")+'</p>'+
    '<details class="invite-redeem" style="border-top:2px dashed var(--line,#cfe6d6);margin-top:14px;padding-top:14px">'+
-   '<summary style="cursor:pointer;font-weight:800;color:var(--green);min-height:32px">'+(linked?"改連另一位孩子":"這支是家長手機？輸入邀請碼")+'</summary>'+
+   '<summary style="cursor:pointer;font-weight:800;color:var(--green);min-height:44px;display:flex;align-items:center">'+(linked?"改連另一位孩子":"這支是家長手機？輸入邀請碼")+'</summary>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
    '<input id="inviteInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="8 碼邀請碼" aria-label="邀請碼" style="flex:1 1 160px;padding:12px;border:1px solid #bfe3c8;border-radius:12px;font-size:20px;letter-spacing:4px;text-align:center">'+
    '<button class="btn solid" id="inviteRedeem" type="button">連接孩子</button></div></details>';
