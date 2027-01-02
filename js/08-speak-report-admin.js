@@ -558,7 +558,7 @@ function renderAdminLock(){
     :"看報告不用密碼；改獎勵、敲敲話、護眼、進度碼或雲端設定前，請輸入家長密碼，避免孩子自己改。";
   var state=$("parentCodeState");
   if(state)state.textContent=LS.parentCodeHash
-    ?(isParentDevice()?"家長密碼已設定：看報告免密碼，改設定解鎖一次記住 30 天；按「立即上鎖」會立刻清除。密碼只以雜湊存在這台裝置，不存明文。":"家長密碼已設定：看報告免密碼，每次開啟頁面後改設定要先輸入密碼。密碼只以雜湊存在這台裝置，不存明文。")
+    ?(isParentDevice()?"改設定要輸入密碼，輸入一次記住 30 天；按「立即上鎖」就要重新輸入。":"每次打開網站後，第一次改設定要輸入密碼。")
     :"尚未設定家長密碼。";
   var clear=$("parentCodeClear"),relock=$("adminRelock");
   if(clear)clear.classList.toggle("hidden",!LS.parentCodeHash);

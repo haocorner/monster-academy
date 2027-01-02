@@ -15,7 +15,8 @@ function cloudOn(){try{return JSON.parse(ls("ma-cloud-v1")||"{}")}catch(e){retur
 function sub(title,nodes){
   var d=document.createElement("details");d.className="pfold pfold-sm";
   d.innerHTML="<summary><b></b></summary>";d.querySelector("b").textContent=title;
-  nodes.forEach(function(n){if(n)d.appendChild(n)});
+  var inn=document.createElement("div");inn.className="set-sub";d.appendChild(inn);
+  nodes.forEach(function(n){if(n)inn.appendChild(n)});
   return d;
 }
 function backup(){
@@ -85,7 +86,7 @@ GROUPS.forEach(function(g){
     var body=d.querySelector(".set-body");
     els.forEach(function(e){body.appendChild(e);
       /* 和列名重覆的小標題不再顯示 */
-      var h=e.firstElementChild;if(h&&h.tagName==="H4")h.hidden=true});
+      var h=e.querySelector(":scope > h4");if(h)h.hidden=true});
     rows.push([d.querySelector("small"),r[3]]);card.appendChild(d);
   });
   if(card.children.length){wrap.appendChild(t);wrap.appendChild(card)}
