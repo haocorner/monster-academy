@@ -1,0 +1,170 @@
+高度 3288 
+ H3 設定
+DIV#parentSettingsPanel 
+ H4 ⚙️ 朗讀設定
+  SELECT#homeVoiceEngine 
+  SELECT#homeEdgeVoiceSel 
+  SELECT#homeVoiceZhSel 
+  SELECT#homeVoiceEnSel 
+  BUTTON#homeVoiceTryZh 🔊 試聽中文
+  BUTTON#homeVoiceTryEn 🔊 試聽英文
+  BUTTON#homeVoiceStop ⏹ 停止
+ P#homeVoiceStatus 
+DIV#parentInviteBox 
+ H4 連接爸媽手機
+  BUTTON#inviteCreate 產生邀請碼
+ P#inviteCodeShow 
+  A#inviteLine 傳到 LINE
+  BUTTON#inviteShare 其他分享方式
+ DIV#linkedPhones 
+  P#linkedPhonesText 
+  BUTTON#inviteDisconnect 中斷所有家長手機
+ P#inviteStatus 
+ DETAILS 這支是家長手機？輸入邀請碼連接孩子
+  SUMMARY 這支是家長手機？輸入邀請碼
+   INPUT#inviteInput 
+   BUTTON#inviteRedeem 連接孩子
+DIV#parentLinkBox 
+ H4 🔗 家長專區連結
+ P#parentLinkText 
+  BUTTON#parentLinkCopy 複製家長連結
+  BUTTON#parentLinkShare 分享到 LINE／訊息
+ H4 月報詳細分析
+ H4 設定（示範）
+DETAILS[open] 護眼玩多久休息一次
+          護眼時間設定免費
+          設
+ SUMMARY 護眼玩多久休息一次
+ DIV#eyeCareSettings 
+  H4 護眼時間設定免費
+     INPUT#eyeEnabled 
+     SPAN#eyeStatus 已玩 3 秒，還剩 19 分 57 秒 休息
+    INPUT#eyePlayRange 
+    INPUT#eyePlayMin 
+    INPUT#eyeRestRange 
+    INPUT#eyeRestMin 
+   BUTTON#eyeSave 儲存護眼設定
+   BUTTON#eyeRestNow 立即開始休息
+   BUTTON#eyeResetTimer 重新計時
+  P#eyeFormMsg 
+DETAILS 節慶與行事曆節慶主題、學校考試與活動
+          節慶主題設定
+    
+ SUMMARY 節慶與行事曆節慶主題、學校考試與活動
+ DIV#festSettings 
+  H4 節慶主題設定
+  P#festStatus 
+    SELECT#festModeSelect 
+   BUTTON#festModeSave 套用顯示方式
+   BUTTON#festPreviewEnd 結束預覽
+  P#festFormMsg 
+  DIV#festAdminGrid 
+ DIV#calSettings 
+  H4 行事曆自訂行程
+    INPUT#calTitle 
+    SELECT#calKind 
+    INPUT#calStart 
+    INPUT#calEnd 
+    INPUT#calNote 
+   BUTTON#calSave 新增行程
+   BUTTON#calCancel 取消編輯
+  P#calFormMsg 
+  DIV#calAdminList 
+DETAILS 備份與安全進度碼、備份檔、家長密碼
+        保存進度（進度碼）
+    
+ SUMMARY 備份與安全進度碼、備份檔、家長密碼
+  H4 保存進度（進度碼）
+  TEXTAREA#progressCode 
+   BUTTON#makeCode 產生進度碼
+   BUTTON#copyCode 複製進度碼
+   BUTTON#restoreCode 還原進度
+   BUTTON#rescueSpare 
+   BUTTON#backupFile 存成備份檔／分享
+   BUTTON#backupPick 從備份檔還原
+  P#backupTip 
+   BUTTON#qrMoveBtn 顯示 QR code（換裝置掃描開站）
+  H4 家長密碼
+  P#parentCodeState 
+    INPUT#parentCodeNew 
+   BUTTON#parentCodeSave 更新家長密碼
+   BUTTON#parentCodeClear 清除密碼並重設
+   BUTTON#adminRelock 立即上鎖
+ DIV#cloudParentBox 
+  DIV#cloudSyncBox 
+   H4 ☁️ 雲端跨裝置同步（家長帳號）
+     INPUT#cloudApi 
+     INPUT#cloudEmail 
+     INPUT#cloudPass 
+    INPUT#cloudConsent 
+    BUTTON#cloudLogin 登入
+    BUTTON#cloudRegister 註冊新帳號
+    BUTTON#cloudUpload 上傳進度
+    BUTTON#cloudDownload 下載進度
+    BUTTON#cloudLogout 登出
+    BUTTON#cloudForgot 忘記密碼
+    INPUT#cloudAuto 
+   P#cloudSyncStatus 
+  DIV#parentFriendBox 
+   H4 👥 好同學好友模式（家長控制）
+DETAILS 孩子檔案新增或切換孩子兄弟姊妹共用一台裝置，各自的進度分開存。小怪3 年級・姊姊
+ SUMMARY 孩子檔案新增或切換孩子
+ DIV#kidsParent 
+        filter#crayonWobble48 
+DETAILS 刪除帳號清除這台裝置的進度想讓使用中的小朋友從頭開始時用；其他孩子的檔案會保留。
+ SUMMARY 刪除帳號清除這台裝置的進度
+ DIV#delAccount 
+  H4 刪除帳號，重新開始
+  BUTTON#delAccountOpen 刪除帳號
+   INPUT#delAccountInput 
+    BUTTON#delAccountGo 刪除並重新開始
+    BUTTON#delAccountCancel 先不要
+全開高度 8604
+
+== 家長 overview
+#parentBackBtn ← 回到怪獸學院 | 📊 近 7 天學習量 | 🎯 各科正確率 | ▶ 開始今天任務 | 總覽報告與積分 | 學習明細・月報・弱點 | 獎勵規則與兌換 | 敲敲話寫信給孩子 | 設定護眼・備份・密碼 | 說明指南・更新・留言 | 本週學習摘要12/27–1/2 | #weeklyLine 分享到 LINE | #weeklyShare 複製文字 | 練習報告免費 | #copyReport 複製家長報告 | #subPlanTitle 全部免費開放，不鎖定 | 查看進階功能說明 ▾
+
+== 家長 detail
+#parentBackBtn ← 回到怪獸學院 | 📊 近 7 天學習量 | 🎯 各科正確率 | ▶ 開始今天任務 | 總覽報告與積分 | 學習明細・月報・弱點 | 獎勵規則與兌換 | 敲敲話寫信給孩子 | 設定護眼・備份・密碼 | 說明指南・更新・留言 | 作答明細與弱點專練每一題的對錯、答案與解析 | 試題對錯明細免費 | 篩選：全部科目・全部 | #ansFilterSubj 全部科目 國語 數學 英文 生活 自然 社會 綜合 | #ansFilterRight 全部 只看答對 只看答錯 | 🤖 適性診斷・弱點路徑 | 弱點專練指定 | #weakGrade 1 年級2 年級3 年級4 年級5 年級6 年級 | #weakSubject 國語數學英語自然科學社會 | #weakUnit 段落大意與閱讀理解成語與修辭初步作文：記敘文練習 | #weakCount 5 題 8 題 10 題 12 題 | #weakAssignSave 指定弱點專練 | #weakAssignClear 取消指定 | 學習月報每月答題數、答對率與跨月比較 | #monthlySelect 2027 年 1 月（本月）2026 年 12 月 | #copyMonthly 複製月報 | #downloadMonthly 下載月報（可列印）
+
+== 家長 reward
+#parentBackBtn ← 回到怪獸學院 | 📊 近 7 天學習量 | 🎯 各科正確率 | ▶ 開始今天任務 | 總覽報告與積分 | 學習明細・月報・弱點 | 獎勵規則與兌換 | 敲敲話寫信給孩子 | 設定護眼・備份・密碼 | 說明指南・更新・留言 | 獎勵機制設定免費 | 更多說明 ▾ | 範本：答對 50 題 → 週末多玩 30 分鐘 | 範本：答對 30 題 → 送 5 顆星星 | 範本：連續 3 天 → 送 30 枚金幣 | #ruleCond 答對題數 連續練習天數 闖關星星數 競賽模擬分數（%） 錯題學會數 指定科目答對題數 本月答 | #ruleKind 自訂獎勵文字 站內徽章 怪獸配件 星星（自動發給孩子） 金幣（自動發給孩子） | #ruleSave 新增獎勵規則
+
+== 家長 letter
+#parentBackBtn ← 回到怪獸學院 | 📊 近 7 天學習量 | 🎯 各科正確率 | ▶ 開始今天任務 | 總覽報告與積分 | 學習明細・月報・弱點 | 獎勵規則與兌換 | 敲敲話寫信給孩子 | 設定護眼・備份・密碼 | 說明指南・更新・留言 | 寫一封敲敲話 免費 | 今天看到你… | 謝謝你… | 對不起，那天我… | 我想告訴你… | 其實我一直很驕傲，因為… | #letterSend 寄出信件 | 寄出的信 | 刪除
+
+== 家長 msg
+#parentBackBtn ← 回到怪獸學院 | 📊 近 7 天學習量 | 🎯 各科正確率 | ▶ 開始今天任務 | 總覽報告與積分 | 學習明細・月報・弱點 | 獎勵規則與兌換 | 敲敲話寫信給孩子 | 設定護眼・備份・密碼 | 說明指南・更新・留言 | 使用指南怎麼陪孩子用怪獸學院 | 家長指南與每週計畫 | 先複習，再寫新作業 | 錯題比對題更寶貴 | 短而規律，勝過一次寫完 | 常見問題 Q&A | 進度與裝置 | Q換手機了，孩子的紀錄怎麼找回？▾ | Q進度存在哪裡？會不會不見？▾ | Q兩個小孩共用一台手機或平板，怎麼辦？▾ | Q分享給朋友，朋友會看到我家的進度嗎？▾ | Q沒有網路可以玩嗎？▾ | 使用方式 | Q需要註冊嗎？要收費嗎？有廣告嗎？▾ | Q怎麼加入主畫面，像 App 一樣打開？▾ | Q年級選錯了，怎麼改？▾ | Q「我的名字」要填真名嗎？▾ | 課程與考試 | Q題目跟學校的版本（康軒／南一／翰林）對得上嗎？▾ | Q競賽模擬專區的模擬題是官方或歷屆試題嗎？▾ | Q考前衝刺的考試日期不對，怎麼改？▾ | Q錯題本怎麼運作？▾ | Q家長報告怎麼看？▾ | 口說、月報與獎勵 | Q英文口說跟讀要開麥克風嗎？聲音會被保存嗎？▾ | Q學習月報在哪裡看？可以分享或列印嗎？▾ | Q獎勵機制怎麼設定？孩子會自己改嗎？▾ | 健康與時間 | Q節慶主題和怪獸行事曆怎麼運作？▾ | Q每天玩多久合適？有護眼提醒嗎？▾ | 著作權與使用範圍 | Q題目、怪獸圖和學習單可以複製或拿去賣嗎？▾ | 免責聲明重點 | 「免責聲明與來源出處」 | 聯絡我們：寫信給怪獸學院 | #msgAttachBtn 📷 附上截圖 | #msgSend 送出留言 | #diagCopy 複製診斷資訊 | 題庫與更新題庫題數與最新更新 | 題庫題數（各年級 × 科目） | 更新優化項目（最近更新） | 看全部更新（共 265 則） | 使用統計訪客數與本機統計 | 訪客統計（全站＋本機） | 更多說明 ▾ | #hitsLoad 載入全站數字（總訪客／今日／各年級） | 計數服務儀表板
+
+== 頁 #top 0
+元旦小知識 | 去玩加分回合 | 看行事曆 | 練習挑戰 5 個科目 | 開始練習 | 學習單與字卡 可下載列印 | 產生學習單 | #sprintBannerTitle 上學期期末考衝刺 | 開始衝刺複習 | 保護卡 ×1 | 錯題本 0 題目前沒有錯題，繼續保持 | 題型樂園聽力・排序・填空，換個玩法練 | 還想多練 | 打開還想多練 | 加入主畫面，像 App 一樣打開 | #a2hsOpen 看加入步驟 | 💌 好站分享，揪朋友一起玩 | #shareCopy 複製連結 | #shareNative 分享給朋友 | #shareLine LINE 分享 | 🏠 家長專區 | #parentHomeConnect 連接爸媽手機 | #parentHomeView 在這支手機看報告 | #parentHomeSettings ⚙️ 設定
+
+== 頁 #quiz 0
+練習題選科目開始練 | 題型樂園聽、排、填換著玩 | 字卡翻卡記生字單字 | 口說跟讀聽完跟著唸 | 觸控描寫手指描注音國字 | 1 年級 | 2 年級 | 3 年級 | 4 年級 | 5 年級 | 6 年級 | 綜合挑戰 | 國語 | 數學 | 英語 | 自然科學 | 社會 | 3 年級綜合觀念講解答題前先看 30 秒 | 📚 5 分鐘微課程：國語單元先看再答 3 題 | #startQuiz 開始作答 | #masteryOpen 🏆 精熟試煉
+
+== 頁 #quiz 1
+練習題選科目開始練 | 題型樂園聽、排、填換著玩 | 字卡翻卡記生字單字 | 口說跟讀聽完跟著唸 | 觸控描寫手指描注音國字 | 聽力挑戰聽聲音選答案 | 排序挑戰拖拉或點選排順序 | 填空挑戰自己輸入答案 | 交錯挑戰科目題型混合・適性升降階 | 科目玩法數線・接龍・分類籃・時間軸・拼字 | #typeListenPlay  | A蝴蝶 | B星期六 | C晚餐 | D星期三 | #typeSkip 換一題
+
+== 頁 #quiz 2
+練習題選科目開始練 | 題型樂園聽、排、填換著玩 | 字卡翻卡記生字單字 | 口說跟讀聽完跟著唸 | 觸控描寫手指描注音國字 | 1 年級 | 2 年級 | 3 年級 | 4 年級 | 5 年級 | 6 年級 | 國語生字 | 英文單字 | 成語練習 | #flashPrev 上一張 | #flashKnow 我記住了 | #flashNext 下一張 | #flashShuffle 洗牌 | #flashSpeak 唸給我聽
+
+== 頁 #quiz 3
+練習題選科目開始練 | 題型樂園聽、排、填換著玩 | 字卡翻卡記生字單字 | 口說跟讀聽完跟著唸 | 觸控描寫手指描注音國字 | 單字跟讀一個單字慢慢唸 | 句子跟讀整句唸出來 | #speakListen 聽示範 | #speakSlow 🐢 慢速示範 | #speakPrev 上一個 | #speakNext 下一個 | 慢 | 正常 | 快 | #voiceStop ⏹ 停止朗讀 | #speakMic 跟讀
+
+== 頁 #quiz 4
+練習題選科目開始練 | 題型樂園聽、排、填換著玩 | 字卡翻卡記生字單字 | 口說跟讀聽完跟著唸 | 觸控描寫手指描注音國字 | 觸控描寫 | 注音 | 國字 | 數字 | 英文 | #traceOrder 看筆順 | #traceSpeak 唸給我聽 | #traceClear 清除重描 | #traceDone 描好了 ⭐ | #tracePrev 上一個 | #traceNext 下一個
+
+== 頁 #challenge 0
+闖關挑戰闖關・計時・速算 | 競賽模擬盃賽題型計時考 | 考前衝刺期中期末倒數複習 | ⏱ 計時挑戰 | ⚡ 速算挑戰 | #btEntry ⚔️ 雙人對戰（同一台手機輪流答） | 闖ㄔㄨㄤˇ關ㄍㄨㄢ每關 5 題，一關一關往前衝 | 計ㄐㄧˋ時ㄕˊ70 秒答越多越好 | 1 年級 | 2 年級 | 3 年級 | 4 年級 | 5 年級 | 6 年級 | 綜合挑戰 | 國語 | 數學 | 英語 | 自然科學 | 社會 | 1第 1 關 · 暖身關★★★5 題 · 點我開始 | 第 2 關 · 小試身手★★★先通過前一關 | 第 3 關 · 穩扎穩打★★★先通過前一關 | 第 4 關 · 進階挑戰★★★先通過前一關 | 第 5 關 · 高手關★★★先通過前一關 | 第 6 關 · 關主魔王★★★先通過前一關
+
+== 頁 #challenge 1
+闖關挑戰闖關・計時・速算 | 競賽模擬盃賽題型計時考 | 考前衝刺期中期末倒數複習 | 國小數學競賽整理 | 競賽題型參考介紹 | #contestLite 精簡練習（題數減半、配分比例不變） | #contestFull 完整模擬（接近正式題數與時間） | #contestReading 閱讀理解題組 | #contestScience 自然素養（5–6 年級才有） | 競賽模擬（卓越盃型） | 開始競賽模擬（卓越盃型） | 競賽模擬（超越盃型） | 開始競賽模擬（超越盃型） | 競賽模擬（OMC型） | 開始競賽模擬（OMC型）
+
+== 頁 #challenge 2
+闖關挑戰闖關・計時・速算 | 競賽模擬盃賽題型計時考 | 考前衝刺期中期末倒數複習 | #examTypeInput 期中考 期末考 | #examDateSave 保存日期 | #examDateClear 改回自動判斷 | 每天複習計畫 | #planGo 開始今天的複習 | 看到考試前每一天要複習什麼 | 3 年級上學期期末考範圍總複習 | 練國語 | 練數學 | 練英語 | 練自然科學 | 練社會 | 模擬考卷（計時・100 分制） | 國語 | 數學 | 英語 | 自然科學 | 社會 | #sprintMockStart 開始模擬考 | #sprintWrong 錯題加強（錯題本 0 題）
+無 #adventure 首頁 | 練習 | 挑戰 | 大冒險 | 資源
+無 #resources 首頁 | 練習 | 挑戰 | 大冒險 | 資源
+
+== 怪獸面板
+#petPanelClose ✕ | #ppName 姊姊 | Lv.1幼年期 | Lv.6成長期 | Lv.12進化期 | Lv.20閃亮期 | Lv.30學院守護者 | 姊姊提醒你 | ▶ 開始今日路線下一站：微課程・3 題・完成三站就收尾 | 📅簽到表完成學習自動打卡 | #ppMyPet 🐾我的寵物餵食・商店衣櫥・怪獸們 | #ppFriends 👥好同學互相監督・合作目標送星星 | #ppLetters 敲敲話信箱1 封未讀 | #ppChange 我的資料（年級／名字） | #ppKids 換小朋友
+exit 0
