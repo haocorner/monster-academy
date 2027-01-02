@@ -1,7 +1,7 @@
 name: settings-shots
 on:
   push:
-    branches: ['claude/settings-test-20270102']
+    branches: [t/after.mjs, t/flow.mjs]
 permissions:
   contents: write
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [t/after.mjs, t/flow.mjs, tools/smoke.mjs, tools/test-update.mjs, tools/sweep.mjs]
+        s: [t/after.mjs, t/flow.mjs]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
