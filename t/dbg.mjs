@@ -1,0 +1,11 @@
+import {pw,serve,open,unlock} from './lib.mjs';
+const {url,s}=await serve();const b=await pw.webkit.launch();
+const init=()=>{const f=window.fetch;window.__n=[];window.fetch=(u,o)=>{u=String(u);window.__n.push(u);if(!u.includes('workers.dev/api/'))return f(u,o);return Promise.resolve(new Response(JSON.stringify(u.includes('/login')?{token:'t',email:'a@b.co'}:{phones:[1,2]}),{status:200}))}};
+const {p}=await open(b,url,{init,seed:{'ma-parent-link-v1':JSON.stringify({childToken:'c'})}});
+await p.evaluate(()=>__openParentPage('eye'));await unlock(p);await p.waitForTimeout(300);
+await p.click('.pg-btn[data-cat="eye"]');await p.waitForTimeout(700);
+console.log(await p.evaluate(()=>JSON.stringify({n:window.__n,f:String(fetch).slice(0,60),lp:document.getElementById('linkedPhonesText').textContent,pl:localStorage['ma-parent-link-v1'],pv:!!window.__previewMode,st:__parentLink.state(),cls:document.body.className})));
+await p.evaluate(()=>{document.querySelectorAll('.set-row details,.set-row').forEach(d=>d.open=true)});
+await p.fill('#cloudEmail','a@b.co');await p.fill('#cloudPass','12345678');await p.click('#cloudLogin');await p.waitForTimeout(600);
+console.log(await p.evaluate(()=>JSON.stringify({s:document.getElementById('cloudSyncStatus').textContent,lock:document.getElementById('parentLock').className,u:parentUnlocked,n:window.__n.slice(-3),pass:document.getElementById('cloudPass').value.length,c:localStorage['ma-cloud-v1']})),p.errs.join());
+await b.close();s.close();
