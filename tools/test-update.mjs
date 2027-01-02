@@ -76,7 +76,8 @@ for (const [w, h] of [[390, 844], [1280, 800]]) await part(`寬 ${w}`, async p =
   ok(T + '在首頁切回來，自動換成新版', await until(async () => await ver(p) === 'anew1', 30000), JSON.stringify(await st(p).catch(() => 0)));
   await p.waitForFunction(() => window.__entryReady); 
   ok(T + '換完說一聲', await until(() => p.evaluate(() => document.body.innerText.includes('已經換成最新版')), 6000));
-  ok(T + '換版前後進度一樣', await brief(p) === before && await p.evaluate(() => petState.xp === 345 && petState.coins === 67 && profile.name === '測試'));
+  const after = await brief(p), diff = before.split('\n').map((x, i) => x === after.split('\n')[i] ? '' : x.slice(0, 600) + ' → ' + after.split('\n')[i].slice(0, 600)).filter(Boolean);
+  ok(T + '換版前後進度一樣', !diff.length && await p.evaluate(() => petState.xp === 345 && petState.coins === 67 && profile.name === '測試'), diff.join(' ; '));
   await p.waitForTimeout(4000); ok(T + '只重新載入一次', p.loads === 1, p.loads);
   const caches_ = await p.evaluate(async () => { const c = await caches.open('ma-cache-v5'), k = (await c.keys()).map(x => x.url); return { bank: k.filter(x => x.includes('bank-g')), old: k.filter(x => /\?v=/.test(x) && !/new1/.test(x)).length, next: await caches.has('ma-next') }; });
   ok(T + '自己年級題庫也換成新版，舊檔清乾淨', caches_.bank.length === 1 && caches_.bank[0].includes('banew1') && !caches_.old && !caches_.next, JSON.stringify(caches_));
@@ -141,9 +142,10 @@ await part('下載不完整', async p => {
   net.ver = 'anew5'; net.broken = '60-answer-focus.js'; await away(p, 1);
   await p.waitForTimeout(8000); const s = await st(p); ok('有檔案抓不到：不換', !p.loads && s.stuck, JSON.stringify(s));
   net.down = true; await p.reload(); await p.waitForFunction(() => window.__entryReady); await p.waitForTimeout(1000);
-  ok('這時斷網再打開，還是完整的舊版', await ver(p) === A && await p.evaluate(() => typeof __maBringIntoView === 'function' && petState.xp === 345));
+  const old = await p.evaluate(() => [document.querySelector('meta[name="ma-version"]').content, typeof __maBringIntoView, petState.xp].join());
+  ok('這時斷網再打開，還是完整的舊版', old === `${A},function,345`, old);
   p.loads = 0; net.down = false; net.broken = ''; await p.evaluate(() => __checkUpdate());
-  ok('網路正常後接著換成新版', await until(async () => await ver(p) === 'anew5', 30000));
+  ok('網路正常後接著換成新版', await until(async () => await ver(p) === 'anew5', 30000), JSON.stringify(await st(p).catch(e => e.message)) + p.loads);
 });
 
 await part('斷網', async p => {
