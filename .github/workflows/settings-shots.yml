@@ -1,0 +1,24 @@
+name: settings-shots
+on:
+  push:
+    branches: ['claude/settings-test-20270102']
+permissions:
+  contents: write
+jobs:
+  t:
+    if: "!contains(github.event.head_commit.message, '[out]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm install --no-save --no-package-lock --silent playwright@1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - run: |
+          rm -rf t/out; mkdir -p t/out; set +e
+          for s in $(cat t/run.txt); do node $s > t/out/$(basename $s).log 2>&1; echo "exit $?" >> t/out/$(basename $s).log; done
+          git config user.name "test"; git config user.email "test@example.invalid"
+          git add -f t/out; git commit -qm "[out] 測試結果"; git push -q origin HEAD:claude/settings-out-20270102 --force
