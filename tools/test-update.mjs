@@ -105,12 +105,13 @@ await part('作答中', async p => {
     '打字': [() => { __showPage('home'); const i = document.createElement('input'); i.id = 'tmpIn'; document.body.append(i); i.focus(); }, () => document.getElementById('tmpIn').remove()],
     '朗讀': [() => { __edgeVoice.playing = () => true; }, () => { __edgeVoice.playing = () => false; }],
     '錄音': [() => { mediaRecorder = { state: 'recording' }; }, () => { mediaRecorder = null; }],
+    '列印考卷': [() => { __showPage('challenge'); document.getElementById('sprintPaper').click(); }, () => document.getElementById('paperClose').click()],
     '護眼休息': [() => document.getElementById('eyeRestNow').click(), () => document.getElementById('eyeResetTimer').click()],
   };
   net.ver = 'anew2';
   for (const [n, [go, end]] of Object.entries(modes)) {
     await p.evaluate(go); await p.waitForTimeout(700);
-    await away(p, n === '速算' ? .3 : 30); await p.waitForTimeout(2600); // 速算一局 60 秒，離開太久就結束了
+    await away(p, /速算|護眼/.test(n) ? .3 : 30); await p.waitForTimeout(2600); // 速算一局 60 秒、護眼休息幾分鐘，離開太久就結束了
     const s = await st(p); ok(`${n}：不會被換掉`, s.busy && !p.loads, JSON.stringify(s));
     if (n === '練習') {
       await p.evaluate(() => __showPage('home')); await away(p, 30); await p.waitForTimeout(2600);
@@ -120,6 +121,8 @@ await part('作答中', async p => {
     await p.evaluate(end); await p.evaluate(() => __showPage('resource')); await quiet(p); await p.waitForTimeout(300);
     ok(`${n}：結束後就不算忙`, !(await st(p)).busy, await p.evaluate(() => [...document.querySelectorAll('[aria-modal="true"],[role="dialog"],[role="alertdialog"],#petPanel')].filter(d => d.getClientRects().length).map(d => d.id || d.className).join() + document.body.className));
   }
+  await p.evaluate(() => { __showPage('quiz'); __showPage('home'); document.querySelector('a[href="#quiz"]').click(); document.querySelector('.pg-sub[data-sub="typelab"]').click(); document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await away(p, 2); await p.waitForTimeout(4500); ok('題型樂園玩到一半，離開幾分鐘回來：不換', !(await st(p)).calm && !p.loads);
   ok('新版已先下載好', await until(async () => (await st(p)).ready, 20000));
   await p.evaluate(() => { window.__skip += 30000; });
   ok('別的分頁等 20 秒還換不成，出現提示條', await until(() => p.isVisible('.update-bar'), 5000));
