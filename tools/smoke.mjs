@@ -79,13 +79,15 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     await p.click('#parentHomeView'); await p.waitForTimeout(400);
     ok('家長看報告免密碼', await p.isVisible('#parentCat-overview') && !(await p.isVisible('#parentSetupCode')));
     await p.click('.pg-btn[data-cat="eye"]');
-    // 說明展開和看信全文不用密碼（2026-12-26）
-    await p.evaluate(() => { document.querySelectorAll('#parentCat-eye details').forEach(d => d.open = true); [...document.querySelectorAll('#parentCat-eye .pdesc-more')].find(b => b.getClientRects().length).click(); });
-    ok('設定的說明不用密碼就能展開', await p.evaluate(() => [...document.querySelectorAll('#parentCat-eye .pdesc-more')].some(b => b.textContent.includes('收起'))));
+    // 設定一列一項（2027-01-02，88 號檔）：打開來看不用密碼，改了才要；看信全文也不用密碼（2026-12-26）
+    const row = n => p.locator(`.set-row[data-set="${n}"]`);
+    ok('設定有 10 列、沒有落在外面的', await p.evaluate(() => document.querySelectorAll('.set-row').length === 10 && [...document.getElementById('parentCat-eye').children].filter(e => e.getClientRects().length && e.id !== 'settingsList').length === 0));
+    await row('護眼休息').locator('> summary').click();
+    ok('設定打開來看不用密碼', await p.isVisible('#eyeSave') && !(await p.isVisible('#parentSetupCode')));
     await p.click('.pg-btn[data-cat="letter"]'); await p.evaluate(() => { window.__letters.addSystem({ id: 'smoke', kind: 'welcome', title: '測試信', from: '測試', text: '第一行\n第二行\n第三行', t: Date.now() }); });
     await p.waitForSelector('#letterList .lt-text', { state: 'attached' }); await p.evaluate(() => { document.querySelectorAll('#parentCat-letter details').forEach(d => d.open = true); document.querySelector('#letterList .lt-text').click(); });
     ok('寄出的敲敲話可以點開看全文', await p.evaluate(() => { const t = document.querySelector('#letterList .lt-text'); return t.getAttribute('aria-expanded') === 'true' && t.scrollWidth <= t.clientWidth + 2 && t.clientHeight > 30; }));
-    await p.click('.pg-btn[data-cat="eye"]'); await p.click('#inviteCreate');
+    await p.click('.pg-btn[data-cat="eye"]'); await row('連接爸媽手機').locator('> summary').click(); await p.click('#inviteCreate');
     ok('產生邀請碼才要設定家長密碼', await p.isVisible('#parentSetupCode'));
     await p.fill('#parentSetupCode', '2468'); await p.fill('#parentSetupCode2', '2468'); await p.click('#parentSetupSave');
     for (const t of await p.locator('.pg-btn').all()) { await t.click(); const k = await t.getAttribute('data-cat'); ok(`家長專區 ${k}`, await p.isVisible(`#parentCat-${k}`)); }

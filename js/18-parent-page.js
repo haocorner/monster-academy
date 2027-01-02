@@ -16,7 +16,7 @@ var CATS=[
  {key:"detail",label:"學習",desc:"作答明細、弱點專練與學習月報。"},
  {key:"reward",label:"獎勵",desc:"設定獎勵規則，孩子達成時跳慶祝並記成待兌換。"},
  {key:"letter",label:"敲敲話",desc:"把平常不好意思說的話寫成一封信，孩子上線時小怪獸會通知有信來了。"},
- {key:"eye",label:"設定",desc:"護眼時間、節慶主題、行事曆、進度備份與家長密碼。"},
+ {key:"eye",label:"設定",desc:"護眼、朗讀、行事曆、手機連接、備份與密碼。"},
  {key:"msg",label:"說明",desc:"使用指南、常見問題、題庫更新、使用統計與留言。"}
 ];
 var CAT_ALIAS={monthly:"detail",calendar:"eye"};
@@ -158,11 +158,9 @@ if($("monthlyReport"))monthlyWrap.appendChild($("monthlyReport"));
 var mAct=$("copyMonthly");if(mAct)monthlyWrap.appendChild(closest(mAct,".qactions")||mAct);
 subHead("學習月報","","detail");
 move("detail",monthlyWrap);
-/* 獎勵／護眼與設定／行事曆節慶／留言統計 */
+/* 獎勵；設定（eye）只先收進來，分組和排列都在 88 號檔 */
 move("reward",blockOf("ruleSave"));
-subHead("護眼","","eye");
 move("eye",$("eyeCareSettings"));
-subHead("節慶與行事曆","","eye");
 move("eye",$("festSettings"));
 move("eye",$("calSettings"));
 /* 說明：題庫與更新 */
@@ -190,7 +188,6 @@ move("msg",updateLogEl);
  });
  list.parentNode.insertBefore(b,list.nextSibling);
 })();
-subHead("備份與安全","","eye");
 move("eye",blockOf("progressCode"));
 move("eye",blockOf("parentCodeNew"));
 move("eye",$("cloudParentBox"));
@@ -230,7 +227,7 @@ function setDemo(on){document.body.classList.toggle("parent-demo",!!on);syncLock
 function showCat(key,scroll){
  if(CAT_ALIAS[key])key=CAT_ALIAS[key];
  if(catKeys.indexOf(key)<0)key="overview";
- currentCat=key;
+ currentCat=key;document.body.setAttribute("data-parent-cat",key);
  CATS.forEach(function(c){
   catEls[c.key].classList.toggle("cat-off",c.key!==key);
  });

@@ -68,7 +68,7 @@ if(cp)cp.onclick=function(){
   if(typeof profile==="undefined"||!profile.pet){toast("先建立小朋友的資料，才有進度可以帶過去");return}
   var code;try{code=encodeProgress()}catch(e){toast("進度碼產生失敗，請到家長專區再試一次");return}
   function ok(){try{localStorage.setItem("ma-last-backup",String(Date.now()))}catch(e){}cp.textContent="已複製，可以去加入主畫面了"}
-  function bad(){toast("這個瀏覽器不能自動複製，請到家長專區「保存進度」產生進度碼再複製")}
+  function bad(){toast("這個瀏覽器不能自動複製，請到家長專區「設定 → 備份與換手機」產生進度碼再複製")}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,bad);else bad();
 };
 })();

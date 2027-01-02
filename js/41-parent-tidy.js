@@ -1,5 +1,5 @@
 /* ═══════════ 家長專區精簡（2026-12-19）═══════════
-   - 學習、設定、說明：每個小標題連同底下內容收成一張可點開的卡片（第一張預設打開），
+   - 學習、說明（設定在 88 號檔）：每個小標題連同底下內容收成一張可點開的卡片（第一張預設打開），
      卡片標題旁有一句說明，版面縮短。程式捲動或聚焦到收起的卡片內時自動打開。
    - 總覽：拿掉與練習報告重複的「積分總覽」數字，「最近練習／學習狀態」收成點開。
    - 各分類上方重複的說明文字隱藏（分頁按鈕已寫名稱）。 */
@@ -8,11 +8,6 @@
 var HINT={
   "作答明細與弱點專練":"每一題的對錯、答案與解析",
   "學習月報":"每月答題數、答對率與跨月比較",
-  "護眼":"玩多久休息一次",
-  "節慶與行事曆":"節慶主題、學校考試與活動",
-  "備份與安全":"進度碼、備份檔、家長密碼",
-  "孩子檔案":"新增或切換孩子",
-  "刪除帳號":"清除這台裝置的進度",
   "使用指南":"怎麼陪孩子用怪獸學院",
   "題庫與更新":"題庫題數與最新更新",
   "使用統計":"訪客數與本機統計",
@@ -152,14 +147,14 @@ document.addEventListener("touchstart",function(e){
 function run(){
   try{foldAnsFilters()}catch(e){}
   document.querySelectorAll("#parents .fold-off").forEach(function(el){el.classList.remove("fold-off")});
-  ["detail","eye","msg"].forEach(function(k){try{foldCat(k)}catch(e){}});
+  ["detail","msg"].forEach(function(k){try{foldCat(k)}catch(e){}});
   try{tidyOverview()}catch(e){}
   try{foldReportCols()}catch(e){}
 }
 run();
-/* 其他檔案晚一點才放進來的區塊（孩子檔案、刪除帳號等）也一起收 */
+/* 其他檔案晚一點才放進來的區塊也一起收 */
 setTimeout(function(){
-  ["detail","eye","msg"].forEach(function(k){
+  ["detail","msg"].forEach(function(k){
     var cat=document.getElementById("parentCat-"+k);if(!cat)return;
     var last=null;
     [].slice.call(cat.children).forEach(function(el){

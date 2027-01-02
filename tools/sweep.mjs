@@ -382,6 +382,8 @@ for (const w of WIDTHS) {
       const onHomeBefore = !!panel?.closest('#parentHomeCard');
       btn?.click();
       await new Promise(r2 => setTimeout(r2, 600));
+      panel?.closest('details').querySelector('summary').click();
+      await new Promise(r2 => setTimeout(r2, 100));
       const slow = panel?.querySelector('.voice-rate[data-rate="slow"]');
       slow?.click();
       const saved = JSON.parse(localStorage.getItem('ma-voice-v1') || '{}');
@@ -400,8 +402,8 @@ for (const w of WIDTHS) {
         tryEn: !!document.getElementById('homeVoiceTryEn'),
         savedRate: saved.rate, cfgRate: window.__voiceCfgGet?.().rate,
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
-        engine: document.getElementById('homeVoiceEngine')?.value,
-        edgeVoices: document.getElementById('homeEdgeVoiceSel')?.options.length,
+        engine: document.getElementById('homeVoiceZhSel')?.value.split(':')[0],
+        edgeVoices: document.querySelectorAll('#homeVoiceZhSel option[value^="edge:"]').length,
         proxyApi: window.__edgeVoice?.api || '',
         statusLine: !!document.getElementById('homeVoiceStatus'),
         unlockFn: typeof window.__edgeVoice?.unlock === 'function',

@@ -386,12 +386,12 @@ function renderParentFriends(){
   var box=el("parentFriendBox");
   if(!box){box=document.createElement("div");box.id="parentFriendBox";host.appendChild(box)}
   if(!cloud().token){
-    box.innerHTML="<h4 style=\"color:var(--green);font-size:19px;margin:16px 0 6px\">👥 好同學好友模式（家長控制）</h4>"+
-      "<p class=\"visit-note\">登入上方雲端帳號後自動產生好友碼。孩子只能用好友碼加同學、對方同意才成立；"+
-      "只分享暱稱與學習量，無自由聊天。家長可隨時關閉或移除好友。</p>";return;
+    box.innerHTML=""+
+      "<p class=\"visit-note\">要先到「備份與換手機」登入雲端帳號，才會有好友碼。孩子只能用好友碼加同學，對方同意才成立；"+
+      "只看得到暱稱和學習量，不能聊天。</p>";return;
   }
   var me=state&&state.me;
-  box.innerHTML="<h4 style=\"color:var(--green);font-size:19px;margin:16px 0 6px\">👥 好同學好友模式（家長控制）</h4>"+
+  box.innerHTML=""+
     "<p class=\"visit-note\">好友碼：<b>"+esc(me?me.code:"開啟好同學頁後產生")+"</b>・只顯示暱稱，不公開真名與錯題。</p>"+
     "<label style=\"display:flex;gap:8px;align-items:center;font-weight:700;margin:8px 0\">"+
     "<input id=\"parentFriendToggle\" type=\"checkbox\" "+(!me||me.enabled!==false?"checked":"")+"> 允許好同學模式</label>"+

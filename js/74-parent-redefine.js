@@ -57,6 +57,7 @@ function isSensitive(t){
   if(t.closest("#parentCat-reward,#parentCat-letter"))return true;
   if(t.closest("#parentCat-eye")){
     if(t.closest(".parent-cat-head"))return false;
+    if(t.closest("summary"))return false; /* 打開來看不用密碼，動裡面的按鈕和欄位才要 */
     if(t.closest("#parentLinkBox")&&t.closest("button")&&/複製|分享|顯示家長入口|隱藏這台/.test(t.closest("button").textContent))return false;
     return true;
   }
@@ -93,11 +94,9 @@ if(host&&!$("parentInviteBox")){
   var linked=linkedPhone();
   box.innerHTML=
    (linked?
-   '<h4 style="color:var(--green);font-size:19px;margin:0 0 6px">已連接孩子的手機</h4>'+
    '<p class="visit-note">打開家長專區會自動抓最新進度。不想再看這位孩子時，可以取消連接。</p>'+
    '<div class="qactions" style="margin:10px 0"><button class="btn ghost" id="inviteUnlink" type="button">取消連接</button></div>'
    :
-   '<h4 style="color:var(--green);font-size:19px;margin:0 0 6px">連接爸媽手機</h4>'+
    '<p class="visit-note">在這支手機產生 8 碼邀請碼，傳給爸媽。爸媽打開連結輸入邀請碼，就能在自己的手機看報告，不用註冊。</p>'+
    '<div class="qactions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+
    '<button class="btn solid" id="inviteCreate" type="button">產生邀請碼</button></div>'+
@@ -116,9 +115,7 @@ if(host&&!$("parentInviteBox")){
    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
    '<input id="inviteInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="8 碼邀請碼" aria-label="邀請碼" style="flex:1 1 160px;padding:12px;border:1px solid #bfe3c8;border-radius:12px;font-size:20px;letter-spacing:4px;text-align:center">'+
    '<button class="btn solid" id="inviteRedeem" type="button">連接孩子</button></div></details>';
-  var linkBox=$("parentLinkBox");
-  if(linkBox&&linkBox.parentNode===host)host.insertBefore(box,linkBox);
-  else host.insertBefore(box,host.children[1]||null);
+  host.appendChild(box); /* 位置在 88 號檔 */
 
   function status(t){$("inviteStatus").textContent=t;if(window.__parentDeviceMsg)window.__parentDeviceMsg(t)}
   function inviteLink(){return location.origin+location.pathname.replace(/[^/]*$/,"")+"parent.html?invite="+encodeURIComponent(lastInvite)}
@@ -154,6 +151,7 @@ if(host&&!$("parentInviteBox")){
     p.classList.toggle("hidden",!list.length);
     var days=list.slice(0,5).map(function(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)});
     $("linkedPhonesText").textContent=list.length?"已連接 "+list.length+" 支家長手機（連接時間："+days.join("、")+(list.length>5?"…":"")+"）":"";
+    if(window.__settingsRefresh)window.__settingsRefresh();
   }
   function loadPhones(){
     var s=linkState();if(linked||!s.childToken||window.__previewMode)return;
