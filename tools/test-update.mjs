@@ -30,7 +30,7 @@ const browser = await pw[engine].launch();
 
 const KEY = 'monster-academy-progress-v1';
 const ver = p => p.evaluate(() => document.querySelector('meta[name="ma-version"]').content).catch(() => '');
-const st = p => p.evaluate(() => ({ ...__update.state(), busy: __update.busy(), calm: __update.calm() }));
+const st = p => p.evaluate(() => ({ open: [...document.querySelectorAll('[aria-modal="true"],[role="dialog"],[role="alertdialog"],#petPanel,#letterNote.show,#maSplash')].filter(d => d.getClientRects().length).map(d => d.id || d.className).join(), ...__update.state(), busy: __update.busy(), calm: __update.calm() }));
 const until = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f().catch(() => false)) return true; await new Promise(r => setTimeout(r, 200)); } return false; };
 const quiet = p => p.evaluate(() => { for (const id of ['levelupOk', 'rewardModalOk', 'a2hsOk', 'cloudGuideSkip', 'letterNoteLater', 'examLater']) { const e = document.getElementById(id); if (e && e.getClientRects().length) e.click(); } });
 // 離開 min 分鐘再切回來：沒有重新載入，就是 iPhone 主畫面圖示叫回舊畫面的情況
@@ -146,7 +146,8 @@ await part('下載不完整', async p => {
   const old = await p.evaluate(() => [document.querySelector('meta[name="ma-version"]').content, typeof __maBringIntoView, petState.xp].join());
   ok('這時斷網再打開，還是完整的舊版', old === `${A},function,${p.xp}`, old);
   p.loads = 0; net.down = false; net.broken = ''; await p.evaluate(() => __checkUpdate());
-  ok('網路正常後接著換成新版', await until(async () => await ver(p) === 'anew5', 30000), JSON.stringify(await st(p).catch(e => e.message)) + p.loads);
+  ok('重新打開後的彈窗開著時不換', !(await st(p)).open || (await st(p)).busy);
+  ok('網路正常後接著換成新版', await until(async () => { await quiet(p); return await ver(p) === 'anew5'; }, 30000), JSON.stringify(await st(p).catch(e => e.message)) + p.loads);
 });
 
 await part('斷網', async p => {
