@@ -67,6 +67,7 @@ report('設定與機密', settings());
 
 const browser = hasBrowser(), why = '這個環境沒有 Playwright 瀏覽器';
 if (browser) run('操作測試（手機與電腦）', ['tools/smoke.mjs']); else skip('操作測試（手機與電腦）', why);
+if (browser) run('自動換新版', ['tools/test-update.mjs']); else skip('自動換新版', why);
 if (!FULL) skip('全站掃描', '要加 --full 才跑');
 else if (browser) run('全站掃描', ['tools/sweep.mjs']); else skip('全站掃描', why);
 

@@ -102,7 +102,7 @@ function playWebAudio(blob,my){
         stopSource();
         source=actx.createBufferSource();source.buffer=decoded;
         source.connect(actx.destination);
-        source.onended=function(){if(my===seq)res(true)};
+        source.onended=function(){source=null;if(my===seq)res(true)};
         source.start(0);
         setStatus("✅ 神經語音（"+voiceName()+"）播放中");
       };
@@ -195,5 +195,10 @@ window.stopSpeaking=function(){
   if(toast)toast.style.display="none";
   if(origStop)origStop();
 };
-window.__edgeVoice={speak:speakEdge,cfg:cfg,api:API,unlock:unlock};
+/* 合成中或播放中（37 號檔換新版前會看） */
+function playing(){
+  var t=document.getElementById("edgeVoiceToast");
+  return !!source||!!(audio&&audioUrl&&!audio.paused&&!audio.ended)||!!(t&&t.style.display!=="none");
+}
+window.__edgeVoice={playing:playing,speak:speakEdge,cfg:cfg,api:API,unlock:unlock};
 })();
