@@ -7,9 +7,10 @@ export async function serve(root=process.cwd()){
     if(!fs.existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[p.split('.').pop()]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(0);
   await new Promise(r=>s.once('listening',r));return{s,url:`http://localhost:${s.address().port}/`};
 }
-export async function open(browser,url,{w=390,h=844,seed={},route,pre}={}){
+export async function open(browser,url,{w=390,h=844,seed={},route,pre,init}={}){
   const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:w<600?2:1,locale:'zh-TW',timezoneId:'Asia/Taipei',reducedMotion:'reduce',hasTouch:w<600});
   await ctx.route(u=>!u.href.startsWith(url),r=>route?route(r):r.abort());
+  if(init)await ctx.addInitScript(init);
   const p=await ctx.newPage();p.setDefaultTimeout(8000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
   await p.goto(url);await p.waitForFunction(()=>window.__entryReady);
   await p.click('#formalStart');await p.waitForTimeout(700);

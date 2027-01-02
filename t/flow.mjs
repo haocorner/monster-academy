@@ -58,10 +58,9 @@ try{
  await p.evaluate(()=>document.getElementById('parentHomeConnect').click());await p.waitForTimeout(500);ok('首頁連接會打開那一列',await row(p,'連接爸媽手機').evaluate(e=>e.open));
  ok('沒有程式錯誤',!p.errs.length,p.errs.join());await ctx.close();
  // 雲端登入狀態
- const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
- const api=r=>{const u=r.request().url();if(!u.includes('/api/'))return r.abort();if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:H});
-  const j=u.includes('/login')?{token:'t',email:'a@b.co'}:u.includes('/friends')?{me:{code:'ABC123',enabled:true},friends:[],invites:[]}:u.includes('/phones')?{phones:[1767000000000,1767100000000]}:u.includes('/progress')?{updatedAt:null}:{};return r.fulfill({json:j,headers:H})};
- ({ctx,p}=await open(b,url,{route:api,seed:{'ma-parent-link-v1':JSON.stringify({childToken:'c'})}}));await p.evaluate(()=>__openParentPage('eye'));await unlock(p);await p.waitForTimeout(300);
+ const api=()=>{const f=window.fetch;window.fetch=(u,o)=>{u=String(u);if(!u.includes('workers.dev/api/'))return f(u,o);
+  const j=u.includes('/login')?{token:'t',email:'a@b.co'}:u.includes('/friends')?{me:{code:'ABC123',enabled:true},friends:[],invites:[]}:u.includes('/phones')?{phones:[1767000000000,1767100000000]}:u.includes('/progress')?{updatedAt:null}:{};return Promise.resolve(new Response(JSON.stringify(j),{status:200}))}};
+ ({ctx,p}=await open(b,url,{init:api,seed:{'ma-parent-link-v1':JSON.stringify({childToken:'c'})}}));await p.evaluate(()=>__openParentPage('eye'));await unlock(p);await p.waitForTimeout(300);
  await p.click('.pg-btn[data-cat="eye"]');await p.waitForTimeout(700);ok('已連接幾支',await val(p,'連接爸媽手機')==='已連接 2 支',await val(p,'連接爸媽手機'));
  await openRow(p,'備份與換手機');await fold(p,'雲端自動備份');await p.fill('#cloudEmail','a@b.co');await p.fill('#cloudPass','12345678');await p.click('#cloudLogin');await p.waitForTimeout(500);
  ok('登入後換成備份按鈕',await p.isVisible('#cloudUpload')&&!(await p.isVisible('#cloudPass')));await p.check('#cloudAuto');await p.waitForTimeout(150);ok('自動同步狀態',await val(p,'備份與換手機')==='雲端自動');
@@ -72,7 +71,7 @@ try{
  if(eng==='chromium')await row(p,'好同學').screenshot({path:'t/out/friend-in.png',scale:'css'});
  ok('沒有程式錯誤2',!p.errs.length,p.errs.join());await ctx.close();
  // 家長手機：只能看
- ({ctx,p}=await open(b,url,{route:api,seed:{'ma-parent-link-v1':JSON.stringify({parentToken:'x',parentUpdatedAt:null})}}));await p.evaluate(()=>__openParentPage('eye'));await p.waitForTimeout(500);
+ ({ctx,p}=await open(b,url,{init:api,seed:{'ma-parent-link-v1':JSON.stringify({parentToken:'x',parentUpdatedAt:null})}}));await p.evaluate(()=>__openParentPage('eye'));await p.waitForTimeout(500);
  await openRow(p,'護眼休息');await p.evaluate(()=>{document.getElementById('eyeSave').click()});ok('家長手機不能改',(await p.evaluate(()=>document.body.textContent)).includes('這裡只能看'));
  ok('家長手機連接狀態',await val(p,'連接爸媽手機')==='已連接孩子');await openRow(p,'朗讀聲音');await p.click('#parentSettingsPanel [data-rate=fast]');await p.waitForTimeout(150);ok('家長手機朗讀可調',(await val(p,'朗讀聲音')).endsWith('快'));
  if(eng==='chromium')await p.screenshot({path:'t/out/parent-phone.png',fullPage:true,scale:'css'});
