@@ -119,7 +119,9 @@ function renderSummary(){
  sum.innerHTML='<div class="ps-row"><div class="ps-pet">'+(art||"")+'</div><div class="ps-main"><b>'+esc(name)+'・'+esc(petName)+' '+esc(lv)+'</b><span>'+esc(grade)+'　今天已練習 '+today+' 題'+(today?"，做得很好！":"，還沒開始喔")+'</span></div></div>'+
  '<div class="ps-nums"><div><b>'+today+'</b><span>今日題數</span></div><div><b>'+streak+' 天</b><span>連續練習</span></div><div><b>★ '+stars+'</b><span>星星</span></div><div><b>'+wrong+' 題</b><span>錯題待重練</span></div></div>'+dash;
 }
-renderSummary();syncGrid("overview");
+renderSummary();
+/* 停在某一類重新整理時，方塊要亮對 */
+syncGrid(document.body.getAttribute("data-parent-cat")||"overview");
 if(window.__openParentPage){var _open=window.__openParentPage;
  window.__openParentPage=function(cat,demo){_open(cat,demo);renderSummary();syncGrid(cat||"overview")}}
 
